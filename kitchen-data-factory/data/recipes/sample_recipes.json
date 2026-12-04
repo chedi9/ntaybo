@@ -1,0 +1,242 @@
+[
+  {
+    "id": "rec_ojja_simple",
+    "slug": "ojja-tunisienne-simple",
+    "title_ar": "عجة تونسية بسيطة",
+    "title_fr": "Ojja tunisienne simple",
+    "description_ar": "عجة تونسية سريعة بالطماطم والفلفل والهريسة والبيض.",
+    "description_fr": "Une ojja tunisienne rapide aux tomates, poivrons, harissa et œufs.",
+    "cuisine": "Tunisian",
+    "categories": ["quick_meals", "traditional", "budget_friendly"],
+    "difficulty": "easy",
+    "prep_minutes": 10,
+    "cook_minutes": 15,
+    "default_servings": 2,
+    "estimated_cost_tnd": 4.5,
+    "cost_note": "Approximate home-cooking estimate; excludes pantry oil/spices.",
+    "diet_tags": [],
+    "source_name": "Original Project Seed",
+    "review_status": "approved",
+    "ingredients": [
+      {"ingredient_id": "ing_tomato", "quantity": 3, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_pepper", "quantity": 2, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_egg", "quantity": 3, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_garlic", "quantity": 2, "unit": "clove", "is_optional": false},
+      {"ingredient_id": "ing_harissa", "quantity": 1, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_tomato_paste", "quantity": 1, "unit": "tbsp", "is_optional": true},
+      {"ingredient_id": "ing_olive_oil", "quantity": 2, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_caraway", "quantity": 1, "unit": "tsp", "is_optional": true},
+      {"ingredient_id": "ing_salt", "quantity": 1, "unit": "tsp", "is_optional": false}
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction_ar": "قطّع الطماطم والفلفل إلى مكعبات صغيرة واهرس الثوم.",
+        "instruction_fr": "Coupez les tomates et les poivrons en petits dés et écrasez l'ail.",
+        "duration_minutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction_ar": "سخّن زيت الزيتون في مقلاة وأضف الثوم والهريسة والطماطم المعجونة ثم الطماطم والفلفل.",
+        "instruction_fr": "Chauffez l'huile d'olive dans une poêle, ajoutez l'ail, la harissa, le concentré puis les tomates et poivrons.",
+        "duration_minutes": 8
+      },
+      {
+        "step_number": 3,
+        "instruction_ar": "تبّل بالملح والكروية ثم اكسر البيض فوق الصلصة وغطِّ المقلاة حتى ينضج.",
+        "instruction_fr": "Assaisonnez avec le sel et le carvi, cassez les œufs sur la sauce et couvrez jusqu'à cuisson.",
+        "duration_minutes": 5
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "rec_makrouna_harissa_ton",
+    "slug": "makrouna-harissa-thon",
+    "title_ar": "مقرونة بالهريسة والتن",
+    "title_fr": "Pâtes tunisiennes à la harissa et au thon",
+    "description_ar": "وصفة سريعة واقتصادية محبوبة في تونس بالمقرونة وصلصة الطماطم والهريسة والتن.",
+    "description_fr": "Recette rapide et économique très appréciée en Tunisie avec pâtes, sauce tomate, harissa et thon.",
+    "cuisine": "Tunisian",
+    "categories": ["quick_meals", "budget_friendly", "snacks"],
+    "difficulty": "easy",
+    "prep_minutes": 5,
+    "cook_minutes": 15,
+    "default_servings": 2,
+    "estimated_cost_tnd": 5.5,
+    "cost_note": "Approximate home-cooking estimate.",
+    "diet_tags": [],
+    "source_name": "Original Project Seed",
+    "review_status": "approved",
+    "ingredients": [
+      {"ingredient_id": "ing_pasta", "quantity": 250, "unit": "g", "is_optional": false},
+      {"ingredient_id": "ing_tuna", "quantity": 120, "unit": "g", "is_optional": false},
+      {"ingredient_id": "ing_harissa", "quantity": 1, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_tomato_paste", "quantity": 2, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_garlic", "quantity": 2, "unit": "clove", "is_optional": true},
+      {"ingredient_id": "ing_olive_oil", "quantity": 2, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_salt", "quantity": 1, "unit": "tsp", "is_optional": false}
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction_ar": "اسلق المقرونة في ماء مملّح حسب الوقت المذكور على العلبة.",
+        "instruction_fr": "Faites cuire les pâtes dans de l'eau salée selon les indications du paquet.",
+        "duration_minutes": 10
+      },
+      {
+        "step_number": 2,
+        "instruction_ar": "حضّر الصلصة بقلي الثوم والطماطم المعجونة والهريسة في زيت الزيتون مع قليل من ماء السلق.",
+        "instruction_fr": "Préparez la sauce en faisant revenir l'ail, le concentré de tomate et la harissa dans l'huile avec un peu d'eau de cuisson.",
+        "duration_minutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction_ar": "اخلط المقرونة مع الصلصة وقدّمها مع التن.",
+        "instruction_fr": "Mélangez les pâtes avec la sauce et servez avec le thon émietté.",
+        "duration_minutes": 2
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "rec_shakshouka_potato",
+    "slug": "shakshouka-batata",
+    "title_ar": "شكشوكة بطاطا وطماطم",
+    "title_fr": "Chakchouka aux pommes de terre",
+    "description_ar": "شكشوكة تونسية مغذية بالبطاطا والطماطم والبصل والبيض.",
+    "description_fr": "Chakchouka tunisienne nourrissante aux pommes de terre, tomates, oignons et œufs.",
+    "cuisine": "Tunisian",
+    "categories": ["traditional", "budget_friendly"],
+    "difficulty": "easy",
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "default_servings": 3,
+    "estimated_cost_tnd": 5.0,
+    "cost_note": "Approximate home-cooking estimate.",
+    "diet_tags": ["vegetarian"],
+    "source_name": "Original Project Seed",
+    "review_status": "approved",
+    "ingredients": [
+      {"ingredient_id": "ing_potato", "quantity": 2, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_tomato", "quantity": 3, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_onion", "quantity": 1, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_egg", "quantity": 3, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_olive_oil", "quantity": 2, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_harissa", "quantity": 1, "unit": "tsp", "is_optional": true},
+      {"ingredient_id": "ing_salt", "quantity": 1, "unit": "tsp", "is_optional": false}
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction_ar": "قطّع البصل والبطاطا والطماطم إلى مكعبات متوسطة.",
+        "instruction_fr": "Coupez l'oignon, les pommes de terre et les tomates en dés moyens.",
+        "duration_minutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction_ar": "قلّي البصل والبطاطا في زيت الزيتون ثم أضف الطماطم والملح وغطِّ القدر حتى تنضج البطاطا.",
+        "instruction_fr": "Faites revenir l'oignon et les pommes de terre dans l'huile, ajoutez les tomates et le sel, puis couvrez jusqu'à tendreté.",
+        "duration_minutes": 15
+      },
+      {
+        "step_number": 3,
+        "instruction_ar": "أضف البيض واتركه ينضج على نار هادئة.",
+        "instruction_fr": "Cassez les œufs par-dessus et laissez cuire à feu doux.",
+        "duration_minutes": 5
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "rec_brik_thon",
+    "slug": "brik-tunisien-thon-oeuf",
+    "title_ar": "بريك تونسي بالتن والعظم",
+    "title_fr": "Brik tunisien au thon et à l'œuf",
+    "description_ar": "بريك مقرمش بورقة الملسوقة محشو بالتن والمعدنوس والبطاطا والبيض.",
+    "description_fr": "Brik croustillant farci au thon, persil, pomme de terre et œuf.",
+    "cuisine": "Tunisian",
+    "categories": ["traditional", "quick_meals", "snacks"],
+    "difficulty": "medium",
+    "prep_minutes": 10,
+    "cook_minutes": 10,
+    "default_servings": 2,
+    "estimated_cost_tnd": 6.0,
+    "cost_note": "Approximate home-cooking estimate.",
+    "diet_tags": [],
+    "source_name": "Original Project Seed",
+    "review_status": "approved",
+    "ingredients": [
+      {"ingredient_id": "ing_malsouka", "quantity": 4, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_tuna", "quantity": 100, "unit": "g", "is_optional": false},
+      {"ingredient_id": "ing_egg", "quantity": 2, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_potato", "quantity": 1, "unit": "piece", "is_optional": true},
+      {"ingredient_id": "ing_parsley", "quantity": 1, "unit": "bunch", "is_optional": false},
+      {"ingredient_id": "ing_cheese", "quantity": 40, "unit": "g", "is_optional": true},
+      {"ingredient_id": "ing_olive_oil", "quantity": 3, "unit": "tbsp", "is_optional": false}
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction_ar": "افرم المعدنوس واخلطه مع التن والبطاطا المسلوقة المهروسة.",
+        "instruction_fr": "Hachez le persil et mélangez-le avec le thon et la pomme de terre écrasée.",
+        "duration_minutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction_ar": "ضع الحشو وسط ورقة الملسوقة واكسر بيضة فوقه ثم اطوِ الورقة.",
+        "instruction_fr": "Déposez la farce au centre de la feuille de brick, cassez un œuf dessus et pliez.",
+        "duration_minutes": 3
+      },
+      {
+        "step_number": 3,
+        "instruction_ar": "اقلِ البريك في زيت ساخن حتى يصبح ذهبي اللون.",
+        "instruction_fr": "Faites frire le brik dans l'huile chaude jusqu'à coloration dorée.",
+        "duration_minutes": 5
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "rec_chicken_omelette_cheese",
+    "slug": "omelette-poulet-fromage",
+    "title_ar": "أومليت بالدجاج والجبن",
+    "title_fr": "Omelette au poulet et fromage",
+    "description_ar": "وجبة سريعة وغنية بالبروتين بالدجاج والبيض والجبن.",
+    "description_fr": "Repas rapide et riche en protéines au poulet, œufs et fromage.",
+    "cuisine": "Mediterranean",
+    "categories": ["quick_meals", "healthy"],
+    "difficulty": "easy",
+    "prep_minutes": 5,
+    "cook_minutes": 10,
+    "default_servings": 1,
+    "estimated_cost_tnd": 6.5,
+    "cost_note": "Approximate home-cooking estimate.",
+    "diet_tags": ["gluten-free"],
+    "source_name": "Original Project Seed",
+    "review_status": "approved",
+    "ingredients": [
+      {"ingredient_id": "ing_egg", "quantity": 3, "unit": "piece", "is_optional": false},
+      {"ingredient_id": "ing_chicken", "quantity": 120, "unit": "g", "is_optional": false},
+      {"ingredient_id": "ing_cheese", "quantity": 40, "unit": "g", "is_optional": true},
+      {"ingredient_id": "ing_onion", "quantity": 1, "unit": "piece", "is_optional": true},
+      {"ingredient_id": "ing_olive_oil", "quantity": 1, "unit": "tbsp", "is_optional": false},
+      {"ingredient_id": "ing_salt", "quantity": 1, "unit": "tsp", "is_optional": false}
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction_ar": "قطّع الدجاج إلى شرائح صغيرة وقلّه في زيت الزيتون مع الملح.",
+        "instruction_fr": "Coupez le poulet en petits morceaux et faites-le revenir dans l'huile d'olive avec le sel.",
+        "duration_minutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction_ar": "اخفق البيض وأضفه فوق الدجاج ثم رش الجبن واتركه ينضج.",
+        "instruction_fr": "Battez les œufs, versez-les sur le poulet, ajoutez le fromage et laissez cuire.",
+        "duration_minutes": 4
+      }
+    ],
+    "videos": []
+  }
+]

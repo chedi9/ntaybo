@@ -1,0 +1,222 @@
+[
+  {
+    "id": "ing_tomato",
+    "canonical_name": "tomato",
+    "name_ar": "طماطم",
+    "name_fr": "Tomate",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": ["طماطم", "تومات", "tomate", "tomates"]
+  },
+  {
+    "id": "ing_tomato_paste",
+    "canonical_name": "tomato_paste",
+    "name_ar": "طماطم معجونة",
+    "name_fr": "Concentré de tomate",
+    "category": "sauces",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["طماطم معجونة", "طماطم حكة", "concentré de tomate", "concentre de tomate", "double concentré"]
+  },
+  {
+    "id": "ing_egg",
+    "canonical_name": "egg",
+    "name_ar": "بيض",
+    "name_fr": "Œuf",
+    "category": "dairy_eggs",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": ["eggs"],
+    "aliases": ["بيض", "عظم", "عظمة", "عظمات", "oeuf", "oeufs", "œuf", "œufs"]
+  },
+  {
+    "id": "ing_potato",
+    "canonical_name": "potato",
+    "name_ar": "بطاطا",
+    "name_fr": "Pomme de terre",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": ["بطاطا", "pomme de terre", "pommes de terre", "patate", "patates"]
+  },
+  {
+    "id": "ing_onion",
+    "canonical_name": "onion",
+    "name_ar": "بصل",
+    "name_fr": "Oignon",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["بصل", "بصلة", "oignon", "oignons"]
+  },
+  {
+    "id": "ing_garlic",
+    "canonical_name": "garlic",
+    "name_ar": "ثوم",
+    "name_fr": "Ail",
+    "category": "vegetables",
+    "default_unit": "clove",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["ثوم", "سنة ثوم", "ail"]
+  },
+  {
+    "id": "ing_pepper",
+    "canonical_name": "green_pepper",
+    "name_ar": "فلفل أخضر",
+    "name_fr": "Poivron vert",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": ["فلفل", "فلفل أخضر", "فلفل اخضر", "poivron", "poivrons", "piment"]
+  },
+  {
+    "id": "ing_harissa",
+    "canonical_name": "harissa",
+    "name_ar": "هريسة",
+    "name_fr": "Harissa",
+    "category": "sauces",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["هريسة", "هريسة عربي", "harissa"]
+  },
+  {
+    "id": "ing_olive_oil",
+    "canonical_name": "olive_oil",
+    "name_ar": "زيت زيتون",
+    "name_fr": "Huile d'olive",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["زيت زيتون", "زيت زيتونة", "زيت", "huile d'olive", "huile olive", "huile"]
+  },
+  {
+    "id": "ing_tuna",
+    "canonical_name": "canned_tuna",
+    "name_ar": "تن",
+    "name_fr": "Thon",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": ["fish"],
+    "aliases": ["تن", "تونة", "حكة تن", "thon"]
+  },
+  {
+    "id": "ing_pasta",
+    "canonical_name": "pasta",
+    "name_ar": "مقرونة",
+    "name_fr": "Pâtes",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": ["gluten"],
+    "aliases": ["مقرونة", "pates", "pâtes", "spaghetti", "penne"]
+  },
+  {
+    "id": "ing_chicken",
+    "canonical_name": "chicken",
+    "name_ar": "دجاج",
+    "name_fr": "Poulet",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": ["دجاج", "جاج", "اسكالوب", "poulet", "escalope"]
+  },
+  {
+    "id": "ing_couscous",
+    "canonical_name": "couscous",
+    "name_ar": "كسكسي",
+    "name_fr": "Couscous",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": ["gluten"],
+    "aliases": ["كسكسي", "كسكس", "couscous", "semoule"]
+  },
+  {
+    "id": "ing_chickpeas",
+    "canonical_name": "chickpeas",
+    "name_ar": "حمص",
+    "name_fr": "Pois chiches",
+    "category": "legumes",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["حمص", "pois chiches", "pois chiche"]
+  },
+  {
+    "id": "ing_cheese",
+    "canonical_name": "cheese",
+    "name_ar": "جبن",
+    "name_fr": "Fromage",
+    "category": "dairy_eggs",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": ["dairy"],
+    "aliases": ["جبن", "فرماج", "fromage"]
+  },
+  {
+    "id": "ing_malsouka",
+    "canonical_name": "malsouka_sheets",
+    "name_ar": "ملسوقة",
+    "name_fr": "Feuilles de brick (Malsouka)",
+    "category": "grains",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": ["gluten"],
+    "aliases": ["ملسوقة", "ورقة بريك", "ورق بريك", "malsouka", "feuille de brick", "feuilles de brick", "brik"]
+  },
+  {
+    "id": "ing_parsley",
+    "canonical_name": "parsley",
+    "name_ar": "معدنوس",
+    "name_fr": "Persil",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": ["معدنوس", "بقدونس", "persil"]
+  },
+  {
+    "id": "ing_cumin",
+    "canonical_name": "cumin",
+    "name_ar": "كمون",
+    "name_fr": "Cumin",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["كمون", "cumin"]
+  },
+  {
+    "id": "ing_caraway",
+    "canonical_name": "caraway",
+    "name_ar": "كروية",
+    "name_fr": "Carvi",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["كروية", "تبل وكروية", "tabel", "carvi"]
+  },
+  {
+    "id": "ing_salt",
+    "canonical_name": "salt",
+    "name_ar": "ملح",
+    "name_fr": "Sel",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": ["ملح", "sel"]
+  }
+]

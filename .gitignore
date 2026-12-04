@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Node / Expo / React Native
+node_modules/
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+
+# Data & Reports
+kitchen-data-factory/data/raw/*
+!kitchen-data-factory/data/raw/.gitkeep
+kitchen-data-factory/reports/*
+!kitchen-data-factory/reports/.gitkeep
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
