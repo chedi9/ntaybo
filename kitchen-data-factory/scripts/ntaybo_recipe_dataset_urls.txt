@@ -1,0 +1,14 @@
+# Open Recipe Archive
+https://github.com/AdamBouhmad/open-recipe-archive/archive/refs/heads/main.zip
+
+# Open Recipe Corpus
+https://raw.githubusercontent.com/Rippy1911/open-recipe-corpus/main/data/recipes.jsonl
+https://raw.githubusercontent.com/Rippy1911/open-recipe-corpus/main/data/text/en.jsonl
+https://raw.githubusercontent.com/Rippy1911/open-recipe-corpus/main/data/text/pl.jsonl
+
+# UniTools
+https://theunitools.com/data/unitools-recipes-v1.json
+https://theunitools.com/data/unitools-recipes-v1.csv
+
+# Zenodo
+https://zenodo.org/records/15169428/files/dataset.csv?download=1

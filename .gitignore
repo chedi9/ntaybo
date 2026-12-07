@@ -36,3 +36,17 @@ kitchen-data-factory/reports/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Ntaybo generated data and local datasets
+/kitchen-data-factory/data/audits/
+/kitchen-data-factory/data/backups/
+/kitchen-data-factory/data/import_cache/
+/kitchen-data-factory/data/imports/
+/kitchen-data-factory/data/recipe_images/
+
+# Local archive and generated reports
+/kitchen-data-factory/scripts/open-recipe-archive-main.zip
+/kitchen-data-factory/scripts/open_recipe_archive_analysis/
+/kitchen-data-factory/scripts/open_recipe_archive_diagnostics/
+/kitchen-data-factory/scripts/reports/
+/kitchen-data-factory/scripts/staging/
