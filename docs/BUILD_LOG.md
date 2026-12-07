@@ -78,3 +78,31 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - Updated the AI handoff from the completed W1 task to the upcoming W3 Worker API + D1 migration.
 - Confirmed the GitHub remote is `https://github.com/chedi9/ntaybo.git` on the `main` branch.
 - The current W2 implementation is ready to commit and push.
+
+## 2026-12-07 — FastAPI root route, README cleanup, and W3 Cloudflare Worker + D1 foundation
+
+### Completed
+
+- Added `GET /` root route to `services/api/app/main.py` returning service status and links (`/docs`, `/api/v1/health`), plus `test_root_endpoint` in `tests/test_api_vertical_slice.py`.
+- Resolved merge conflict markers in `README.md` and updated the local server command to `python -m uvicorn services.api.app.main:app --reload`.
+- Created D1-compatible SQLite schema in `apps/web/migrations/0001_initial_schema.sql`.
+- Added `kitchen-data-factory/scripts/generate_d1_seed.py` and generated `apps/web/migrations/0002_seed_approved_data.sql` (20 ingredients, 83 aliases, 5 approved recipes, 14 steps).
+- Implemented Cloudflare Worker API in `apps/web/worker/index.ts` and `apps/web/worker/env.d.ts` with full FastAPI endpoint parity (`GET /api/v1/health`, `GET /api/v1/ingredients`, `GET /api/v1/ingredients/categories`, `POST /api/v1/ingredients/parse-text`, `POST /api/v1/recipes/match` with strict pre-ranking allergy exclusion, `GET /api/v1/recipes`, `GET /api/v1/recipes/{id}`, and `GET /api/v1/categories`) using parameterized D1 queries, input validation, and CORS headers.
+- Updated `apps/web/wrangler.jsonc`, `apps/web/package.json`, `apps/web/tsconfig.json`, and `apps/web/src/lib/api.ts` (same-origin Worker API fallback in non-local preview/deployment environments plus `health` and `searchIngredients` helpers).
+
+### Verification
+
+- `python kitchen-data-factory/scripts/validate_recipes.py` passed (`20` ingredients, `5` recipes, `0` errors).
+- `python -m unittest discover -s tests -v` passed (**7/7 tests**, including `test_root_endpoint`).
+- SQLite in-memory migration + seed test passed (`20` ingredients, `83` aliases, `5` recipes, `14` steps).
+- `tsc --noEmit --ignoreConfig --strict ... worker/index.ts` passed (`TSC_WORKER_EXIT=0`).
+- `vite build` passed and produced `apps/web/dist/`.
+
+### Unresolved issues
+
+- `cmd /c npm install` hung in the sandboxed environment and `apps/web/node_modules/wrangler` is still missing `./tlds/tlds.js` from an earlier incomplete install, so `wrangler d1 migrations apply --local`, `wrangler types`, and `wrangler login` / `deploy` must be run from the user's local shell after repairing `npm install`.
+- `tsc --noEmit` on `apps/web/src/` still reports missing `@types/react` and `@types/react-dom`.
+
+### Next recommended task
+
+- Run `cmd /c npm install` in `apps/web`, authenticate Wrangler (`npx wrangler login`), create the D1 database (`npx wrangler d1 create ntaybo-db`), update `database_id` in `apps/web/wrangler.jsonc`, apply remote migrations (`npx wrangler d1 migrations apply ntaybo-db --remote`), and deploy (`cmd /c npm run deploy`) for **W4 — Cloudflare deployment**.

@@ -1,0 +1,586 @@
+import type { Env } from "./env";
+
+interface IngredientRow {
+  id: string;
+  canonical_name: string;
+  name_ar: string;
+  name_fr: string;
+  category: string;
+  default_unit: string;
+  is_pantry_staple: number;
+}
+
+interface AliasRow {
+  ingredient_id: string;
+  alias: string;
+  normalized_alias: string;
+}
+
+interface IngredientAllergenRow {
+  ingredient_id: string;
+  allergen_id: string;
+}
+
+interface RecipeRow {
+  id: string;
+  slug: string;
+  title_ar: string;
+  title_fr: string;
+  description_ar: string;
+  description_fr: string;
+  cuisine: string;
+  difficulty: "easy" | "medium" | "hard";
+  prep_minutes: number;
+  cook_minutes: number;
+  default_servings: number;
+  estimated_cost_tnd: number | null;
+  cost_note: string | null;
+  source_name: string;
+  review_status: string;
+}
+
+interface RecipeIngredientRow {
+  recipe_id: string;
+  ingredient_id: string;
+  quantity: number | null;
+  unit: string | null;
+  is_optional: number;
+  sort_order: number;
+}
+
+interface RecipeStepRow {
+  recipe_id: string;
+  step_number: number;
+  instruction_ar: string;
+  instruction_fr: string;
+  duration_minutes: number | null;
+}
+
+interface RecipeCategoryRow {
+  recipe_id: string;
+  category_id: string;
+}
+
+interface RecipeVideoRow {
+  recipe_id: string;
+  title: string;
+  canonical_url: string;
+}
+
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+function jsonResponse(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...CORS_HEADERS,
+    },
+  });
+}
+
+export function normalizeText(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[^\p{L}\p{N}\s_]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function validateCategory(raw: string | null): string | null {
+  if (raw === null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 64 || !/^[a-z0-9_-]+$/i.test(trimmed)) {
+    throw new Error("Invalid category parameter.");
+  }
+  return trimmed;
+}
+
+function validateQuery(raw: string | null): string | null {
+  if (raw === null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 100) {
+    throw new Error("Query parameter 'q' must be at most 100 characters.");
+  }
+  return normalizeText(trimmed);
+}
+
+async function parseJsonBody(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new Error("Request body must be a JSON object.");
+    }
+    return body as Record<string, unknown>;
+  } catch {
+    throw new Error("Invalid JSON request body.");
+  }
+}
+
+async function handleHealth(env: Env): Promise<Response> {
+  try {
+    await env.DB.prepare("SELECT 1 AS ok").first();
+    return jsonResponse({
+      status: "ok",
+      service: "ntaybo-worker-api",
+      database: "ok",
+    });
+  } catch {
+    return jsonResponse(
+      {
+        status: "error",
+        service: "ntaybo-worker-api",
+        database: "unavailable",
+      },
+      503,
+    );
+  }
+}
+
+async function handleListIngredients(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let category: string | null = null;
+  let normQ: string | null = null;
+
+  try {
+    category = validateCategory(url.searchParams.get("category"));
+    normQ = validateQuery(url.searchParams.get("q"));
+  } catch (err) {
+    return jsonResponse(
+      { error: err instanceof Error ? err.message : "Invalid query parameters." },
+      400,
+    );
+  }
+
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (category) {
+    conditions.push("i.category = ?");
+    params.push(category);
+  }
+
+  if (normQ) {
+    const likePattern = `%${normQ}%`;
+    conditions.push(
+      "(" +
+        "LOWER(i.canonical_name) LIKE ? OR " +
+        "i.name_ar LIKE ? OR " +
+        "LOWER(i.name_fr) LIKE ? OR " +
+        "EXISTS (" +
+        "SELECT 1 FROM ingredient_aliases a " +
+        "WHERE a.ingredient_id = i.id AND a.normalized_alias LIKE ?" +
+        ")" +
+      ")",
+    );
+    params.push(likePattern, likePattern, likePattern, likePattern);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const sql =
+    "SELECT i.id, i.canonical_name, i.name_ar, i.name_fr, i.category, i.default_unit, i.is_pantry_staple " +
+    `FROM ingredients i ${whereClause} ` +
+    "ORDER BY i.canonical_name ASC";
+
+  const { results } = await env.DB.prepare(sql)
+    .bind(...params)
+    .all<IngredientRow>();
+
+  const items = results.map((row) => ({
+    id: row.id,
+    canonical_name: row.canonical_name,
+    name_ar: row.name_ar,
+    name_fr: row.name_fr,
+    category: row.category,
+    default_unit: row.default_unit,
+    is_pantry_staple: Boolean(row.is_pantry_staple),
+  }));
+
+  return jsonResponse({ count: items.length, items });
+}
+
+async function handleIngredientCategories(env: Env): Promise<Response> {
+  const { results } = await env.DB.prepare(
+    "SELECT DISTINCT category FROM ingredients ORDER BY category ASC",
+  ).all<{ category: string }>();
+
+  return jsonResponse({ categories: results.map((r) => r.category) });
+}
+
+async function handleParseText(request: Request, env: Env): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = await parseJsonBody(request);
+  } catch (err) {
+    return jsonResponse({ error: err instanceof Error ? err.message : "Invalid request." }, 400);
+  }
+
+  const rawText = typeof body.text === "string" ? body.text.trim() : "";
+  if (rawText.length < 1 || rawText.length > 500) {
+    return jsonResponse({ error: "Field 'text' must be between 1 and 500 characters." }, 422);
+  }
+
+  const [{ results: ingredients }, { results: aliases }] = await Promise.all([
+    env.DB.prepare(
+      "SELECT id, canonical_name, name_ar, name_fr, category, default_unit, is_pantry_staple FROM ingredients",
+    ).all<IngredientRow>(),
+    env.DB.prepare("SELECT ingredient_id, alias, normalized_alias FROM ingredient_aliases").all<AliasRow>(),
+  ]);
+
+  const ingMap = new Map(ingredients.map((ing) => [ing.id, ing]));
+  const sortedAliases = [...aliases].sort(
+    (a, b) => b.normalized_alias.length - a.normalized_alias.length,
+  );
+
+  const normInput = ` ${normalizeText(rawText)} `;
+  const seenIds = new Set<string>();
+  const candidates: Array<{
+    ingredient_id: string;
+    canonical_name: string;
+    name_ar: string;
+    name_fr: string;
+    matched_alias: string;
+    confidence: number;
+  }> = [];
+
+  for (const entry of sortedAliases) {
+    if (seenIds.has(entry.ingredient_id) || !entry.normalized_alias) {
+      continue;
+    }
+    const ing = ingMap.get(entry.ingredient_id);
+    if (!ing) continue;
+
+    const pattern = new RegExp(`(?:^|\\s|و)${escapeRegExp(entry.normalized_alias)}(?:\\s|$)`);
+    if (pattern.test(normInput)) {
+      seenIds.add(entry.ingredient_id);
+      candidates.push({
+        ingredient_id: ing.id,
+        canonical_name: ing.canonical_name,
+        name_ar: ing.name_ar,
+        name_fr: ing.name_fr,
+        matched_alias: entry.alias,
+        confidence: entry.normalized_alias.length >= 3 ? 0.95 : 0.8,
+      });
+    }
+  }
+
+  return jsonResponse({
+    input_text: rawText,
+    candidates,
+    requires_confirmation: true,
+  });
+}
+
+async function handleMatchRecipes(request: Request, env: Env): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = await parseJsonBody(request);
+  } catch (err) {
+    return jsonResponse({ error: err instanceof Error ? err.message : "Invalid request." }, 400);
+  }
+
+  const ingredientIds = Array.isArray(body.ingredient_ids)
+    ? body.ingredient_ids.filter((v): v is string => typeof v === "string")
+    : [];
+  const excludedAllergens = Array.isArray(body.excluded_allergens)
+    ? body.excluded_allergens
+        .filter((v): v is string => typeof v === "string")
+        .map((v) => v.toLowerCase())
+    : [];
+  const maxTotalMinutes =
+    typeof body.max_total_minutes === "number" && body.max_total_minutes >= 1
+      ? body.max_total_minutes
+      : null;
+  const difficulty =
+    body.difficulty === "easy" || body.difficulty === "medium" || body.difficulty === "hard"
+      ? body.difficulty
+      : null;
+  const maxMissingRaw = typeof body.max_missing === "number" ? body.max_missing : 2;
+  const maxMissing = Math.max(0, Math.min(5, Math.trunc(maxMissingRaw)));
+
+  const [
+    { results: ingredients },
+    { results: ingAllergens },
+    { results: recipes },
+    { results: recipeIngredients },
+  ] = await Promise.all([
+    env.DB.prepare(
+      "SELECT id, canonical_name, name_ar, name_fr, category, default_unit, is_pantry_staple FROM ingredients",
+    ).all<IngredientRow>(),
+    env.DB.prepare("SELECT ingredient_id, allergen_id FROM ingredient_allergens").all<IngredientAllergenRow>(),
+    env.DB.prepare(
+      "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
+        "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+        "FROM recipes WHERE review_status = 'approved'",
+    ).all<RecipeRow>(),
+    env.DB.prepare(
+      "SELECT recipe_id, ingredient_id, quantity, unit, is_optional, sort_order " +
+        "FROM recipe_ingredients ORDER BY sort_order ASC",
+    ).all<RecipeIngredientRow>(),
+  ]);
+
+  const available = new Set(ingredientIds);
+  const excluded = new Set(excludedAllergens);
+  const ingMap = new Map(ingredients.map((i) => [i.id, i]));
+
+  const allergensByIng = new Map<string, string[]>();
+  for (const row of ingAllergens) {
+    const list = allergensByIng.get(row.ingredient_id) ?? [];
+    list.push(row.allergen_id.toLowerCase());
+    allergensByIng.set(row.ingredient_id, list);
+  }
+
+  const ingredientsByRecipe = new Map<string, RecipeIngredientRow[]>();
+  for (const row of recipeIngredients) {
+    const list = ingredientsByRecipe.get(row.recipe_id) ?? [];
+    list.push(row);
+    ingredientsByRecipe.set(row.recipe_id, list);
+  }
+
+  type MatchEntry = {
+    recipe_id: string;
+    slug: string;
+    title_ar: string;
+    title_fr: string;
+    difficulty: string;
+    prep_minutes: number;
+    cook_minutes: number;
+    total_minutes: number;
+    default_servings: number;
+    estimated_cost_tnd: number | null;
+    allergens: string[];
+    coverage: number;
+    missing_ingredients: Array<{ ingredient_id: string; name_ar: string; name_fr: string }>;
+    explanation: string;
+  };
+
+  const youCanCookNow: MatchEntry[] = [];
+  const almostReady: MatchEntry[] = [];
+
+  for (const recipe of recipes) {
+    const totalMinutes = recipe.prep_minutes + recipe.cook_minutes;
+    if (maxTotalMinutes !== null && totalMinutes > maxTotalMinutes) continue;
+    if (difficulty !== null && recipe.difficulty !== difficulty) continue;
+
+    const items = ingredientsByRecipe.get(recipe.id) ?? [];
+    const recipeAllergens = new Set<string>();
+    for (const item of items) {
+      for (const a of allergensByIng.get(item.ingredient_id) ?? []) {
+        recipeAllergens.add(a);
+      }
+    }
+
+    // Strict allergy exclusion BEFORE ranking
+    if ([...excluded].some((a) => recipeAllergens.has(a))) {
+      continue;
+    }
+
+    const required = items.filter((i) => !i.is_optional);
+    if (required.length === 0) continue;
+
+    const missing = required
+      .filter((i) => !available.has(i.ingredient_id))
+      .map((i) => {
+        const ing = ingMap.get(i.ingredient_id);
+        return {
+          ingredient_id: i.ingredient_id,
+          name_ar: ing?.name_ar ?? i.ingredient_id,
+          name_fr: ing?.name_fr ?? i.ingredient_id,
+        };
+      });
+
+    const matchedCount = required.length - missing.length;
+    const coverage = Math.round((matchedCount / required.length) * 100) / 100;
+
+    if (matchedCount === 0 && missing.length > maxMissing) continue;
+
+    const entry: MatchEntry = {
+      recipe_id: recipe.id,
+      slug: recipe.slug,
+      title_ar: recipe.title_ar,
+      title_fr: recipe.title_fr,
+      difficulty: recipe.difficulty,
+      prep_minutes: recipe.prep_minutes,
+      cook_minutes: recipe.cook_minutes,
+      total_minutes: totalMinutes,
+      default_servings: recipe.default_servings,
+      estimated_cost_tnd: recipe.estimated_cost_tnd,
+      allergens: [...recipeAllergens].sort(),
+      coverage,
+      missing_ingredients: missing,
+      explanation:
+        missing.length === 0
+          ? "You have all required ingredients."
+          : `Missing ${missing.length} required ingredient(s).`,
+    };
+
+    if (missing.length === 0) {
+      youCanCookNow.push(entry);
+    } else if (missing.length <= maxMissing) {
+      almostReady.push(entry);
+    }
+  }
+
+  youCanCookNow.sort(
+    (a, b) => a.total_minutes - b.total_minutes || a.recipe_id.localeCompare(b.recipe_id),
+  );
+  almostReady.sort(
+    (a, b) =>
+      a.missing_ingredients.length - b.missing_ingredients.length ||
+      b.coverage - a.coverage ||
+      a.total_minutes - b.total_minutes,
+  );
+
+  return jsonResponse({
+    you_can_cook_now: youCanCookNow,
+    almost_ready: almostReady,
+  });
+}
+
+async function handleListRecipes(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let category: string | null = null;
+  try {
+    category = validateCategory(url.searchParams.get("category"));
+  } catch (err) {
+    return jsonResponse(
+      { error: err instanceof Error ? err.message : "Invalid category parameter." },
+      400,
+    );
+  }
+
+  const sql = category
+    ? "SELECT r.* FROM recipes r " +
+      "INNER JOIN recipe_category_links c ON c.recipe_id = r.id " +
+      "WHERE r.review_status = 'approved' AND c.category_id = ? " +
+      "ORDER BY r.id ASC"
+    : "SELECT * FROM recipes WHERE review_status = 'approved' ORDER BY id ASC";
+
+  const stmt = category ? env.DB.prepare(sql).bind(category) : env.DB.prepare(sql);
+  const { results } = await stmt.all<RecipeRow>();
+  return jsonResponse({ count: results.length, items: results });
+}
+
+async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
+  const trimmedId = recipeId.trim();
+  if (!trimmedId || trimmedId.length > 100 || !/^[a-z0-9_-]+$/i.test(trimmedId)) {
+    return jsonResponse({ error: "Invalid recipe ID." }, 400);
+  }
+
+  const recipe = await env.DB.prepare(
+    "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
+      "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+      "FROM recipes WHERE id = ? AND review_status = 'approved'",
+  )
+    .bind(trimmedId)
+    .first<RecipeRow>();
+
+  if (!recipe) {
+    return jsonResponse({ error: "Recipe not found" }, 404);
+  }
+
+  const [
+    { results: ingredients },
+    { results: steps },
+    { results: categories },
+    { results: videos },
+  ] = await Promise.all([
+    env.DB.prepare(
+      "SELECT ingredient_id, quantity, unit, is_optional FROM recipe_ingredients WHERE recipe_id = ? ORDER BY sort_order ASC",
+    )
+      .bind(trimmedId)
+      .all<RecipeIngredientRow>(),
+    env.DB.prepare(
+      "SELECT step_number, instruction_ar, instruction_fr, duration_minutes FROM recipe_steps WHERE recipe_id = ? ORDER BY step_number ASC",
+    )
+      .bind(trimmedId)
+      .all<RecipeStepRow>(),
+    env.DB.prepare("SELECT category_id FROM recipe_category_links WHERE recipe_id = ? ORDER BY category_id ASC")
+      .bind(trimmedId)
+      .all<RecipeCategoryRow>(),
+    env.DB.prepare(
+      "SELECT title, canonical_url FROM recipe_videos WHERE recipe_id = ? AND is_active = 1",
+    )
+      .bind(trimmedId)
+      .all<RecipeVideoRow>(),
+  ]);
+
+  return jsonResponse({
+    ...recipe,
+    categories: categories.map((c) => c.category_id),
+    ingredients: ingredients.map((i) => ({
+      ingredient_id: i.ingredient_id,
+      quantity: i.quantity,
+      unit: i.unit,
+      is_optional: Boolean(i.is_optional),
+    })),
+    steps,
+    videos: videos.map((v) => ({ title: v.title, url: v.canonical_url })),
+  });
+}
+
+async function handleRecipeCategories(env: Env): Promise<Response> {
+  const { results } = await env.DB.prepare(
+    "SELECT DISTINCT category_id FROM recipe_category_links ORDER BY category_id ASC",
+  ).all<{ category_id: string }>();
+
+  return jsonResponse({ categories: results.map((r) => r.category_id) });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname.startsWith("/api/")) {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: CORS_HEADERS });
+      }
+
+      if (url.pathname === "/api/v1/health" && request.method === "GET") {
+        return handleHealth(env);
+      }
+      if (url.pathname === "/api/v1/ingredients" && request.method === "GET") {
+        return handleListIngredients(request, env);
+      }
+      if (url.pathname === "/api/v1/ingredients/categories" && request.method === "GET") {
+        return handleIngredientCategories(env);
+      }
+      if (url.pathname === "/api/v1/ingredients/parse-text" && request.method === "POST") {
+        return handleParseText(request, env);
+      }
+      if (url.pathname === "/api/v1/recipes/match" && request.method === "POST") {
+        return handleMatchRecipes(request, env);
+      }
+      if (url.pathname === "/api/v1/recipes" && request.method === "GET") {
+        return handleListRecipes(request, env);
+      }
+      if (url.pathname === "/api/v1/categories" && request.method === "GET") {
+        return handleRecipeCategories(env);
+      }
+      if (url.pathname.startsWith("/api/v1/recipes/") && request.method === "GET") {
+        const recipeId = decodeURIComponent(url.pathname.slice("/api/v1/recipes/".length));
+        return handleGetRecipe(recipeId, env);
+      }
+
+      return jsonResponse({ error: "Not found." }, 404);
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};

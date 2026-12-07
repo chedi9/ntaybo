@@ -32,6 +32,16 @@ class MatchRecipesRequest(BaseModel):
     max_missing: int = Field(default=2, ge=0, le=5)
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "cooking-assistant-api",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+    }
+
+
 @app.get("/api/v1/health")
 def health_check():
     return {"status": "ok", "service": "cooking-assistant-api"}

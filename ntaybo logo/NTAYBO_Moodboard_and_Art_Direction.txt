@@ -1,0 +1,681 @@
+NTAYBO
+FULL MOODBOARD & ART DIRECTION
+Brand identity and digital product direction
+Version 1.0 | 7 December 2026
+
+======================================================================
+01. BRAND CORE
+======================================================================
+
+Brand name:
+Ntaybo
+
+Tagline:
+Ntaybo — Make every meal count.
+
+Brand idea:
+Ntaybo helps people turn the ingredients they already have into meals
+they can actually cook. It should make everyday cooking feel easier,
+more confident, more resourceful and more enjoyable.
+
+Brand promise:
+Useful cooking guidance without intimidation, waste or unnecessary
+complexity.
+
+Brand personality:
+- Trustworthy: clear, dependable and honest.
+- Welcoming: friendly to beginners and experienced cooks alike.
+- Practical: useful before it is decorative.
+- Fresh: food-led, lively and optimistic.
+- Inclusive: made for different households, budgets, cultures and skill
+  levels.
+- Modern: digitally capable without looking cold or overly technical.
+
+The identity should feel international and contemporary while retaining
+a warm, recognisable food personality. It must not look like a generic
+restaurant, grocery delivery service or children's cooking game.
+
+
+======================================================================
+02. CREATIVE DIRECTION
+======================================================================
+
+Creative concept:
+"Warm clarity for everyday cooking."
+
+The visual world combines:
+1. A confident golden-yellow brand presence.
+2. Deep green typography and structural elements for trust and stability.
+3. Warm cream surfaces that make the experience feel human and calm.
+4. Real, appetising food photography with natural light.
+5. Simple, highly legible layouts that make decisions easy.
+
+The design should balance appetite and usability:
+- Food imagery provides emotion and desire.
+- Typography and layout provide clarity.
+- Yellow provides recognition and energy.
+- Deep green provides visual stability and readable contrast.
+- Cream provides breathing room and warmth.
+
+Overall impression:
+Bright but not loud. Friendly but not childish. Premium in its care and
+consistency, not in luxury styling. Practical, modern and approachable.
+
+
+======================================================================
+03. COLOUR SYSTEM
+======================================================================
+
+CORE PALETTE
+
+Primary — Golden Yellow
+HEX: #F5C542
+Role:
+- Main brand colour.
+- Primary calls to action when contrast is sufficient.
+- Selected states, highlights, key brand moments and small graphic
+  accents.
+- Use as a recognisable signal, not as a background for every screen.
+
+Deep Olive / Green
+HEX: #26352D
+Role:
+- Main text colour on light surfaces.
+- Navigation, headings, icons and strong structural elements.
+- Dark backgrounds and high-contrast brand applications.
+- Provides trust, maturity and visual grounding.
+
+Warm Cream
+HEX: #FFF9E9
+Role:
+- Main warm page background.
+- Large calm surfaces, panels and editorial sections.
+- Helps the interface feel less clinical than pure white.
+
+SUPPORTING PALETTE
+
+Amber
+HEX: #E89B32
+Role:
+- Secondary highlights.
+- Warm food-related accents, badges and small indicators.
+- Use sparingly so it does not compete with the primary yellow.
+
+Herb / Sage Green
+HEX: #6C956D
+Role:
+- Secondary positive states.
+- Freshness cues, ingredient categories and supportive illustrations.
+- Do not use as the primary text colour on cream unless contrast is
+  checked.
+
+White
+HEX: #FFFFFF
+Role:
+- Cards, image frames, input surfaces and clean content areas.
+- Use selectively alongside cream to create subtle surface hierarchy.
+
+COLOUR PROPORTION GUIDANCE
+
+Suggested starting balance:
+- 45–55% warm cream and other light neutral surfaces.
+- 20–25% white surfaces.
+- 10–15% deep olive/green.
+- 8–12% golden yellow.
+- 2–5% amber and sage combined.
+
+These are visual starting proportions, not rigid rules. Food photography
+may occupy a large area of recipe and discovery screens.
+
+COLOUR RULES
+- Never place small white text directly on golden yellow.
+- Use deep olive text on yellow for primary buttons and labels.
+- Use white text on deep olive for dark buttons.
+- Check all text and controls for WCAG AA contrast where applicable.
+- Do not use yellow, amber and sage simultaneously as competing accents.
+- Status must not be communicated by colour alone; pair colour with
+  labels or icons.
+- Keep the palette consistent across web, mobile, social and marketing.
+
+
+======================================================================
+04. TYPOGRAPHY
+======================================================================
+
+Typography personality:
+Rounded, modern, open and highly readable. Avoid overly geometric,
+futuristic, condensed or decorative display fonts.
+
+Recommended free font pairing:
+- Latin: Nunito Sans.
+- Arabic: Noto Sans Arabic.
+
+Both are available through Google Fonts. Confirm current licensing and
+bundle the required font files with the product where appropriate.
+
+Usage:
+- Display headings: Nunito Sans ExtraBold / Bold.
+- Section headings: Nunito Sans Bold / SemiBold.
+- Body text: Nunito Sans Regular / Medium.
+- Buttons and labels: Nunito Sans Bold / SemiBold.
+- Arabic headings and body: Noto Sans Arabic using equivalent weights.
+
+Typography rules:
+- Use sentence case for most interface labels.
+- Keep headings short and descriptive.
+- Use comfortable line-height for Arabic and Latin text.
+- Avoid long all-caps text.
+- Do not use thin font weights for important information.
+- Maintain clear differences between page title, section title, card
+  title, metadata and body copy.
+- Test Arabic shaping, punctuation, numerals and mixed Arabic/French
+  strings in real layouts.
+
+LANGUAGE AND DIRECTION
+- Arabic must support true RTL layout, not just right-aligned text.
+- French uses LTR layout.
+- Direction must affect navigation, icons where directional, alignment,
+  reading order, forms and transitions.
+- Food names and ingredient aliases may vary by language and region.
+- Do not bake text into images; all interface copy must remain editable
+  and translatable.
+
+
+======================================================================
+05. LOGO ART DIRECTION
+======================================================================
+
+The logo must remain faithful to the exact approved Ntaybo reference
+direction. Do not invent a replacement symbol or reinterpret the mark
+without approval.
+
+Identity characteristics:
+- A distinctive combination mark: symbol plus the Ntaybo wordmark.
+- Golden yellow is the leading brand colour.
+- Deep olive/green anchors the wordmark and supporting details.
+- The wordmark should feel rounded, confident and welcoming.
+- The mark must remain recognisable at small sizes.
+
+IMPORTANT LOGO CONTROL
+- Use the approved reference artwork as the source of truth.
+- Do not introduce a new bowl, plate, spoon, fork, chef hat, leaf,
+  steam, smile or other food symbol unless that exact element is present
+  in the approved reference.
+- Do not change the symbol's geometry, proportions, internal details,
+  spacing or construction by guesswork.
+- Do not create a new monogram.
+- Do not distort, stretch, rotate, outline or add effects to the logo.
+- Do not use an unapproved font substitute to redraw the wordmark.
+- Do not place the logo on a busy image or a low-contrast background.
+
+Required logo asset set:
+1. Primary horizontal combination mark.
+2. Stacked combination mark.
+3. Symbol-only mark, using the exact approved symbol.
+4. Wordmark-only version, using the exact approved wordmark.
+5. Full-colour version for light backgrounds.
+6. Reversed version for dark backgrounds, only if approved artwork
+   supports it.
+7. Monochrome dark version.
+8. Monochrome white version.
+9. SVG master files with transparent backgrounds.
+10. PNG exports for common digital use.
+
+Clear space:
+Maintain a minimum clear space around the mark equal to the height of
+the wordmark's lowercase letter x-height. Never allow UI elements,
+photography, borders or text to intrude into this space.
+
+Minimum size:
+Establish final minimum sizes by testing the actual approved artwork.
+The symbol must remain legible at favicon and app-icon scale. If it
+does not, use an approved simplified small-size asset rather than
+redrawing it independently.
+
+
+======================================================================
+06. SHAPE, GRAPHIC LANGUAGE & TEXTURE
+======================================================================
+
+General language:
+- Soft rounded rectangles.
+- Calm circular or pill-shaped accents used selectively.
+- Simple dividers and clear spacing.
+- Organic food-inspired shapes may appear as background accents, but
+  must never compete with the logo.
+- Prefer simple, consistent line icons with rounded joins.
+- Avoid excessive blobs, random squiggles, decorative gradients and
+  generic AI-generated abstract shapes.
+
+Corner radius:
+- Small controls: modest rounded corners.
+- Cards and panels: comfortably rounded.
+- Large promotional surfaces: more generous rounding.
+Use one consistent radius scale across the product.
+
+Borders and shadows:
+- Prefer subtle warm-grey or pale-green borders.
+- Use soft, restrained shadows only when they clarify elevation.
+- Avoid heavy drop shadows, glassmorphism and thick outlines.
+
+Texture:
+- A very subtle paper, linen or natural surface texture may be used in
+  marketing artwork.
+- Product UI should remain mostly clean and flat.
+- Never reduce text clarity with texture.
+
+
+======================================================================
+07. PHOTOGRAPHY & IMAGE DIRECTION
+======================================================================
+
+Photography should make food look achievable, fresh and genuinely
+appetising.
+
+Preferred image characteristics:
+- Natural window light or soft daylight.
+- Warm, realistic colour temperature.
+- Realistic food texture and recognisable ingredients.
+- Honest portions and everyday table settings.
+- Close-up details balanced with occasional overhead compositions.
+- Simple plates, bowls and cookware.
+- Natural materials such as wood, cotton and ceramic.
+- Food should be the hero, not elaborate props.
+
+Composition:
+- Keep the dish clearly visible.
+- Leave negative space when an image needs a text overlay.
+- Use consistent crops within each content collection.
+- Prefer 4:3 or 1:1 crops for recipe cards, and 16:9 for video or
+  editorial banners.
+- Use portrait crops for mobile story and social formats.
+- Do not crop away the key ingredient or the recognisable part of a dish.
+
+Avoid:
+- Artificial-looking AI food.
+- Plastic-looking ingredients.
+- Excessive saturation or orange colour casts.
+- Over-styled luxury restaurant plating.
+- Unrelated props and clutter.
+- Inconsistent photography styles within the same recipe collection.
+- Images that misrepresent the actual recipe.
+
+Food content should reflect a broad audience and international
+accessibility. Tunisian food is an important launch content category,
+but the brand must not be visually limited to one cuisine.
+
+
+======================================================================
+08. ICONOGRAPHY & ILLUSTRATION
+======================================================================
+
+Icons:
+- Use one consistent icon family.
+- Prefer simple outline icons with rounded ends.
+- Keep stroke weight consistent.
+- Use familiar symbols for search, time, servings, ingredients,
+  favourites, filters, shopping lists and navigation.
+- Add text labels to unfamiliar or important actions.
+- Do not use emoji as the main product icon system.
+
+Illustration:
+- Use sparingly for empty states, onboarding and explanatory moments.
+- Keep illustrations simple, warm and functional.
+- Use the approved palette.
+- Do not create a second competing visual identity through unrelated
+  illustration styles.
+- Never use illustrations to disguise missing or unclear functionality.
+
+
+======================================================================
+09. DIGITAL PRODUCT ART DIRECTION
+======================================================================
+
+The web app is the first product surface. It must be responsive and
+mobile-first, while remaining comfortable on desktop.
+
+Product experience principles:
+1. The user should understand what to do immediately.
+2. Ingredient entry should be the central practical action.
+3. Results should be easy to compare.
+4. Recipe details should be readable while cooking.
+5. Important information must not be hidden behind decorative UI.
+6. The interface should feel fast, calm and dependable.
+
+Suggested visual hierarchy:
+- Page background: warm cream.
+- Main content: white or cream cards.
+- Primary action: golden yellow with deep olive text.
+- Main headings: deep olive.
+- Secondary metadata: muted green or neutral tones with verified
+  contrast.
+- Positive or fresh accents: sage green.
+- Warm secondary highlight: amber, used sparingly.
+
+Core screens:
+A. Home / discovery
+- Clear brand header.
+- Prominent ingredient-based cooking entry point.
+- Search and browse categories.
+- Curated recipe collections.
+- Avoid filling the first screen with too many competing banners.
+
+B. Ingredient selection
+- Searchable ingredient catalogue.
+- Clear selected-ingredient chips.
+- Quantity or amount controls where needed.
+- Obvious remove and edit actions.
+- Clear distinction between selected and suggested ingredients.
+
+C. Text ingredient input
+- Large, readable text field.
+- Support Arabic, Tunisian Arabic and French.
+- Show parsed ingredient candidates for confirmation.
+- Make uncertain matches editable; never silently assume uncertain
+  ingredients.
+
+D. Recipe results
+- Strong recipe image and title.
+- Visible preparation time and servings.
+- Ingredient coverage and missing ingredients.
+- Clear "can cook now" versus "almost ready" grouping.
+- Filters should be understandable and easy to reset.
+
+E. Recipe detail
+- Large dish image.
+- Ingredients and quantities.
+- Clear step-by-step instructions.
+- Prep time, cooking time, servings and difficulty.
+- Allergen and dietary information where verified.
+- Video link or embedded YouTube player where available.
+- Keep source and attribution information accessible.
+
+F. Cooking mode
+- One instruction at a time or clearly separated steps.
+- Large readable text and controls.
+- Progress indicator.
+- Timers only when supported by the recipe data.
+- Avoid unnecessary navigation while the user is cooking.
+
+G. Meal planner and shopping list
+- Clear calendar hierarchy.
+- Breakfast, lunch and dinner distinctions.
+- Easy meal replacement.
+- Shopping list grouped by category.
+- Cost estimates must show their assumptions and must not look like
+  guaranteed prices.
+
+H. Admin dashboard
+- More information-dense than the public app, but visually related.
+- Clear tables, forms, validation and status labels.
+- Recipe provenance, translation status, review status and image rights
+  must be visible.
+- Admin tools must not dictate the public app's visual density.
+
+Responsive behaviour:
+- Design the mobile layout first.
+- Use a constrained content width on large desktop screens.
+- Avoid simply stretching mobile cards across a wide monitor.
+- Keep navigation, forms and recipe cards usable with keyboard and
+  mouse.
+- Test narrow screens, tablet widths and desktop widths.
+
+
+======================================================================
+10. COMPONENT STYLE
+======================================================================
+
+Buttons:
+- Primary: golden yellow background, deep olive text.
+- Secondary: white or cream surface with deep olive border/text.
+- Tertiary: text-only, with a clear hover and focus state.
+- Destructive: use a separate accessible error treatment; never use
+  brand yellow as the only warning signal.
+
+Cards:
+- Clean surface, clear title and image hierarchy.
+- Consistent image ratios.
+- Minimal border or restrained shadow.
+- Avoid excessive nested cards.
+
+Inputs:
+- High-contrast text and placeholder.
+- Clear focus state.
+- Labels must remain visible; do not rely on placeholder text alone.
+- Error messages should explain how to fix the issue.
+
+Tags and chips:
+- Use compact, readable labels.
+- Use pale backgrounds with dark text.
+- Distinguish selected and unselected states beyond colour alone.
+
+Navigation:
+- Keep primary actions easy to locate.
+- Support RTL and LTR layouts.
+- Use labels for important destinations.
+- Avoid decorative navigation icons without clear meaning.
+
+
+======================================================================
+11. MOTION & INTERACTION
+======================================================================
+
+Motion should be functional and restrained.
+
+Appropriate motion:
+- Short transitions for opening panels and dialogs.
+- Subtle button feedback.
+- Smooth changes between ingredient selection states.
+- Clear loading indicators.
+- Gentle progress feedback during cooking.
+
+Avoid:
+- Constant bouncing or pulsing.
+- Long intro animations.
+- Parallax that interferes with reading.
+- Motion that delays a primary action.
+- Animation as the only indication of state.
+
+Respect reduced-motion preferences. All interactive states must also be
+understandable without animation.
+
+
+======================================================================
+12. BRAND VOICE
+======================================================================
+
+Voice:
+- Clear.
+- Encouraging.
+- Practical.
+- Respectful.
+- Never judgemental about budget, skill, available ingredients or food
+  habits.
+
+Writing rules:
+- Use short, direct sentences.
+- Prefer useful instructions over marketing language.
+- Explain cooking terms when beginners may not know them.
+- Be honest when an ingredient, price or cooking time is an estimate.
+- Avoid exaggerated claims such as "perfect", "guaranteed" or
+  "effortless".
+- Do not shame users for missing ingredients or food choices.
+
+Example message direction:
+- "What do you have in your kitchen?"
+- "You can cook this now."
+- "You're only missing one ingredient."
+- "Adjust the servings."
+- "Add missing ingredients to your shopping list."
+
+Arabic and French copy should be written naturally, not translated
+word-for-word where that produces awkward language.
+
+
+======================================================================
+13. SOCIAL & MARKETING ART DIRECTION
+======================================================================
+
+Social content should feel like an extension of the product, not a
+separate unrelated brand.
+
+Content pillars:
+1. What can I cook with these ingredients?
+2. Quick everyday meals.
+3. Budget-conscious cooking.
+4. Tunisian recipes and food culture.
+5. Ingredient tips and substitutions.
+6. Beginner-friendly cooking guidance.
+7. Meal planning and reducing food waste.
+8. Community recipes and chef contributions in later phases.
+
+Visual formats:
+- Recipe cards with one strong food image.
+- Ingredient-to-meal transformations.
+- Step-by-step cooking carousels.
+- Short cooking-video covers.
+- Ingredient tips and practical explainers.
+- Seasonal or themed recipe collections.
+
+Social layout rules:
+- Use the same palette and typography as the app.
+- Keep headlines short and readable on mobile.
+- Use real recipe imagery where possible.
+- Do not overload every post with logos, badges and decorative shapes.
+- Keep logo placement consistent and respectful of clear space.
+
+
+======================================================================
+14. ACCESSIBILITY & QUALITY CONTROL
+======================================================================
+
+Every design must be checked for:
+- Readable text contrast.
+- Keyboard focus visibility.
+- Touch target size.
+- Clear button labels.
+- Form labels and useful error messages.
+- Screen-reader-friendly structure.
+- Arabic RTL and French LTR behaviour.
+- Text resizing and wrapping.
+- Reduced-motion support.
+- Clear selected, disabled, loading and error states.
+
+Brand quality checks:
+- Correct approved logo artwork is used.
+- No unapproved logo redesigns or symbols.
+- Correct colour values are used.
+- Typography is consistent.
+- Photography style is consistent.
+- Components use the same spacing and radius system.
+- The interface remains useful without decorative imagery.
+- No image or text misrepresents a recipe.
+
+
+======================================================================
+15. DO / DON'T
+======================================================================
+
+DO:
+- Lead with golden yellow, supported by deep olive and warm cream.
+- Make the brand feel trustworthy and practical.
+- Use real, natural-looking food photography.
+- Keep layouts clean and readable.
+- Design Arabic and French as first-class languages.
+- Make ingredient selection the core product action.
+- Use consistent components across web and future Android app.
+- Preserve the exact approved logo artwork.
+- Keep all design assets organised and editable.
+
+DON'T:
+- Invent a new logo symbol.
+- Add unapproved bowl, plate, leaf, steam, smile or utensil imagery.
+- Turn the brand into a generic restaurant or food-delivery identity.
+- Use yellow for every background or every component.
+- Use low-contrast yellow text.
+- Use childish cartoon styling.
+- Use excessive gradients, glass effects or shadows.
+- Mix unrelated icon, illustration and photography styles.
+- Bake interface text into images.
+- Sacrifice usability for decoration.
+
+
+======================================================================
+16. ASSET & FILE ORGANISATION
+======================================================================
+
+Recommended brand asset structure:
+
+brand/
+  README.txt
+  moodboard/
+    NTAYBO_MOODBOARD_ART_DIRECTION.txt
+    references/
+  logo/
+    master/
+    svg/
+    png/
+    monochrome/
+    reversed/
+  colours/
+    palette.txt
+    swatches/
+  typography/
+    font-licences/
+    specimens/
+  icons/
+  illustrations/
+  photography/
+    recipes/
+    ingredients/
+    lifestyle/
+  social/
+    templates/
+  product/
+    components/
+    design-tokens/
+
+File naming:
+ntaybo-logo-primary-horizontal.svg
+ntaybo-logo-stacked.svg
+ntaybo-symbol.svg
+ntaybo-wordmark.svg
+ntaybo-logo-dark.svg
+ntaybo-logo-white.svg
+
+Only place approved final artwork in the master folder. Keep explorations
+and rejected concepts separate so they cannot accidentally be used in
+production.
+
+
+======================================================================
+17. FINAL CREATIVE BRIEF FOR DESIGNERS / AI AGENTS
+======================================================================
+
+Create a coherent visual identity and digital product experience for
+Ntaybo, an approachable cooking assistant.
+
+The identity must be led by golden yellow #F5C542, grounded by deep olive
+#26352D and warm cream #FFF9E9, with amber #E89B32, sage #6C956D and
+white #FFFFFF as supporting colours.
+
+The brand should feel trustworthy, welcoming, practical, fresh,
+inclusive and modern. Use rounded, highly readable typography:
+Nunito Sans for Latin and Noto Sans Arabic for Arabic. Support French
+LTR and Arabic RTL throughout.
+
+Use natural, appetising food photography, clean editorial layouts,
+simple consistent icons, soft rounded components and restrained motion.
+The web app is the first product surface and should be mobile-first and
+responsive, with a clear path to a future React Native Android app.
+
+Most importantly, preserve the exact approved Ntaybo logo reference.
+Do not invent, redraw or add a new symbol or food motif. Do not change
+the approved logo construction without explicit approval.
+
+The result must be a usable design system, not just a collection of
+pretty screens. Every colour, font, component, image treatment and
+interaction should work together consistently across the website,
+future Android app and brand communications.
+
+END OF DOCUMENT

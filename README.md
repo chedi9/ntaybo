@@ -1,7 +1,6 @@
-<<<<<<< HEAD
-# Cooking Assistant App (Tunisia-First, Arabic & French)
+# Ntaybo — Cooking Assistant App (Tunisia-First, Arabic & French)
 
-A free, Tunisia-first cooking assistant that helps users turn ingredients they already have into meals they want to cook—built under a strict **$0 spending rule**.
+Ntaybo is a free, Tunisia-first cooking web/Android assistant that helps people turn ingredients they already have into meals they want to cook—built under a strict **$0 spending rule**.
 
 ## Project Structure
 
@@ -33,11 +32,7 @@ python kitchen-data-factory/scripts/validate_recipes.py
 python -m unittest discover -s tests -v
 
 # 5. Start the local FastAPI server
-uvicorn services.api.app.main:app --reload
+python -m uvicorn services.api.app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` to test `/api/v1/ingredients/parse-text` and `/api/v1/recipes/match` interactively.
-=======
-# ntaybo
-ntaybo is a web/android app that will help people use their ingredients to cook the best meals it main objective to suggest the meals based on user input
->>>>>>> origin/main

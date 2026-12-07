@@ -1,0 +1,18 @@
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[]; success: boolean }>;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+}
+
+export interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+}
+
+export interface AssetsFetcher {
+  fetch(request: Request): Promise<Response>;
+}
+
+export interface Env {
+  DB: D1Database;
+  ASSETS: AssetsFetcher;
+}

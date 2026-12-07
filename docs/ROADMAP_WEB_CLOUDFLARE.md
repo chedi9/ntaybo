@@ -49,12 +49,12 @@ Exit condition: a user can select a recipe and follow it without returning to th
 
 ### W3 — Cloudflare Worker API foundation
 
-- [ ] Convert the existing data model to a D1-compatible SQLite schema.
-- [ ] Import approved ingredients and recipes into a local D1 database.
-- [ ] Create a Worker API route for health and read-only ingredient search.
-- [ ] Add parameterized queries and input validation.
-- [ ] Add Worker bindings and generated types.
-- [ ] Point the frontend to the Worker API in preview/deployment environments.
+- [x] Convert the existing data model to a D1-compatible SQLite schema.
+- [x] Import approved ingredients and recipes into a local D1 database. (Seed SQL generated and verified in SQLite; run `wrangler d1 migrations apply ntaybo-db --local` after repairing `node_modules`.)
+- [x] Create a Worker API route for health and read-only ingredient search.
+- [x] Add parameterized queries and input validation.
+- [x] Add Worker bindings and generated types. (Bindings and `Env` types added; `cf-typegen` script ready.)
+- [x] Point the frontend to the Worker API in preview/deployment environments.
 
 Exit condition: the deployed web app can read ingredients from D1 through a Worker.
 

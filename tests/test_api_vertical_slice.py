@@ -15,6 +15,14 @@ class TestCookingAssistantVerticalSlice(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.client = TestClient(app)
 
+    def test_root_endpoint(self) -> None:
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["docs"], "/docs")
+        self.assertEqual(body["health"], "/api/v1/health")
+
     def test_health_check(self) -> None:
         resp = self.client.get("/api/v1/health")
         self.assertEqual(resp.status_code, 200)

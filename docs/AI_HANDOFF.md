@@ -73,15 +73,14 @@ The local API docs should be available at `http://127.0.0.1:8000/docs`.
 
 ## Recommended next task for an AI assistant
 
-Implement W3 from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
+Implement W4 from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
 
-1. Adapt the approved ingredient and recipe data to a D1-compatible SQLite schema.
-2. Add a Worker health route and read-only ingredient search route.
-3. Use parameterized D1 queries and server-side validation.
-4. Add Worker bindings and generated types.
-5. Keep FastAPI as the reference implementation until behavior parity is tested.
-6. Run the frontend build and the existing Python test suite.
-7. Append the outcome to `docs/BUILD_LOG.md`.
+1. Repair `apps/web/node_modules` (`npm install`) so `wrangler` and TypeScript React types are complete.
+2. Apply local D1 migrations (`npm run d1:migrate:local`) and generate Wrangler types (`npm run cf-typegen`).
+3. Verify the Worker API (`GET /api/v1/health`, `GET /api/v1/ingredients`) locally against D1 with `wrangler dev`.
+4. Authenticate Wrangler locally, create the D1 database (`npx wrangler d1 create ntaybo-db`), update `database_id` in `apps/web/wrangler.jsonc`, apply remote migrations (`npx wrangler d1 migrations apply ntaybo-db --remote`), and deploy a preview build after reviewing free-tier/billing settings.
+5. Keep FastAPI as the reference implementation until Worker endpoint behavior parity is verified against D1.
+6. Append the outcome to `docs/BUILD_LOG.md`.
 
 Do not delete the FastAPI reference API until the Worker endpoints have equivalent tests and behavior.
 
