@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .data_store import load_ingredients, load_recipes
@@ -9,6 +10,13 @@ app = FastAPI(
     title="Cooking Assistant API",
     version="0.1.0",
     description="Tunisia-first Arabic/French Cooking Assistant API ($0 local stack).",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

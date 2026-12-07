@@ -5,7 +5,11 @@ A free, Tunisia-first cooking assistant that helps users turn ingredients they a
 ## Project Structure
 
 - `docs/` — `SDD.md`, `roadmap.md`, `COST_POLICY.md`, `DECISIONS.md`, `API.md`, `DATA_MODEL.md`, `PRIVACY.md`
+- `docs/BUILD_LOG.md` — chronological implementation log
+- `docs/ROADMAP_WEB_CLOUDFLARE.md` — web and Cloudflare delivery roadmap
+- `docs/AI_HANDOFF.md` — continuation context and instructions for future AI assistants
 - `services/api/` — FastAPI backend (`/api/v1`) with Tunisian Arabic/French ingredient parser & recipe matcher
+- `apps/web/` — React + TypeScript + Vite web app prepared for Cloudflare Workers
 - `kitchen-data-factory/` — PostgreSQL schema migration, Tunisian ingredient dictionary, reviewed sample recipes, and validation scripts
 - `apps/mobile/` — Android-first React Native + Expo app directory (R1/R4)
 - `tests/` — Automated API & matching tests
