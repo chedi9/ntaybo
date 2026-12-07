@@ -2,6 +2,27 @@
 
 This is the chronological record of meaningful project work. Add a new dated entry after each implementation session.
 
+## 2026-12-07 — W1 ingredient-to-recipe flow
+
+### Completed
+
+- Added `apps/web/src/lib/api.ts` with typed calls to the existing text-parser and recipe-match endpoints.
+- Replaced the visual-only landing shell with the first usable web flow: ingredient text entry, Arabic/French-compatible parsing, candidate confirmation, ingredient toggling, recipe matching, and recipe result cards.
+- Added explicit loading, API error, empty-result, and retry/edit states.
+- Added recipe metadata for time, difficulty, servings, estimated cost, and missing ingredients.
+- Added responsive styles for the confirmation panel, candidate chips, recipe cards, and empty/error states.
+
+### Verification status
+
+- Python source compilation passed with `python -m py_compile`.
+- The existing unittest command emitted a Starlette/httpx deprecation warning but did not finish in the available environment; its spawned process was stopped after the timeout.
+- Frontend dependency installation left an incomplete `node_modules` tree without `package-lock.json`; Vite and TypeScript commands did not finish, so a production build is still unverified.
+- No GitHub push was completed; remote synchronization is intentionally deferred.
+
+### Next action
+
+- Repair the local Node dependency installation, then run `npm run build` and the full Python unittest suite before marking W1 complete.
+
 ## 2026-12-07 — Web foundation and Cloudflare direction
 
 ### Completed
