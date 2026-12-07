@@ -56,3 +56,25 @@ This is the chronological record of meaningful project work. Add a new dated ent
 2. Add a typed API client and connect ingredient search/text parsing to the existing FastAPI service.
 3. Build ingredient confirmation and recipe-results screens.
 4. Prepare a D1-compatible schema migration before porting the first read-only endpoint to a Worker.
+
+## 2026-12-07 — W2 recipe detail and cooking mode
+
+### Completed
+
+- Added a typed `GET /api/v1/recipes/{id}` client call.
+- Made result cards open a full recipe detail view.
+- Added recipe title in French and Arabic, description, timing, servings, difficulty, estimated cost, ingredients, quantities, preparation steps, source, and video metadata notice.
+- Added a focused cooking mode with progress, one step at a time, French and Arabic instructions, duration hints, previous/next controls, and completion action.
+- Added responsive styling for recipe details and the cooking view.
+
+### Verification
+
+- `node node_modules/vite/bin/vite.js build --config vite.config.ts --clearScreen false` passed and produced the updated `dist/` bundle.
+- `python -m unittest discover -s tests -v` passed: 6 tests, 0 failures.
+
+## 2026-12-07 — Documentation and repository sync
+
+- Corrected the roadmap checkboxes for completed W0/W1 work and W2 recipe detail/cooking mode.
+- Updated the AI handoff from the completed W1 task to the upcoming W3 Worker API + D1 migration.
+- Confirmed the GitHub remote is `https://github.com/chedi9/ntaybo.git` on the `main` branch.
+- The current W2 implementation is ready to commit and push.

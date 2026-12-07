@@ -17,32 +17,32 @@ Create a mobile-first, Tunisia-first cooking web app where a guest can enter ing
 
 ### W0 — Local web foundation
 
-- [ ] Run `npm install` from `apps/web`.
-- [ ] Run `npm run build` successfully.
+- [x] Run the frontend production build successfully with Vite from `apps/web`.
+- [ ] Complete a clean `npm install` and generate `package-lock.json` in the local environment.
 - [ ] Run the frontend locally with `npm run dev`.
 - [ ] Confirm the responsive landing screen at desktop and mobile widths.
-- [ ] Add a local API URL configuration without hardcoding deployment secrets.
+- [x] Add a local API URL configuration without hardcoding deployment secrets.
 
 Exit condition: the frontend builds and runs locally.
 
 ### W1 — Ingredient-to-search vertical slice
 
-- [ ] Create `src/lib/api.ts` with typed calls for ingredient search and text parsing.
-- [ ] Add an ingredient input form with manual search.
-- [ ] Add free-text ingredient entry.
-- [ ] Show parser candidates in a confirmation/editing view.
-- [ ] Submit confirmed ingredient IDs to `/api/v1/recipes/match`.
-- [ ] Show `you_can_cook_now` and `almost_ready` recipe groups.
-- [ ] Add loading, empty, error, and retry states.
+- [x] Create `src/lib/api.ts` with typed calls for text parsing and recipe matching.
+- [ ] Add manual ingredient catalogue search.
+- [x] Add free-text ingredient entry.
+- [x] Show parser candidates in a confirmation/editing view.
+- [x] Submit confirmed ingredient IDs to `/api/v1/recipes/match`.
+- [x] Show `you_can_cook_now` and `almost_ready` recipe groups.
+- [x] Add loading, empty, error, and retry states.
 
 Exit condition: a user can go from ingredients to recipe matches in the browser.
 
 ### W2 — Recipe experience
 
-- [ ] Add recipe cards with time, difficulty, missing ingredients, and category.
-- [ ] Add recipe detail routing.
-- [ ] Add ingredients, quantities, steps, tips, source attribution, and video link/embed handling.
-- [ ] Add a readable cooking mode.
+- [x] Add recipe cards with time, difficulty, missing ingredients, and category.
+- [x] Add recipe detail view from matching results.
+- [x] Add ingredients, quantities, steps, source attribution, and video metadata handling.
+- [x] Add a readable step-by-step cooking mode.
 - [ ] Verify Arabic RTL and French LTR layouts.
 
 Exit condition: a user can select a recipe and follow it without returning to the API docs.

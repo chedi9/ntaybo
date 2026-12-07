@@ -47,7 +47,7 @@ The backend already exposes:
 - `GET /api/v1/recipes/{id}`
 - `GET /api/v1/categories`
 
-The frontend currently contains a responsive visual shell only. It is not yet connected to the API. The first implementation task is the ingredient-to-recipe vertical slice.
+The frontend now contains the ingredient-to-recipe flow plus recipe detail and cooking mode. It is connected to the local FastAPI API. The next implementation task is the Cloudflare Worker API + D1 migration.
 
 ## Local commands
 
@@ -73,18 +73,17 @@ The local API docs should be available at `http://127.0.0.1:8000/docs`.
 
 ## Recommended next task for an AI assistant
 
-Implement W1 from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
+Implement W3 from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
 
-1. Add a typed API client in `apps/web/src/lib/api.ts`.
-2. Add a form for manual ingredient search and free-text parsing.
-3. Add a confirmation panel for parser candidates.
-4. Add recipe matching and results cards.
-5. Include loading, empty, error, and retry states.
-6. Keep the UI responsive and preserve the existing visual language.
-7. Run the frontend build and the existing Python test suite.
-8. Append the outcome to `docs/BUILD_LOG.md`.
+1. Adapt the approved ingredient and recipe data to a D1-compatible SQLite schema.
+2. Add a Worker health route and read-only ingredient search route.
+3. Use parameterized D1 queries and server-side validation.
+4. Add Worker bindings and generated types.
+5. Keep FastAPI as the reference implementation until behavior parity is tested.
+6. Run the frontend build and the existing Python test suite.
+7. Append the outcome to `docs/BUILD_LOG.md`.
 
-Do not migrate to D1 in the same task unless the local vertical slice is already working.
+Do not delete the FastAPI reference API until the Worker endpoints have equivalent tests and behavior.
 
 ## Handoff protocol
 
