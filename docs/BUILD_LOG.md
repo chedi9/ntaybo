@@ -106,3 +106,17 @@ This is the chronological record of meaningful project work. Add a new dated ent
 ### Next recommended task
 
 - Run `cmd /c npm install` in `apps/web`, authenticate Wrangler (`npx wrangler login`), create the D1 database (`npx wrangler d1 create ntaybo-db`), update `database_id` in `apps/web/wrangler.jsonc`, apply remote migrations (`npx wrangler d1 migrations apply ntaybo-db --remote`), and deploy (`cmd /c npm run deploy`) for **W4 — Cloudflare deployment**.
+
+## 2026-12-07 — W4 deployment & W5 pilot-readiness UI
+
+### Completed
+
+- Authenticated Wrangler, created Cloudflare D1 `ntaybo-db` (`a08def8a-4122-4265-a96d-4c2909e51f24`), applied remote migrations (`0001_initial_schema.sql`, `0002_seed_approved_data.sql`), and deployed to `https://ntaybo-web.awichichedi9.workers.dev/`.
+- Implemented full French (LTR) ↔ Arabic (RTL) language toggle in `apps/web/src/main.tsx` and updated `matchRecipes` in `apps/web/src/lib/api.ts` to `max_missing: 3`.
+- Added strict allergen exclusion chips (`eggs`, `fish`, `dairy`, `gluten`), manual ingredient search (`api.searchIngredients`), and clickable discovery category chips (`api.listRecipes`).
+- Updated `docs/ROADMAP_WEB_CLOUDFLARE.md` and `docs/AI_HANDOFF.md` for handoff.
+
+### Verification
+
+- `vite build` passed (`apps/web/dist/`).
+- `python -m unittest discover -s tests -v` passed (**7/7 tests**).

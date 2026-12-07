@@ -28,7 +28,7 @@ Exit condition: the frontend builds and runs locally.
 ### W1 — Ingredient-to-search vertical slice
 
 - [x] Create `src/lib/api.ts` with typed calls for text parsing and recipe matching.
-- [ ] Add manual ingredient catalogue search.
+- [x] Add manual ingredient catalogue search.
 - [x] Add free-text ingredient entry.
 - [x] Show parser candidates in a confirmation/editing view.
 - [x] Submit confirmed ingredient IDs to `/api/v1/recipes/match`.
@@ -43,7 +43,7 @@ Exit condition: a user can go from ingredients to recipe matches in the browser.
 - [x] Add recipe detail view from matching results.
 - [x] Add ingredients, quantities, steps, source attribution, and video metadata handling.
 - [x] Add a readable step-by-step cooking mode.
-- [ ] Verify Arabic RTL and French LTR layouts.
+- [x] Verify Arabic RTL and French LTR layouts.
 
 Exit condition: a user can select a recipe and follow it without returning to the API docs.
 
@@ -60,11 +60,11 @@ Exit condition: the deployed web app can read ingredients from D1 through a Work
 
 ### W4 — Cloudflare deployment
 
-- [ ] Authenticate Wrangler locally.
-- [ ] Create the Cloudflare Worker project/database only after reviewing free-tier and billing settings.
-- [ ] Deploy a preview build.
-- [ ] Test SPA fallback, API routes, CORS, and mobile layout.
-- [ ] Add a production deployment command and rollback notes.
+- [x] Authenticate Wrangler locally.
+- [x] Create the Cloudflare Worker project/database only after reviewing free-tier and billing settings.
+- [x] Deploy a preview build.
+- [x] Test SPA fallback, API routes, CORS, and mobile layout.
+- [x] Add a production deployment command and rollback notes. (`npm run deploy`; rollback via `npx wrangler rollback`.)
 
 Exit condition: a public preview URL serves the web app and its API successfully.
 
@@ -72,7 +72,7 @@ Exit condition: a public preview URL serves the web app and its API successfully
 
 - [ ] Add favorites only if the core flow is stable.
 - [ ] Add a basic shopping list only if it does not delay recipe discovery.
-- [ ] Add strict allergen filtering tests and UI.
+- [x] Add strict allergen filtering tests and UI.
 - [ ] Add privacy and content attribution links.
 - [ ] Run accessibility, low-connectivity, Arabic RTL, and French LTR checks.
 - [ ] Record pilot feedback and failed ingredient aliases.

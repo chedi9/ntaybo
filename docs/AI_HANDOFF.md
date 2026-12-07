@@ -47,7 +47,7 @@ The backend already exposes:
 - `GET /api/v1/recipes/{id}`
 - `GET /api/v1/categories`
 
-The frontend now contains the ingredient-to-recipe flow plus recipe detail and cooking mode. It is connected to the local FastAPI API. The next implementation task is the Cloudflare Worker API + D1 migration.
+The frontend now contains the full ingredient-to-recipe flow (French LTR & Arabic RTL), manual ingredient search, strict allergen exclusion UI, clickable category browsing, recipe detail, and cooking mode. It is deployed on Cloudflare Workers (`https://ntaybo-web.awichichedi9.workers.dev/`) with D1 (`ntaybo-db`). FastAPI remains as the local reference API.
 
 ## Local commands
 
@@ -73,14 +73,13 @@ The local API docs should be available at `http://127.0.0.1:8000/docs`.
 
 ## Recommended next task for an AI assistant
 
-Implement W4 from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
+Continue **W5 — Pilot readiness** from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
 
-1. Repair `apps/web/node_modules` (`npm install`) so `wrangler` and TypeScript React types are complete.
-2. Apply local D1 migrations (`npm run d1:migrate:local`) and generate Wrangler types (`npm run cf-typegen`).
-3. Verify the Worker API (`GET /api/v1/health`, `GET /api/v1/ingredients`) locally against D1 with `wrangler dev`.
-4. Authenticate Wrangler locally, create the D1 database (`npx wrangler d1 create ntaybo-db`), update `database_id` in `apps/web/wrangler.jsonc`, apply remote migrations (`npx wrangler d1 migrations apply ntaybo-db --remote`), and deploy a preview build after reviewing free-tier/billing settings.
-5. Keep FastAPI as the reference implementation until Worker endpoint behavior parity is verified against D1.
-6. Append the outcome to `docs/BUILD_LOG.md`.
+1. Expand the Tunisian ingredient & approved recipe dataset in `kitchen-data-factory/data/`, validate with `python kitchen-data-factory/scripts/validate_recipes.py`, regenerate `apps/web/migrations/0002_seed_approved_data.sql` with `generate_d1_seed.py`, and apply to D1 (`npx wrangler d1 migrations apply ntaybo-db --remote`).
+2. Add privacy & content attribution links and (if core flow is stable) favorites / basic shopping list.
+3. Run accessibility, low-connectivity, and end-to-end checks on `https://ntaybo-web.awichichedi9.workers.dev/`.
+4. Keep FastAPI (`services/api/`) as the local reference implementation.
+5. Append the outcome to `docs/BUILD_LOG.md`.
 
 Do not delete the FastAPI reference API until the Worker endpoints have equivalent tests and behavior.
 

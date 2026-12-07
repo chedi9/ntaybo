@@ -20,6 +20,14 @@ export const api = {
     return request<{ count: number; items: IngredientItem[] }>(`/api/v1/ingredients${qs ? `?${qs}` : ""}`);
   },
   parseText: (text: string) => request<{ candidates: Candidate[] }>("/api/v1/ingredients/parse-text", { method: "POST", body: JSON.stringify({ text }) }),
-  matchRecipes: (ingredient_ids: string[]) => request<{ you_can_cook_now: RecipeMatch[]; almost_ready: RecipeMatch[] }>("/api/v1/recipes/match", { method: "POST", body: JSON.stringify({ ingredient_ids, max_missing: 2 }) }),
+  matchRecipes: (ingredient_ids: string[], excluded_allergens: string[] = []) =>
+    request<{ you_can_cook_now: RecipeMatch[]; almost_ready: RecipeMatch[] }>("/api/v1/recipes/match", {
+      method: "POST",
+      body: JSON.stringify({ ingredient_ids, excluded_allergens, max_missing: 3 }),
+    }),
+  listRecipes: (category?: string) => {
+    const qs = category ? `?category=${encodeURIComponent(category)}` : "";
+    return request<{ count: number; items: RecipeDetail[] }>(`/api/v1/recipes${qs}`);
+  },
   getRecipe: (id: string) => request<RecipeDetail>(`/api/v1/recipes/${encodeURIComponent(id)}`),
 };

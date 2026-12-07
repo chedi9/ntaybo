@@ -1,19 +1,20 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ntaybo-web",
-  "main": "./worker/index.ts",
-  "compatibility_date": "2026-12-07",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "single-page-application",
-    "binding": "ASSETS"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "ntaybo-db",
-      "database_id": "local-dev-placeholder",
-      "migrations_dir": "./migrations"
-    }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ntaybo-web",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-12-07",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "single-page-application",
+		"binding": "ASSETS"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ntaybo-db",
+			"database_id": "a08def8a-4122-4265-a96d-4c2909e51f24",
+			"migrations_dir": "./migrations",
+			"remote": true
+		}
+	]
 }
