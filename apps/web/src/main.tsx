@@ -55,6 +55,7 @@ const COPY = {
     viewRecipe: "Voir la recette →",
     backResults: "← Retour aux résultats",
     verifiedRecipe: "Recette vérifiée",
+    sourceLink: "Consulter la source",
     ingredientsHeading: "Ingrédients",
     prepHeading: "Préparation",
     optional: "optionnel",
@@ -65,6 +66,7 @@ const COPY = {
     startCooking: "Commencer à cuisiner →",
     videoAvailable: "Vidéo disponible :",
     watchVideo: "Voir la vidéo",
+    openVideo: "Regarder la vidéo",
     exitCooking: "← Quitter le mode cuisine",
     timerHint: (m: number) => `⏱ Environ ${m} minutes`,
     prevStep: "← Précédente",
@@ -120,6 +122,7 @@ const COPY = {
     viewRecipe: "شوف الوصفة ←",
     backResults: "→ الرجوع للنتائج",
     verifiedRecipe: "وصفة مراجعة",
+    sourceLink: "عرض المصدر",
     ingredientsHeading: "المكوّنات",
     prepHeading: "طريقة التحضير",
     optional: "اختياري",
@@ -130,6 +133,7 @@ const COPY = {
     startCooking: "ابدأ الطبخ ←",
     videoAvailable: "فيديو متوفّر:",
     watchVideo: "مشاهدة الفيديو",
+    openVideo: "مشاهدة الفيديو",
     exitCooking: "→ الخروج من وضع الطبخ",
     timerHint: (m: number) => `⏱ حوالي ${m} دقائق`,
     prevStep: "→ السابقة",
@@ -137,6 +141,16 @@ const COPY = {
     finishRecipe: "إتمام الوصفة ✓",
   },
 } as const;
+
+function safeHttpsUrl(value?: string | null): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function formatDifficulty(difficulty: string, lang: Lang): string {
   const t = COPY[lang];
@@ -210,6 +224,9 @@ function RecipeDetailView({
   const primaryTitle = lang === "ar" ? recipe.title_ar : recipe.title_fr;
   const secondaryTitle = lang === "ar" ? recipe.title_fr : recipe.title_ar;
   const description = lang === "ar" ? recipe.description_ar : recipe.description_fr;
+  const sourceUrl = safeHttpsUrl(recipe.source_url);
+  const video = recipe.videos?.[0];
+  const videoUrl = safeHttpsUrl(video?.url ?? video?.youtube_url);
 
   return (
     <section className="detail-page">
@@ -218,8 +235,12 @@ function RecipeDetailView({
       </button>
       <div className="detail-hero">
         <div>
-          <p className="eyebrow">
-            {t.verifiedRecipe} · {recipe.source_name ?? "Ntaybo"}
+          <p className="eyebrow">{t.verifiedRecipe}</p>
+          <p className="recipe-source">
+            {recipe.source_name ?? "Ntaybo"}
+            {sourceUrl && (
+              <> · <a href={sourceUrl} target="_blank" rel="noopener noreferrer">{t.sourceLink}</a></>
+            )}
           </p>
           <h2>{primaryTitle}</h2>
           <p className="recipe-ar" dir={lang === "ar" ? "ltr" : "rtl"}>
@@ -279,9 +300,16 @@ function RecipeDetailView({
           {t.startCooking}
         </button>
       </div>
-      {recipe.videos && recipe.videos.length > 0 && (
+      {video && (
         <div className="video-note">
-          🎥 {t.videoAvailable} {recipe.videos[0].title ?? t.watchVideo}
+          🎥 {t.videoAvailable}{" "}
+          {videoUrl ? (
+            <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+              {video.title ?? t.openVideo}
+            </a>
+          ) : (
+            video.title ?? t.watchVideo
+          )}
         </div>
       )}
     </section>
