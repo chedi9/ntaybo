@@ -19,3 +19,15 @@
 - [ ] Recipe sourcing and content licensing strategy.
 - [ ] Whether meal planner is in the pilot or first post-pilot update.
 - [ ] Pilot distribution method (no-cost Android APK distribution vs. Play Store).
+
+
+## DQ1 — Ingredient resolution decisions (2026-12-08)
+
+| ID | Date | Decision | Rationale | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| D-007 | 2026-12-08 | Run archive importer improvements in versioned staging only; preserve v1/v2/v3 outputs | Prevent experimental mappings from changing existing data or production | Active |
+| D-008 | 2026-12-08 | Preserve compounds, alternatives, purpose phrases, and generic terms as distinct semantic structures | A string match must not change recipe meaning | Active |
+| D-009 | 2026-12-08 | Report validated mapping coverage separately from pending review and unresolved coverage | Prevent inflated coverage from low-confidence guesses | Active |
+| D-010 | 2026-12-08 | Do not switch the importer default to the expanded catalogue solely because it is larger | The exact-normalized audit found zero hits among the current unmatched rows; compatibility and measured benefit must be proven first | Active |
+| D-011 | 2026-12-08 | Treat 90% validated structured coverage as a target, not a mandate to force mappings | Accuracy and traceability take priority over headline coverage | Active |
+
