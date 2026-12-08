@@ -36,7 +36,7 @@ interface RecipeRow {
   estimated_cost_tnd: number | null;
   cost_note: string | null;
   source_name: string;
-  source_url: string | null;
+  source_url?: string | null;
   review_status: string;
 }
 
