@@ -69,5 +69,14 @@ class TestCollisionSafeIngredientResolver(unittest.TestCase):
         ])
         self.assertEqual(index.resolve_exact("زَيْت زَيْتُون").status, "matched")
 
+    def test_arabic_alias_collision_is_quarantined(self):
+        records = [
+            {"id": "ing_coriander", "canonical_name": "coriander", "aliases": ["قصبر"]},
+            {"id": "ing_cilantro", "canonical_name": "cilantro", "aliases": ["قصبر"]},
+        ]
+        index = resolver.build_catalogue_index(records)
+        self.assertNotIn("قصبر", index.safe_lookup)
+        self.assertEqual(index.resolve_exact("قصبر").status, "ambiguous")
+
 if __name__ == "__main__":
     unittest.main()
