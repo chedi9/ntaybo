@@ -120,3 +120,26 @@ This is the chronological record of meaningful project work. Add a new dated ent
 
 - `vite build` passed (`apps/web/dist/`).
 - `python -m unittest discover -s tests -v` passed (**7/7 tests**).
+
+
+## 2026-12-08 — DQ1 discovery and milestone definition
+
+### Completed (analysis/documentation only)
+
+- Reviewed the v3 archive diagnostic results supplied by the project owner: 54,843 recipes parsed, 0 parse errors, 387,178 ingredient rows, 229,535 mapped (59.28%), and 157,643 unmatched (40.72%).
+- Reviewed the top 100 unmatched ingredient phrases by occurrence frequency.
+- Compared all unmatched rows against the base catalogue (20 ingredients / 63 names) and expanded catalogue (204 ingredients / 650 names). The read-only exact-normalized comparison found 0 hits in either catalogue.
+- Identified high-value resolution classes: synonyms and historical spellings, compounds, alternatives, purpose/preparation phrases, generic categories, and prepared components.
+- Defined DQ1 with a 90% validated structured coverage objective, conservative confidence policy, staging-only reprocessing, and explicit precision/false-positive acceptance metrics.
+- Added the DQ1 milestone specification and aligned the roadmap, SDD, data model, decisions, and AI handoff.
+
+### Not completed / not claimed
+
+- No importer code, catalogue data, tests, or generated archive outputs were changed in this milestone-definition step.
+- No archive re-import was run.
+- No live database, D1 database, or approved recipe dataset was modified.
+- The 90% target has not been achieved or validated.
+
+### Next task
+
+Start DQ1.1: inspect the current importer and both catalogue schemas, freeze a reproducible baseline, and create regression fixtures for high-frequency synonyms, compounds, alternatives, purpose phrases, generic terms, and ambiguous cases. Do not change the importer default catalogue until schema compatibility and measured test benefit are established.
