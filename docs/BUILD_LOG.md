@@ -2,6 +2,46 @@
 
 This is the chronological record of meaningful project work. Add a new dated entry after each implementation session.
 
+## 2026-12-08 — W5 local validation and TypeScript fixes
+
+### Completed
+
+- Added the missing React TypeScript definitions to the web app dependencies (`@types/react` and `@types/react-dom`).
+- Added `apps/web/src/vite-env.d.ts` with the Vite client type reference. This resolved the missing `ImportMeta.env` and CSS side-effect import declarations.
+- Confirmed `npx tsc --noEmit` completes with no TypeScript errors in `apps/web`.
+- Confirmed the Vite production build succeeds: 16 modules transformed; generated bundle sizes were 0.46 kB HTML, 9.05 kB CSS, and 237.73 kB JavaScript (gzip: 0.30 kB, 2.75 kB, and 74.58 kB); build completed in 415 ms.
+- Installed pytest and the API requirements into the project-local `.venv`, not the global Python installation.
+- Ran the isolated API test suite with `.venv\Scripts\python.exe -m pytest tests -v`: **7 passed, 0 failed** in 3.14 seconds. Covered health/root routes, Tunisian dialect ingredient search, Arabic and French parsing, recipe matching, and strict allergy exclusion before ranking.
+- The test run emitted one Starlette deprecation warning about the current `httpx` integration. It did not cause a test failure and should be reviewed separately before changing dependencies.
+
+### Verification status
+
+- Frontend TypeScript: passed.
+- Frontend production build: passed.
+- FastAPI tests: 7/7 passed.
+- The initial unrestricted `pytest -v` command also discovered a data-factory script named `test_ntaybo_importer_repairs.py` and failed during collection because that unrelated script requires `requests`. The correct API test scope is currently `pytest tests -v`; do not install data-factory dependencies just to collect API tests.
+- Interactive Swagger testing at `http://127.0.0.1:8000/docs` has not yet been confirmed by a reported manual test.
+- Worker-specific TypeScript check, W5 browser verification, and live deployment checks remain pending.
+- W5 changes remain on `milestone/w5-attribution-privacy`; draft PR #1 is not merged or deployed.
+
+### Unresolved issues / release gates
+
+- Existing five approved seed recipes have no `source_url` values and there are no seeded `recipe_videos` rows. The W5 attribution UI is implemented, but reviewed metadata must be added before links can be verified with real records.
+- Privacy notice publication is blocked on a confirmed contact channel and accurate Cloudflare data/log-retention wording.
+- Accessibility, low-connectivity, Arabic RTL, French LTR, and browser checks remain open.
+- The separate allergen review still has 204 ingredients pending evidence-based review. Automated pre-screen candidates are not confirmations and do not prove allergen absence.
+- Do not deploy, merge PR #1, run D1 migrations, or modify live D1 data until the remaining checks and approvals are complete.
+
+### Next actions
+
+1. Run the Worker-specific TypeScript check using the repository's actual script/configuration.
+2. Start FastAPI locally and manually test the parser and recipe-match endpoints in Swagger; record actual results, not assumed results.
+3. Browser-test the W5 recipe detail UI in French and Arabic, including link safety and keyboard focus.
+4. Add only reviewed, permission-appropriate recipe source/video metadata; preserve creator attribution.
+5. Resolve the privacy contact and verify platform retention details before publishing a privacy notice.
+6. Continue the allergen evidence review as a separate release gate.
+7. Update this log and the roadmap with observed results before requesting PR review.
+
 ## 2026-12-07 — W1 ingredient-to-recipe flow
 
 ### Completed
@@ -87,53 +127,48 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - Resolved merge conflict markers in `README.md` and updated the local server command to `python -m uvicorn services.api.app.main:app --reload`.
 - Created D1-compatible SQLite schema in `apps/web/migrations/0001_initial_schema.sql`.
 - Added `kitchen-data-factory/scripts/generate_d1_seed.py` and generated `apps/web/migrations/0002_seed_approved_data.sql` (20 ingredients, 83 aliases, 5 approved recipes, 14 steps).
-- Implemented Cloudflare Worker API in `apps/web/worker/index.ts` and `apps/web/worker/env.d.ts` with full FastAPI endpoint parity (`GET /api/v1/health`, `GET /api/v1/ingredients`, `GET /api/v1/ingredients/categories`, `POST /api/v1/ingredients/parse-text`, `POST /api/v1/recipes/match` with strict pre-ranking allergy exclusion, `GET /api/v1/recipes`, `GET /api/v1/recipes/{id}`, and `GET /api/v1/categories`) using parameterized D1 queries, input validation, and CORS headers.
-- Updated `apps/web/wrangler.jsonc`, `apps/web/package.json`, `apps/web/tsconfig.json`, and `apps/web/src/lib/api.ts` (same-origin Worker API fallback in non-local preview/deployment environments plus `health` and `searchIngredients` helpers).
+- Implemented Cloudflare Worker API in `apps/web/worker/index.ts` and `apps/web/worker/env.d.ts` with full FastAPI endpoint parity (health, ingredient search/categories, text parsing, recipe matching with strict pre-ranking allergy exclusion, recipe listing/detail, and categories) using parameterized D1 queries, input validation, and CORS headers.
+- Updated Wrangler configuration, package scripts, TypeScript configuration, and frontend API client.
 
 ### Verification
 
-- `python kitchen-data-factory/scripts/validate_recipes.py` passed (`20` ingredients, `5` recipes, `0` errors).
-- `python -m unittest discover -s tests -v` passed (**7/7 tests**, including `test_root_endpoint`).
+- Recipe validation passed (`20` ingredients, `5` recipes, `0` errors).
+- Python API tests passed (**7/7 tests**, including `test_root_endpoint`).
 - SQLite in-memory migration + seed test passed (`20` ingredients, `83` aliases, `5` recipes, `14` steps).
-- `tsc --noEmit --ignoreConfig --strict ... worker/index.ts` passed (`TSC_WORKER_EXIT=0`).
-- `vite build` passed and produced `apps/web/dist/`.
+- Worker TypeScript check passed at that earlier milestone.
+- Vite build passed.
 
 ### Unresolved issues
 
-- `cmd /c npm install` hung in the sandboxed environment and `apps/web/node_modules/wrangler` is still missing `./tlds/tlds.js` from an earlier incomplete install, so `wrangler d1 migrations apply --local`, `wrangler types`, and `wrangler login` / `deploy` must be run from the user's local shell after repairing `npm install`.
-- `tsc --noEmit` on `apps/web/src/` still reports missing `@types/react` and `@types/react-dom`.
-
-### Next recommended task
-
-- Run `cmd /c npm install` in `apps/web`, authenticate Wrangler (`npx wrangler login`), create the D1 database (`npx wrangler d1 create ntaybo-db`), update `database_id` in `apps/web/wrangler.jsonc`, apply remote migrations (`npx wrangler d1 migrations apply ntaybo-db --remote`), and deploy (`cmd /c npm run deploy`) for **W4 — Cloudflare deployment**.
+- A prior local Wrangler installation was incomplete; local Wrangler migration/type-generation/deploy commands required repair.
+- Frontend TypeScript initially lacked React type definitions; this was resolved in the 2026-12-08 entry above.
 
 ## 2026-12-07 — W4 deployment & W5 pilot-readiness UI
 
 ### Completed
 
-- Authenticated Wrangler, created Cloudflare D1 `ntaybo-db` (`a08def8a-4122-4265-a96d-4c2909e51f24`), applied remote migrations (`0001_initial_schema.sql`, `0002_seed_approved_data.sql`), and deployed to `https://ntaybo-web.awichichedi9.workers.dev/`.
-- Implemented full French (LTR) ↔ Arabic (RTL) language toggle in `apps/web/src/main.tsx` and updated `matchRecipes` in `apps/web/src/lib/api.ts` to `max_missing: 3`.
-- Added strict allergen exclusion chips (`eggs`, `fish`, `dairy`, `gluten`), manual ingredient search (`api.searchIngredients`), and clickable discovery category chips (`api.listRecipes`).
-- Updated `docs/ROADMAP_WEB_CLOUDFLARE.md` and `docs/AI_HANDOFF.md` for handoff.
+- Authenticated Wrangler, created Cloudflare D1 `ntaybo-db`, applied remote migrations (`0001_initial_schema.sql`, `0002_seed_approved_data.sql`), and deployed to [ntaybo-web.awichichedi9.workers.dev](https://ntaybo-web.awichichedi9.workers.dev/).
+- Implemented French (LTR) ↔ Arabic (RTL) language toggle.
+- Added strict allergen exclusion chips, manual ingredient search, and clickable discovery category chips.
+- Updated the web roadmap and AI handoff.
 
 ### Verification
 
-- `vite build` passed (`apps/web/dist/`).
-- `python -m unittest discover -s tests -v` passed (**7/7 tests**).
-
+- Vite build passed.
+- Python API tests passed (**7/7 tests**).
 
 ## 2026-12-08 — W5 attribution implementation (feature branch)
 
 ### Implemented on `milestone/w5-attribution-privacy`
 
-- Extended the Worker recipe-detail query to return the existing `source_url` field from D1.
+- Extended the Worker recipe-detail query to return the existing D1 `source_url` field.
 - Extended the frontend recipe detail type with `source_url`.
 - Added conditional recipe source links and clickable video links, restricted to HTTPS URLs and opened with `noopener noreferrer`.
-- Data audit found the current five approved seed recipes have no `source_url` values and no video seed rows; therefore no external attribution links are currently visible for those records. Reviewed source metadata is still required before pilot.
+- Data audit found the current five approved seed recipes have no `source_url` values and no video seed rows; reviewed source metadata is still required before pilot.
 - Added French and Arabic link labels and focus-visible styling.
 
-### Verification status
+### Verification status at implementation time
 
 - Changes are isolated on a feature branch and are not deployed.
-- Local Vite build, Worker type-check, API tests, and live-browser verification remain required before merge/deploy.
-- Privacy notice remains open: confirm a privacy contact channel and verify Cloudflare log/data-retention wording before publishing a user-facing policy.
+- Local Vite build, Worker type-check, API tests, and live-browser verification were still required at that time.
+- Privacy notice remained open pending a confirmed contact channel and verified Cloudflare data/log-retention wording.
