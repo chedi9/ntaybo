@@ -101,10 +101,25 @@ def match(payload: MatchRecipesRequest):
 
 
 @app.get("/api/v1/recipes")
-def list_recipes(category: str | None = Query(default=None)):
+def list_recipes(
+    category: str | None = Query(default=None),
+    exclude_allergens: str | None = Query(default=None, description="Comma-separated allergen ids"),
+):
     recipes = load_recipes()
     if category:
         recipes = [r for r in recipes if category in r.get("categories", [])]
+    excluded = {a.strip().lower() for a in (exclude_allergens or "").split(",") if a.strip()}
+    if excluded:
+        by_id = {i["id"]: i for i in load_ingredients()}
+        recipes = [
+            r
+            for r in recipes
+            if not any(
+                a.lower() in excluded
+                for item in r["ingredients"]
+                for a in by_id.get(item["ingredient_id"], {}).get("allergens", [])
+            )
+        ]
     return {"count": len(recipes), "items": recipes}
 
 

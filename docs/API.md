@@ -5,6 +5,6 @@
 - `GET /api/v1/ingredients/categories` — List ingredient categories.
 - `POST /api/v1/ingredients/parse-text` — Parse Arabic/French free text into confirmable ingredient candidates.
 - `POST /api/v1/recipes/match` — Match confirmed ingredient IDs into `you_can_cook_now` and `almost_ready` groups with strict `excluded_allergens` filtering.
-- `GET /api/v1/recipes?category=` — Browse approved recipes.
-- `GET /api/v1/recipes/{id}` — Retrieve full recipe details and steps.
+- `GET /api/v1/recipes?category=&exclude_allergens=` — Browse approved recipes; `exclude_allergens` is a comma-separated list applied strictly (optional ingredients included).
+- `GET /api/v1/recipes/{id}` — Retrieve full recipe details and steps, plus recorded `allergens`.
 - `GET /api/v1/categories` — List recipe discovery categories.

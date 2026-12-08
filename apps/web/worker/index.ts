@@ -465,15 +465,31 @@ async function handleListRecipes(request: Request, env: Env): Promise<Response> 
     );
   }
 
-  const sql = category
-    ? "SELECT r.* FROM recipes r " +
-      "INNER JOIN recipe_category_links c ON c.recipe_id = r.id " +
-      "WHERE r.review_status = 'approved' AND c.category_id = ? " +
-      "ORDER BY r.id ASC"
-    : "SELECT * FROM recipes WHERE review_status = 'approved' ORDER BY id ASC";
+  const excluded = (url.searchParams.get("exclude_allergens") ?? "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 20);
 
-  const stmt = category ? env.DB.prepare(sql).bind(category) : env.DB.prepare(sql);
-  const { results } = await stmt.all<RecipeRow>();
+  const conditions = ["r.review_status = 'approved'"];
+  const params: unknown[] = [];
+  if (category) {
+    conditions.push(
+      "EXISTS (SELECT 1 FROM recipe_category_links c WHERE c.recipe_id = r.id AND c.category_id = ?)",
+    );
+    params.push(category);
+  }
+  if (excluded.length > 0) {
+    conditions.push(
+      "NOT EXISTS (SELECT 1 FROM recipe_ingredients ri " +
+        "INNER JOIN ingredient_allergens ia ON ia.ingredient_id = ri.ingredient_id " +
+        `WHERE ri.recipe_id = r.id AND LOWER(ia.allergen_id) IN (${excluded.map(() => "?").join(", ")}))`,
+    );
+    params.push(...excluded);
+  }
+
+  const stmt = env.DB.prepare(`SELECT r.* FROM recipes r WHERE ${conditions.join(" AND ")} ORDER BY r.id ASC`);
+  const { results } = await (params.length > 0 ? stmt.bind(...params) : stmt).all<RecipeRow>();
   return jsonResponse({ count: results.length, items: results });
 }
 

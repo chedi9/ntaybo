@@ -1,0 +1,48 @@
+/* Source of truth: "ntaybo logo/NTAYBO_Moodboard_and_Art_Direction.txt" */
+:root {
+  /* Brand palette */
+  --yellow: #f5c542;
+  --olive: #26352d;
+  --cream: #fff9e9;
+  --amber: #e89b32;
+  --sage: #6c956d; /* decoration only: 3.24:1 on cream, not for text */
+  --white: #ffffff;
+
+  /* Derived neutrals and states (not in the art direction) */
+  --text: var(--olive);
+  --text-muted: #55655b;
+  --border: #e4e3d3;
+  --border-strong: #7c897f;
+  --surface-sage: #eef3e8;
+  --surface-yellow: #fdf0c8;
+  --on-dark-muted: #cfd8d1;
+  --danger: #9f2f1c;
+  --danger-surface: #fdede8;
+  --danger-border: #efc1b5;
+  --shadow: 0 8px 22px rgb(38 53 45 / 10%);
+
+  /* Type */
+  --font: "Nunito Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+}

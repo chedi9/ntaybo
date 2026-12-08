@@ -211,3 +211,31 @@ python kitchen-data-factory/scripts/validate_ingredient_catalogue.py kitchen-dat
 ```
 
 The validator is expected to exit with code 2 while known collisions remain. That is intentional: the catalogue must not be enabled for automatic resolution until those collisions are reviewed and scoped.
+
+## 2026-12-08 — Web UI: allergen safety and design foundation (branch `ui/safety-foundation`)
+
+### Completed
+
+- Fixed the first allergen chip looking selected when it was not.
+- Results are cleared when ingredients or exclusions change.
+- Category browsing now applies allergen exclusions (`exclude_allergens`, Worker and FastAPI).
+- Recipe detail shows recorded allergens and warns on a conflict with an exclusion.
+- Removed `remote: true` from the D1 binding so `wrangler dev` uses a local database.
+- Added design tokens (`apps/web/src/tokens.css`) from the art direction; self-hosted Nunito Sans and Noto Sans Arabic.
+- Split `main.tsx` into `App.tsx`, `i18n.ts`, `components/` and `screens/`.
+- Pinned dependency versions and added React types; `tsc --noEmit` passes.
+
+### Verification
+
+- `python -m unittest discover -s tests`: 21 passed.
+- `npx tsc --noEmit` and `vite build`: pass.
+- Local Worker + local D1, Chromium at 390 px and 1280 px, French and Arabic: full flow, no horizontal overflow, no console errors.
+- Not tested: real devices, screen readers, deployed environment.
+
+### Open
+
+- Components: approved logo (SVG needed), icon set instead of emoji, 44 px touch targets.
+- Recipe detail ingredient names and units are English; match explanation is English; Arabic step counter reads reversed.
+- Silent empty parse; manual add picks the first search hit.
+- New Arabic strings need review by a native reader.
+- Allergen coverage depends on catalogue tagging, which has not been audited.

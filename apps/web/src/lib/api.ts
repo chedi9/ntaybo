@@ -25,8 +25,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ ingredient_ids, excluded_allergens, max_missing: 3 }),
     }),
-  listRecipes: (category?: string) => {
-    const qs = category ? `?category=${encodeURIComponent(category)}` : "";
+  listRecipes: (category?: string, excludedAllergens: string[] = []) => {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (excludedAllergens.length) params.set("exclude_allergens", excludedAllergens.join(","));
+    const qs = params.toString() ? `?${params}` : "";
     return request<{ count: number; items: RecipeDetail[] }>(`/api/v1/recipes${qs}`);
   },
   getRecipe: (id: string) => request<RecipeDetail>(`/api/v1/recipes/${encodeURIComponent(id)}`),

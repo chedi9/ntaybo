@@ -105,6 +105,16 @@ class TestCookingAssistantVerticalSlice(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["allergens"], ["fish", "gluten"])
 
+    def test_category_browsing_respects_allergen_exclusion(self) -> None:
+        everything = self.client.get("/api/v1/recipes").json()["items"]
+        resp = self.client.get("/api/v1/recipes", params={"exclude_allergens": "eggs,fish"})
+        self.assertEqual(resp.status_code, 200)
+        items = resp.json()["items"]
+        self.assertLess(len(items), len(everything))
+        for recipe in items:
+            detail = self.client.get(f"/api/v1/recipes/{recipe['id']}").json()
+            self.assertFalse({"eggs", "fish"} & set(detail["allergens"]))
+
 
 if __name__ == "__main__":
     unittest.main()
