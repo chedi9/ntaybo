@@ -164,3 +164,17 @@ Start DQ1.1: inspect the current importer and both catalogue schemas, freeze a r
 Run: python -m unittest discover -s tests -p "test_archive_ingredient_resolution.py" -v
 
 If it passes, run the complete suite: python -m unittest discover -s tests -v. Fix any fixture expectation or import issue before proceeding to DQ1.2. Then inspect catalogue schema/alias collisions and design the general catalogue without changing the v3 default yet.
+
+
+## 2026-12-08 — DQ1 catalogue schema audit
+
+### Completed (read-only inspection)
+
+- Audited the base and expanded ingredient catalogue structures and normalized-name lookup behavior.
+- Expanded catalogue: 204 records, 650 unique normalized names, 68 records with no aliases array or an empty aliases array, and no duplicate ingredient IDs.
+- Found four cross-ingredient normalized alias collisions: piment (green pepper/chili), huile (olive oil/general oil), citron (citron/lemon), and prune (prune/plum).
+- Confirmed the current importer lookup is first-match-wins and does not surface alias collisions. This is an additional reason not to switch the v3 default catalogue yet.
+
+### Next action
+
+Add catalogue validation that reports duplicate IDs, missing required fields, and cross-ingredient alias collisions. Decide how ambiguous regional aliases are scoped or removed before the general catalogue is used for automatic mapping.
