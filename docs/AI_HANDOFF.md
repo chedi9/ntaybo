@@ -126,3 +126,8 @@ python -m unittest discover -s tests -v
 ```
 
 Do not mark DQ1.1 complete until both commands pass. Do not change importer behavior or rerun the archive until the baseline tests are verified.
+
+
+### Catalogue audit findings for DQ1
+
+The expanded catalogue currently has 204 records and 650 unique normalized names, but a read-only audit found 68 records without aliases and four cross-ingredient normalized alias collisions: piment (green pepper/chili), huile (olive oil/general oil), citron (citron/lemon), and prune (prune/plum). The current importer lookup is first-match-wins. Do not switch the importer default to this catalogue until collision validation and explicit alias disambiguation are implemented.
