@@ -61,5 +61,13 @@ class TestCollisionSafeIngredientResolver(unittest.TestCase):
         self.assertEqual(index.resolve_exact("fat").status, "unmatched")
 
 
+    def test_unicode_accents_and_arabic_are_preserved(self):
+        self.assertEqual(resolver.normalize_alias("Huile d’olive"), "huile dolive")
+        self.assertEqual(resolver.normalize_alias("زَيْت زَيْتُون"), "زيت زيتون")
+        index = resolver.build_catalogue_index([
+            {"id": "ing_oil", "canonical_name": "olive_oil", "aliases": ["زيت زيتون"]}
+        ])
+        self.assertEqual(index.resolve_exact("زَيْت زَيْتُون").status, "matched")
+
 if __name__ == "__main__":
     unittest.main()
