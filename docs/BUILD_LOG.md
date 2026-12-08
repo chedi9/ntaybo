@@ -178,3 +178,36 @@ If it passes, run the complete suite: python -m unittest discover -s tests -v. F
 ### Next action
 
 Add catalogue validation that reports duplicate IDs, missing required fields, and cross-ingredient alias collisions. Decide how ambiguous regional aliases are scoped or removed before the general catalogue is used for automatic mapping.
+
+
+## 2026-12-08 — DQ1.2 collision-safe resolver implementation
+
+### Committed
+
+- Added `kitchen-data-factory/scripts/ingredient_resolution.py`: Unicode-aware alias normalization, catalogue index construction, collision quarantine, and explicit `matched` / `ambiguous` / `unmatched` exact-resolution states.
+- Added `kitchen-data-factory/scripts/validate_ingredient_catalogue.py`: CLI report for structural issues and cross-ID alias collisions; exits nonzero when the catalogue is invalid.
+- Added `tests/test_collision_safe_ingredient_resolver.py`: tests for unique matches, cross-ID collisions, duplicate IDs, missing identity fields, unmatched terms, Arabic aliases, and Arabic collision quarantine.
+- Updated `docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md` with the implementation and corrected Unicode-aware audit.
+
+### Updated catalogue audit
+
+The 204-record expanded catalogue has 204 unique IDs and 921 distinct aliases under Unicode-aware normalization. Six cross-ID collisions were found: `piment`, `huile`, `زيت`, `citron`, `قصبر`, and `prune`. The previous ASCII-only audit missed the Arabic aliases and its 650-name / four-collision figures are superseded for resolver safety decisions.
+
+### Safety and verification status
+
+- The resolver is a standalone utility and is not wired into v3.
+- No catalogue data was modified.
+- No v3 importer code or historical v3 outputs were modified.
+- No live database or D1 data was modified.
+- Tests have been committed but have **not yet been executed**. No passing result is claimed.
+
+### Owner verification commands
+
+```powershell
+python -m unittest discover -s tests -p "test_collision_safe_ingredient_resolver.py" -v
+python -m unittest discover -s tests -p "test_archive_ingredient_resolution.py" -v
+python -m unittest discover -s tests -v
+python kitchen-data-factory/scripts/validate_ingredient_catalogue.py kitchen-data-factory/data/ingredients/tunisian_ingredients_expanded.json --json ingredient_catalogue_validation.json
+```
+
+The validator is expected to exit with code 2 while known collisions remain. That is intentional: the catalogue must not be enabled for automatic resolution until those collisions are reviewed and scoped.
