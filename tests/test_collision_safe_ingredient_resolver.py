@@ -1,11 +1,13 @@
 import importlib.util
 import unittest
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "kitchen-data-factory" / "scripts" / "ingredient_resolution.py"
 spec = importlib.util.spec_from_file_location("ingredient_resolution", MODULE_PATH)
 resolver = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = resolver
 spec.loader.exec_module(resolver)
 
 
