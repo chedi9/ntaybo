@@ -13,8 +13,7 @@
 			"binding": "DB",
 			"database_name": "ntaybo-db",
 			"database_id": "a08def8a-4122-4265-a96d-4c2909e51f24",
-			"migrations_dir": "./migrations",
-			"remote": true
+			"migrations_dir": "./migrations"
 		}
 	]
 }

@@ -39,6 +39,12 @@ const COPY = {
     categories: ["Rapide", "Tunisien", "Petit budget", "Desserts"],
     categorySlugs: ["quick_meals", "traditional", "budget_friendly", "desserts"],
     allergenLabel: "Exclure des allergènes :",
+    allergensHeading: "Allergènes",
+    allergensNone: "Aucun allergène enregistré pour cette recette.",
+    allergensUnknown: "Information sur les allergènes indisponible.",
+    allergensCaution: "Vérifie toujours les étiquettes de tes produits.",
+    allergensConflict: (list: string) => `Attention : cette recette contient un allergène que tu as exclu (${list}).`,
+    searchAgain: "Ta sélection a changé. Relance la recherche.",
     allergens: [
       { id: "eggs", label: "Œufs" },
       { id: "fish", label: "Poisson" },
@@ -104,6 +110,12 @@ const COPY = {
     categories: ["سريع", "تونسي", "اقتصادي", "حلويات"],
     categorySlugs: ["quick_meals", "traditional", "budget_friendly", "desserts"],
     allergenLabel: "استبعاد الحساسية:",
+    allergensHeading: "مسببات الحساسية",
+    allergensNone: "ما فمّا حتى مسبب حساسية مسجّل في الوصفة هاذي.",
+    allergensUnknown: "المعلومة على مسببات الحساسية موش متوفّرة.",
+    allergensCaution: "ديما ثبّت في المكوّنات المكتوبة على المنتجات.",
+    allergensConflict: (list: string) => `رد بالك: الوصفة فيها مسبب حساسية استبعدتو (${list}).`,
+    searchAgain: "الاختيار تبدّل. عاود البحث.",
     allergens: [
       { id: "eggs", label: "عظم / بيض" },
       { id: "fish", label: "حوت / سمك" },
@@ -198,11 +210,13 @@ function RecipeCard({
 function RecipeDetailView({
   recipe,
   lang,
+  excludedAllergens,
   onBack,
   onCook,
 }: {
   recipe: RecipeDetail;
   lang: Lang;
+  excludedAllergens: string[];
   onBack: () => void;
   onCook: () => void;
 }) {
@@ -210,6 +224,8 @@ function RecipeDetailView({
   const primaryTitle = lang === "ar" ? recipe.title_ar : recipe.title_fr;
   const secondaryTitle = lang === "ar" ? recipe.title_fr : recipe.title_ar;
   const description = lang === "ar" ? recipe.description_ar : recipe.description_fr;
+  const allergenName = (id: string) => t.allergens.find((a) => a.id === id)?.label ?? id;
+  const conflicts = (recipe.allergens ?? []).filter((id) => excludedAllergens.includes(id));
 
   return (
     <section className="detail-page">
@@ -238,6 +254,26 @@ function RecipeDetailView({
           </div>
         </div>
         <div className="detail-bowl">🍲</div>
+      </div>
+      {conflicts.length > 0 && (
+        <div className="error-banner" role="alert">
+          {t.allergensConflict(conflicts.map(allergenName).join(lang === "ar" ? "، " : ", "))}
+        </div>
+      )}
+      <div className="allergen-box">
+        <h3>{t.allergensHeading}</h3>
+        {recipe.allergens === undefined ? (
+          <p>{t.allergensUnknown}</p>
+        ) : recipe.allergens.length === 0 ? (
+          <p>{t.allergensNone}</p>
+        ) : (
+          <ul>
+            {recipe.allergens.map((id) => (
+              <li key={id}>{allergenName(id)}</li>
+            ))}
+          </ul>
+        )}
+        <small>{t.allergensCaution}</small>
       </div>
       <div className="detail-columns">
         <div>
@@ -361,8 +397,15 @@ function App() {
   const [cooking, setCooking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [stale, setStale] = useState(false);
 
   const t = COPY[lang];
+
+  // Results shown on screen must always reflect the current selection and exclusions.
+  function invalidateResults() {
+    if (results) setStale(true);
+    setResults(null);
+  }
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -379,6 +422,7 @@ function App() {
     setLoading(true);
     setError("");
     setResults(null);
+    setStale(false);
     try {
       const data = await api.parseText(text);
       setCandidates(data.candidates);
@@ -394,6 +438,7 @@ function App() {
     if (!selected.length) return;
     setLoading(true);
     setError("");
+    setStale(false);
     try {
       const data = await api.matchRecipes(selected, excludedAllergens);
       setResults({ now: data.you_can_cook_now, soon: data.almost_ready });
@@ -452,6 +497,7 @@ function App() {
               ],
         );
         setSelected((prev) => (prev.includes(first.id) ? prev : [...prev, first.id]));
+        if (!selected.includes(first.id)) invalidateResults();
         setManualQuery("");
       }
     } catch {
@@ -462,6 +508,7 @@ function App() {
   }
 
   function toggleAllergen(id: string) {
+    invalidateResults();
     setExcludedAllergens((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
@@ -480,6 +527,7 @@ function App() {
   }
 
   function toggleCandidate(id: string) {
+    invalidateResults();
     setSelected((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
@@ -516,6 +564,7 @@ function App() {
         <RecipeDetailView
           recipe={detail}
           lang={lang}
+          excludedAllergens={excludedAllergens}
           onBack={() => setDetail(null)}
           onCook={() => setCooking(true)}
         />
@@ -577,6 +626,8 @@ function App() {
                 type="button"
                 className={`candidate ${selected.includes(candidate.ingredient_id) ? "selected" : ""}`}
                 key={candidate.ingredient_id}
+                aria-pressed={selected.includes(candidate.ingredient_id)}
+                disabled={loading}
                 onClick={() => toggleCandidate(candidate.ingredient_id)}
               >
                 <span className="check">
@@ -611,7 +662,8 @@ function App() {
                   type="button"
                   key={a.id}
                   className={`category-chip ${excludedAllergens.includes(a.id) ? "selected" : ""}`}
-                  style={excludedAllergens.includes(a.id) ? { background: "#1f4d3a", color: "#fff" } : undefined}
+                  aria-pressed={excludedAllergens.includes(a.id)}
+                  disabled={loading}
                   onClick={() => toggleAllergen(a.id)}
                 >
                   {excludedAllergens.includes(a.id) ? "✓ " : ""}{a.label}
@@ -619,6 +671,7 @@ function App() {
               ))}
             </div>
           </div>
+          {stale && <p className="panel-intro" role="status">{t.searchAgain}</p>}
           <button
             className="primary-button"
             onClick={findRecipes}

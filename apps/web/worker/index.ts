@@ -500,6 +500,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
     { results: steps },
     { results: categories },
     { results: videos },
+    { results: allergenRows },
   ] = await Promise.all([
     env.DB.prepare(
       "SELECT ingredient_id, quantity, unit, is_optional FROM recipe_ingredients WHERE recipe_id = ? ORDER BY sort_order ASC",
@@ -519,6 +520,13 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
     )
       .bind(trimmedId)
       .all<RecipeVideoRow>(),
+    env.DB.prepare(
+      "SELECT DISTINCT ia.allergen_id FROM recipe_ingredients ri " +
+        "INNER JOIN ingredient_allergens ia ON ia.ingredient_id = ri.ingredient_id " +
+        "WHERE ri.recipe_id = ? ORDER BY ia.allergen_id ASC",
+    )
+      .bind(trimmedId)
+      .all<{ allergen_id: string }>(),
   ]);
 
   return jsonResponse({
@@ -531,6 +539,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
       is_optional: Boolean(i.is_optional),
     })),
     steps,
+    allergens: allergenRows.map((a) => a.allergen_id.toLowerCase()),
     videos: videos.map((v) => ({ title: v.title, url: v.canonical_url })),
   });
 }

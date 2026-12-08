@@ -113,7 +113,16 @@ def get_recipe(recipe_id: str):
     recipes = load_recipes()
     for recipe in recipes:
         if recipe["id"] == recipe_id or recipe["slug"] == recipe_id:
-            return recipe
+            by_id = {i["id"]: i for i in load_ingredients()}
+            # Includes optional ingredients, same rule as the matcher's exclusion.
+            allergens = sorted(
+                {
+                    a.lower()
+                    for item in recipe["ingredients"]
+                    for a in by_id.get(item["ingredient_id"], {}).get("allergens", [])
+                }
+            )
+            return {**recipe, "allergens": allergens}
     raise HTTPException(status_code=404, detail="Recipe not found")
 
 

@@ -100,6 +100,11 @@ class TestCookingAssistantVerticalSlice(unittest.TestCase):
             self.assertNotIn("fish", rec["allergens"])
             self.assertNotIn("eggs", rec["allergens"])
 
+    def test_recipe_detail_lists_allergens(self) -> None:
+        resp = self.client.get("/api/v1/recipes/rec_makrouna_harissa_ton")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["allergens"], ["fish", "gluten"])
+
 
 if __name__ == "__main__":
     unittest.main()
