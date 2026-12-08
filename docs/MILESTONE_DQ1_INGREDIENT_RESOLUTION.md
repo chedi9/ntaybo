@@ -21,7 +21,7 @@ The local v3 staging run reported:
 - 229,535 mapped rows (59.28%); 157,643 unmatched rows (40.72%).
 - 10,034 qualitative ingredient rows.
 - The base catalogue contains 20 ingredients / 63 normalized names.
-- The expanded catalogue contains 204 ingredients / 650 unique normalized names in the current comparison. A separate schema audit found 68 records without aliases and 4 cross-ingredient normalized alias collisions (piment, huile, citron, prune).
+- The expanded catalogue contains 204 records and 204 unique IDs. The earlier ASCII-only comparison counted 650 normalized names and reported 4 collisions, but it discarded Arabic aliases. The new Unicode-aware resolver sees 921 unique normalized aliases and 6 cross-ingredient collisions: piment, huile, زيت, citron, قصبر, and prune. The previous audit also counted 68 records without aliases; this needs rechecking under the new schema-aware validator.
 - A read-only exact-normalized-name comparison of all 157,643 unmatched rows found 0 exact hits in either catalogue.
 - The 100 most frequent unmatched names contain repeated patterns: compounds, alternatives, purpose phrases, generic categories, historical names, and measurement/wording variants.
 
@@ -209,3 +209,15 @@ The first standalone resolver implementation is committed separately from the v3
 The resolver returns one of three exact-resolution states: `matched`, `ambiguous`, or `unmatched`. Aliases owned by more than one ingredient ID are quarantined from the safe lookup; candidate ingredient IDs remain available for review. Duplicate IDs and missing identity fields are reported as structural issues.
 
 This is a new utility layer only. It is not wired into v3 and does not modify the catalogue, v3 importer, v3 reports, or live database. Local test execution and a full-catalogue validation run are still pending.
+
+
+### Unicode-aware catalogue audit — 2026-12-08
+
+A fresh read-only audit of the current expanded catalogue using the resolver's Unicode-preserving normalization found:
+
+- 204 records and 204 unique IDs.
+- 921 distinct normalized aliases.
+- 6 cross-ID collisions: `piment`, `huile`, `زيت`, `citron`, `قصبر`, and `prune`.
+- No missing IDs or duplicate IDs in this catalogue snapshot.
+
+The earlier PowerShell normalization retained only ASCII letters and digits, so it discarded Arabic aliases. Its 650-name / 4-collision figures must not be treated as equivalent to the new Unicode-aware results. The new resolver preserves Arabic letters and removes combining diacritics, allowing Arabic aliases to participate in collision detection and lookup.
