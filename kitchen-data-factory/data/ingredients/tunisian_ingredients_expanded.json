@@ -775,7 +775,7 @@
   {
     "id": "ing_rusks",
     "canonical_name": "rusks",
-    "name_ar": "بقسماط",
+    "name_ar": "خبز يابس",
     "name_fr": "Biscottes",
     "category": "grains",
     "default_unit": "g",
@@ -785,7 +785,8 @@
     ],
     "aliases": [
       "crushed rusks",
-      "خبز محمص"
+      "خبز محمص",
+      "بقسماط"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -846,28 +847,30 @@
   {
     "id": "ing_baking_soda",
     "canonical_name": "baking_soda",
-    "name_ar": "بيكربونات الصودا",
+    "name_ar": "بيكربونات الصوديوم",
     "name_fr": "Bicarbonate de soude",
     "category": "pantry",
     "default_unit": "tsp",
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "soda"
+      "soda",
+      "بيكربونات الصودا"
     ],
     "review_status": "draft_unreviewed"
   },
   {
     "id": "ing_cream_of_tartar",
     "canonical_name": "cream_of_tartar",
-    "name_ar": "كريم التارتار",
+    "name_ar": "طرطرات البوتاسيوم الحمضية",
     "name_fr": "Crème de tartre",
     "category": "pantry",
     "default_unit": "tsp",
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "cream tartar"
+      "cream tartar",
+      "كريم التارتار"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -1208,7 +1211,7 @@
   {
     "id": "ing_bay_leaf",
     "canonical_name": "bay_leaf",
-    "name_ar": "ورق الرند",
+    "name_ar": "ورق الغار",
     "name_fr": "Laurier",
     "category": "spices",
     "default_unit": "piece",
@@ -1216,7 +1219,8 @@
     "allergens": [],
     "aliases": [
       "bay leaves",
-      "laurel"
+      "laurel",
+      "ورق الرند"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -1270,7 +1274,9 @@
     "default_unit": "tsp",
     "is_pantry_staple": false,
     "allergens": [],
-    "aliases": [],
+    "aliases": [
+      "سالمية"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
@@ -1339,14 +1345,15 @@
   {
     "id": "ing_leek",
     "canonical_name": "leek",
-    "name_ar": "بورو",
+    "name_ar": "كراث",
     "name_fr": "Poireau",
     "category": "vegetables",
     "default_unit": "piece",
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "leeks"
+      "leeks",
+      "بورو"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -1395,21 +1402,22 @@
   {
     "id": "ing_beetroot",
     "canonical_name": "beetroot",
-    "name_ar": "بيطراف",
+    "name_ar": "شمندر",
     "name_fr": "Betterave",
     "category": "vegetables",
     "default_unit": "piece",
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "beets"
+      "beets",
+      "بيطراف"
     ],
     "review_status": "draft_unreviewed"
   },
   {
     "id": "ing_celery",
     "canonical_name": "celery",
-    "name_ar": "كرافس",
+    "name_ar": "كرفس",
     "name_fr": "Céleri",
     "category": "vegetables",
     "default_unit": "piece",
@@ -1417,19 +1425,23 @@
     "allergens": [
       "celery"
     ],
-    "aliases": [],
+    "aliases": [
+      "كرافس"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
     "id": "ing_cabbage",
     "canonical_name": "cabbage",
-    "name_ar": "كرنب",
+    "name_ar": "ملفوف",
     "name_fr": "Chou",
     "category": "vegetables",
     "default_unit": "piece",
     "is_pantry_staple": false,
     "allergens": [],
-    "aliases": [],
+    "aliases": [
+      "كرنب"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
@@ -1526,7 +1538,8 @@
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "artichokes"
+      "artichokes",
+      "خرشوف"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -1547,19 +1560,21 @@
   {
     "id": "ing_green_beans",
     "canonical_name": "green_beans",
-    "name_ar": "لوبية خضراء",
+    "name_ar": "فاصوليا خضراء",
     "name_fr": "Haricots verts",
     "category": "vegetables",
     "default_unit": "g",
     "is_pantry_staple": false,
     "allergens": [],
-    "aliases": [],
+    "aliases": [
+      "لوبية خضراء"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
     "id": "ing_mushroom",
     "canonical_name": "mushroom",
-    "name_ar": "فقاع",
+    "name_ar": "فطر",
     "name_fr": "Champignon",
     "category": "vegetables",
     "default_unit": "g",
@@ -1567,7 +1582,8 @@
     "allergens": [],
     "aliases": [
       "mushrooms",
-      "chopped mushrooms"
+      "chopped mushrooms",
+      "فقاع"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -1894,7 +1910,7 @@
   {
     "id": "ing_chestnut",
     "canonical_name": "chestnut",
-    "name_ar": "قسطل",
+    "name_ar": "كستناء",
     "name_fr": "Châtaigne",
     "category": "nuts",
     "default_unit": "g",
@@ -1903,7 +1919,8 @@
       "nuts"
     ],
     "aliases": [
-      "chestnuts"
+      "chestnuts",
+      "قسطل"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -2615,14 +2632,14 @@
   {
     "id": "ing_coriander",
     "canonical_name": "coriander",
-    "name_ar": "قصبر",
+    "name_ar": "كزبرة",
     "name_fr": "Coriandre",
     "category": "spices",
     "default_unit": "tsp",
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "تابل"
+      "قصبر"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -2735,7 +2752,10 @@
     "default_unit": "bunch",
     "is_pantry_staple": false,
     "allergens": [],
-    "aliases": [],
+    "aliases": [
+      "كزبرة خضراء",
+      "قزبرة خضراء"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
@@ -2960,7 +2980,7 @@
   {
     "id": "ing_lobster",
     "canonical_name": "lobster",
-    "name_ar": "أم الروبيان",
+    "name_ar": "كركند",
     "name_fr": "Homard",
     "category": "seafood",
     "default_unit": "piece",
@@ -2968,13 +2988,15 @@
     "allergens": [
       "crustaceans"
     ],
-    "aliases": [],
+    "aliases": [
+      "أم الروبيان"
+    ],
     "review_status": "draft_unreviewed"
   },
   {
     "id": "ing_clam",
     "canonical_name": "clam",
-    "name_ar": "كلوفيس",
+    "name_ar": "محار صغير",
     "name_fr": "Palourde",
     "category": "seafood",
     "default_unit": "g",
@@ -2983,7 +3005,8 @@
       "molluscs"
     ],
     "aliases": [
-      "clams"
+      "clams",
+      "كلوفيس"
     ],
     "review_status": "draft_unreviewed"
   },
