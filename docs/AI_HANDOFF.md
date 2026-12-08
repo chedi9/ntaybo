@@ -32,6 +32,7 @@ Ntaybo is a Tunisia-first cooking assistant. It helps people turn ingredients th
 - `docs/SDD.md` — product/software design document.
 - `docs/API.md` — current API contract.
 - `docs/ROADMAP_WEB_CLOUDFLARE.md` — active web and deployment plan.
+- `docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md` — active archive ingredient-resolution milestone.
 - `docs/BUILD_LOG.md` — chronological implementation log.
 
 ## Current technical state
@@ -73,15 +74,18 @@ The local API docs should be available at `http://127.0.0.1:8000/docs`.
 
 ## Recommended next task for an AI assistant
 
-Continue **W5 — Pilot readiness** from `docs/ROADMAP_WEB_CLOUDFLARE.md`:
+Start **DQ1.1 — Baseline and regression fixtures** from docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md. This is a parallel data-factory workstream; it does not replace the remaining W5 web pilot-readiness tasks.
 
-1. Expand the Tunisian ingredient & approved recipe dataset in `kitchen-data-factory/data/`, validate with `python kitchen-data-factory/scripts/validate_recipes.py`, regenerate `apps/web/migrations/0002_seed_approved_data.sql` with `generate_d1_seed.py`, and apply to D1 (`npx wrangler d1 migrations apply ntaybo-db --remote`).
-2. Add privacy & content attribution links and (if core flow is stable) favorites / basic shopping list.
-3. Run accessibility, low-connectivity, and end-to-end checks on `https://ntaybo-web.awichichedi9.workers.dev/`.
-4. Keep FastAPI (`services/api/`) as the local reference implementation.
-5. Append the outcome to `docs/BUILD_LOG.md`.
+1. Inspect kitchen-data-factory/scripts/ntaybo_archive_importer_v3.py, both ingredient catalogue JSON schemas, and existing importer tests before editing.
+2. Establish reproducible baseline counts and hashes for the existing v3 inputs/outputs. Do not overwrite v1, v2, or v3 artifacts.
+3. Build small fixtures for high-frequency synonyms, compounds, alternatives, purpose phrases, generic categories, prepared components, historical units, and ambiguous phrases.
+4. Define expected structured output and regression tests. Preserve original source text and quantity text.
+5. Keep suggestions and human-review candidates separate from validated mappings. Never auto-map ambiguous terms merely to increase coverage.
+6. Only after fixture tests pass, design the general international catalogue and curated mapping rules.
+7. Run future full imports into a new versioned staging directory (for example, open_recipe_archive_v4); do not write to the live database.
+8. Append implementation and verification results to docs/BUILD_LOG.md.
 
-Do not delete the FastAPI reference API until the Worker endpoints have equivalent tests and behavior.
+Continue W5 independently when appropriate: privacy/content attribution links, accessibility and low-connectivity checks, and pilot feedback. Keep FastAPI as the local reference implementation until Worker parity is tested.
 
 ## Handoff protocol
 
