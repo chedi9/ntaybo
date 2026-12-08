@@ -120,3 +120,19 @@ This is the chronological record of meaningful project work. Add a new dated ent
 
 - `vite build` passed (`apps/web/dist/`).
 - `python -m unittest discover -s tests -v` passed (**7/7 tests**).
+
+
+## 2026-12-08 — W5 attribution implementation (feature branch)
+
+### Implemented on `milestone/w5-attribution-privacy`
+
+- Extended the Worker recipe-detail query to return the existing `source_url` field from D1.
+- Extended the frontend recipe detail type with `source_url`.
+- Added visible recipe source links and clickable video links, restricted to HTTPS URLs and opened with `noopener noreferrer`.
+- Added French and Arabic link labels and focus-visible styling.
+
+### Verification status
+
+- Changes are isolated on a feature branch and are not deployed.
+- Local Vite build, Worker type-check, API tests, and live-browser verification remain required before merge/deploy.
+- Privacy notice remains open: confirm a privacy contact channel and verify Cloudflare log/data-retention wording before publishing a user-facing policy.
