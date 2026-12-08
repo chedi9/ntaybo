@@ -21,7 +21,7 @@ The local v3 staging run reported:
 - 229,535 mapped rows (59.28%); 157,643 unmatched rows (40.72%).
 - 10,034 qualitative ingredient rows.
 - The base catalogue contains 20 ingredients / 63 normalized names.
-- The expanded catalogue contains 204 ingredients / 650 normalized names.
+- The expanded catalogue contains 204 ingredients / 650 unique normalized names in the current comparison. A separate schema audit found 68 records without aliases and 4 cross-ingredient normalized alias collisions (piment, huile, citron, prune).
 - A read-only exact-normalized-name comparison of all 157,643 unmatched rows found 0 exact hits in either catalogue.
 - The 100 most frequent unmatched names contain repeated patterns: compounds, alternatives, purpose phrases, generic categories, historical names, and measurement/wording variants.
 
@@ -105,6 +105,8 @@ Each output ingredient component should retain, where applicable:
 - [ ] Design a general catalogue format compatible with existing ingredient records.
 - [ ] Preserve the Tunisian catalogue as a regional extension.
 - [ ] Add aliases only when they are semantically valid.
+- [ ] Resolve or explicitly scope the four known expanded-catalogue alias collisions before enabling the catalogue in an importer lookup.
+- [ ] Review the 68 expanded-catalogue records without aliases; add aliases only when verified.
 - [ ] Add a reviewed rules file for high-frequency unmatched phrases.
 - [ ] Record provenance/reason for every curated rule.
 
@@ -179,3 +181,15 @@ Do not map fat to pork fat, spices to a specific spice, or sauce to a specific s
 ## Immediate next action
 
 Implement DQ1.1 first: inspect the current importer and catalogue schemas, create regression fixtures for the high-frequency cases, and establish a reproducible baseline. Do not change the importer default catalogue or re-run the full archive until compatibility and fixture tests pass.
+
+
+## Additional catalogue schema audit (2026-12-08)
+
+A read-only schema audit of the expanded catalogue found:
+
+- 204 records and 650 unique normalized names.
+- 68 records have no aliases array or an empty aliases array.
+- 4 normalized names map to more than one ingredient ID: piment (green pepper/chili), huile (olive oil/general oil), citron (citron/lemon), and prune (prune/plum).
+- No duplicate ingredient IDs were found.
+
+The current lookup builder keeps the first matching alias and does not report collisions. Therefore, the expanded catalogue must not become the importer default until these collisions are resolved or explicitly qualified and a collision validator/test is in place. The 68 records without aliases are not necessarily invalid because canonical names are also lookup candidates; they need review for coverage, not automatic rejection.
