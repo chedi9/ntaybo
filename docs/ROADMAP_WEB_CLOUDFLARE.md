@@ -99,3 +99,17 @@ The existing FastAPI API remains valuable as the local reference and migration s
 - No downloaded or rehosted YouTube videos.
 - Allergies are strict exclusions, not soft ranking preferences.
 - Cost estimates must state their assumptions.
+
+
+## Parallel data-factory workstream — DQ1
+
+The archive ingredient-resolution work is tracked separately from W5 and does not block or silently change the deployed pilot. See [MILESTONE_DQ1_INGREDIENT_RESOLUTION.md](MILESTONE_DQ1_INGREDIENT_RESOLUTION.md).
+
+- [ ] DQ1.1 baseline and regression fixtures.
+- [ ] DQ1.2 general international catalogue and curated mapping rules.
+- [ ] DQ1.3 compound, alternative, purpose, preparation, and quantity parsing.
+- [ ] DQ1.4 conservative fuzzy/context candidate generation and review.
+- [ ] DQ1.5 versioned staging re-import and comparative reports.
+- [ ] DQ1.6 precision review and owner acceptance.
+
+DQ1 must remain staging-only. It does not authorize changes to D1, the approved recipe seed, or deployed Worker data. W5 remains the web pilot-readiness track.
