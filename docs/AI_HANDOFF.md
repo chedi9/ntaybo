@@ -35,6 +35,14 @@ Ntaybo is a Tunisia-first cooking assistant. It helps people turn ingredients th
 - `docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md` — active archive ingredient-resolution milestone.
 - `docs/BUILD_LOG.md` — chronological implementation log.
 
+## UI/UX and visual identity direction
+
+- The authoritative visual brief is `ntaybo logo/NTAYBO_Moodboard_and_Art_Direction.txt`.
+- The implementation specification and verification checklist are in `docs/UI_UX_VISUAL_IDENTITY.md`.
+- The active UI implementation branch is `feat/ntaybo-complete-ui-ux`; review its diff before merging.
+- Preserve the approved logo artwork, golden yellow / deep olive / warm cream palette, Nunito Sans + Noto Sans Arabic typography, and true RTL/LTR behavior.
+- Do not introduce paid dependencies, recipe-photo placeholders that imply real dishes, or ingredient photo recognition.
+
 ## Current technical state
 
 The backend already exposes:
