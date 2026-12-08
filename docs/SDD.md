@@ -1,7 +1,7 @@
-# Cooking Assistant App --- Software Design Document (SDD)
+# Ntaybo --- Software Design Document (SDD)
 
 **Document status:** Draft v1.0\
-**Product name:** Working title --- to be decided\
+**Product name:** Ntaybo\
 **Initial market:** Tunisia\
 **Initial platforms:** Android first\
 **Launch languages:** Arabic and French\
@@ -905,3 +905,19 @@ photo recognition and other advanced features.
 ------------------------------------------------------------------------
 
 **End of SDD --- Draft v1.0**
+
+
+## 23. Archive Ingredient Resolution and Data Quality Milestone
+
+The data factory may process large external recipe archives for research, catalogue development, and controlled staging. Archive ingestion is not equivalent to approval for product publication.
+
+- Preserve original ingredient text, source quantities, source identifiers, and provenance.
+- Resolve ingredients through validated aliases and explicit phrase parsing; do not rely on exact-name lookup alone.
+- Represent compounds, alternatives, purpose/preparation phrases, generic categories, and prepared components distinctly.
+- Use fuzzy matching and recipe context to propose candidates, not to silently force ambiguous matches.
+- Keep human-review candidates separate from approved canonical mappings.
+- Keep raw archive data, normalized staging data, reviewed content, and production/approved data separate.
+- Never auto-merge recipes or publish unreviewed archive recipes.
+- Measure mapping coverage and precision separately. A high mapping percentage is not an acceptance criterion if it is achieved through false mappings.
+
+The active DQ1 scope, baseline, confidence policy, implementation phases, and acceptance metrics are defined in docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md.

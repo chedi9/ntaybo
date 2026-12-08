@@ -1,13 +1,13 @@
-# Cooking Assistant App --- Development Roadmap
+# Ntaybo --- Development Roadmap
 
-**Version:** 1.0\
-**Status:** Proposed roadmap\
+**Version:** 1.1\
+**Status:** Active roadmap — web pilot and data-quality workstreams\
 **Initial market:** Tunisia\
-**Platforms:** Android first\
+**Platforms:** Web pilot first; Android later\
 **Languages:** Arabic + French\
 **Financial rule:** **\$0 spending, without exception unless the owner
 explicitly changes this rule**\
-**Photo recognition:** Post-pilot only
+**Photo recognition:** Post-pilot only; excluded from DQ1
 
 ------------------------------------------------------------------------
 
@@ -446,3 +446,12 @@ Downloaded YouTube video files.
 **Roadmap rule:** Ship a reliable, useful pilot first. Photo recognition
 comes after the pilot. Chef partnerships come after the product
 demonstrates value. The \$0 rule applies to every phase.
+
+
+## 8. Active Parallel Milestone — DQ1 Ingredient Resolution & Archive Data Quality
+
+The data-factory workstream is tracked separately from the web pilot milestones. See [MILESTONE_DQ1_INGREDIENT_RESOLUTION.md](MILESTONE_DQ1_INGREDIENT_RESOLUTION.md) for the complete specification.
+
+**Baseline:** 229,535 / 387,178 ingredient rows mapped (59.28%); 157,643 unmatched. A read-only exact-alias audit found no exact matches for the unmatched rows in either current catalogue. This is not evidence against fuzzy, compound, alternative, or context-aware resolution.
+
+**Current status:** Discovery complete; implementation not started. The next task is DQ1.1 baseline and regression fixtures. All work must remain staging-only, preserve v1/v2/v3 outputs, and keep pending suggestions separate from validated mapping coverage.

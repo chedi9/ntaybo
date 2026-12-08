@@ -2,7 +2,7 @@
 
 This is the chronological record of meaningful project work. Add a new dated entry after each implementation session.
 
-## 2026-12-08 — W5 local validation and TypeScript fixes
+## 2026-12-08 ظ¤ W5 local validation and TypeScript fixes
 
 ### Completed
 
@@ -42,7 +42,7 @@ This is the chronological record of meaningful project work. Add a new dated ent
 6. Continue the allergen evidence review as a separate release gate.
 7. Update this log and the roadmap with observed results before requesting PR review.
 
-## 2026-12-07 — W1 ingredient-to-recipe flow
+## 2026-12-07 ظ¤ W1 ingredient-to-recipe flow
 
 ### Completed
 
@@ -63,7 +63,7 @@ This is the chronological record of meaningful project work. Add a new dated ent
 
 - Repair the local Node dependency installation, then run `npm run build` and the full Python unittest suite before marking W1 complete.
 
-## 2026-12-07 — Web foundation and Cloudflare direction
+## 2026-12-07 ظ¤ Web foundation and Cloudflare direction
 
 ### Completed
 
@@ -97,7 +97,7 @@ This is the chronological record of meaningful project work. Add a new dated ent
 3. Build ingredient confirmation and recipe-results screens.
 4. Prepare a D1-compatible schema migration before porting the first read-only endpoint to a Worker.
 
-## 2026-12-07 — W2 recipe detail and cooking mode
+## 2026-12-07 ظ¤ W2 recipe detail and cooking mode
 
 ### Completed
 
@@ -112,14 +112,14 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - `node node_modules/vite/bin/vite.js build --config vite.config.ts --clearScreen false` passed and produced the updated `dist/` bundle.
 - `python -m unittest discover -s tests -v` passed: 6 tests, 0 failures.
 
-## 2026-12-07 — Documentation and repository sync
+## 2026-12-07 ظ¤ Documentation and repository sync
 
 - Corrected the roadmap checkboxes for completed W0/W1 work and W2 recipe detail/cooking mode.
 - Updated the AI handoff from the completed W1 task to the upcoming W3 Worker API + D1 migration.
 - Confirmed the GitHub remote is `https://github.com/chedi9/ntaybo.git` on the `main` branch.
 - The current W2 implementation is ready to commit and push.
 
-## 2026-12-07 — FastAPI root route, README cleanup, and W3 Cloudflare Worker + D1 foundation
+## 2026-12-07 ظ¤ FastAPI root route, README cleanup, and W3 Cloudflare Worker + D1 foundation
 
 ### Completed
 
@@ -143,12 +143,12 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - A prior local Wrangler installation was incomplete; local Wrangler migration/type-generation/deploy commands required repair.
 - Frontend TypeScript initially lacked React type definitions; this was resolved in the 2026-12-08 entry above.
 
-## 2026-12-07 — W4 deployment & W5 pilot-readiness UI
+## 2026-12-07 ظ¤ W4 deployment & W5 pilot-readiness UI
 
 ### Completed
 
 - Authenticated Wrangler, created Cloudflare D1 `ntaybo-db`, applied remote migrations (`0001_initial_schema.sql`, `0002_seed_approved_data.sql`), and deployed to [ntaybo-web.awichichedi9.workers.dev](https://ntaybo-web.awichichedi9.workers.dev/).
-- Implemented French (LTR) ↔ Arabic (RTL) language toggle.
+- Implemented French (LTR) ظ¤ Arabic (RTL) language toggle.
 - Added strict allergen exclusion chips, manual ingredient search, and clickable discovery category chips.
 - Updated the web roadmap and AI handoff.
 
@@ -157,7 +157,7 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - Vite build passed.
 - Python API tests passed (**7/7 tests**).
 
-## 2026-12-08 — W5 attribution implementation (feature branch)
+## 2026-12-08 ظ¤ W5 attribution implementation (feature branch)
 
 ### Implemented on `milestone/w5-attribution-privacy`
 
@@ -172,3 +172,87 @@ This is the chronological record of meaningful project work. Add a new dated ent
 - Changes are isolated on a feature branch and are not deployed.
 - Local Vite build, Worker type-check, API tests, and live-browser verification were still required at that time.
 - Privacy notice remained open pending a confirmed contact channel and verified Cloudflare data/log-retention wording.
+## 2026-12-08 — DQ1 discovery and milestone definition
+
+### Completed (analysis/documentation)
+
+- Reviewed v3 archive results: 54,843 recipes parsed, 0 parse errors, 387,178 ingredient rows, 229,535 mapped (59.28%), and 157,643 unmatched (40.72%).
+- Reviewed high-frequency unmatched ingredient phrases and identified resolution classes: synonyms, compounds, alternatives, purpose/preparation phrases, generic categories, and prepared components.
+- Defined a 90% validated structured coverage objective with conservative confidence rules, staging-only reprocessing, and explicit precision requirements.
+- Added the DQ1 milestone specification and aligned project documentation.
+
+### Not completed / not claimed
+
+- The 90% target has not been achieved or validated.
+- No archive re-import or live database modification was performed.
+- No approved recipe dataset was modified.
+
+### Next task
+
+Establish reproducible baseline fixtures and inspect catalogue schemas before changing importer defaults.
+
+## 2026-12-08 — DQ1.1 baseline fixtures and verification
+
+### Added
+
+- `kitchen-data-factory/tests/fixtures/archive_ingredient_resolution_cases.json` with 13 representative source phrases.
+- `tests/test_archive_ingredient_resolution.py` to verify recorded parser baselines and conservative classification expectations.
+
+### Verification
+
+- Dedicated DQ1.1 test module: **4 tests passed**.
+- Full local unittest suite: **11 tests passed**.
+- These results cover the tests actually executed by the project owner. They do not validate the separate DQ1.2 resolver implementation.
+- No importer default catalogue was switched and no archive was re-imported.
+
+## 2026-12-08 — DQ1 catalogue schema and Unicode audit
+
+### Completed
+
+- Audited the base and expanded ingredient catalogue structures.
+- The earlier ASCII-only audit reported 650 normalized aliases and 4 collisions. This is retained as a historical result and is superseded by the Unicode-aware audit.
+- Corrected Unicode-aware audit: 204 records, 204 unique IDs, 921 distinct normalized aliases, and 6 cross-ingredient collisions.
+- No missing IDs or duplicate IDs were found in that audit snapshot.
+
+### Cross-ingredient alias collisions
+
+- `piment`: `green_pepper` / `chili`
+- `huile`: `olive_oil` / `oil`
+- `زيت`: `olive_oil` / `oil`
+- `citron`: `citron` / `lemon`
+- `قصبر`: `coriander` / `cilantro`
+- `prune`: `prune` / `plum`
+
+### Decision
+
+Do not use ambiguous aliases for automatic mapping. Catalogue collisions must be reported and quarantined rather than resolved by first-match-wins behavior.
+
+## 2026-12-08 — DQ1.2 collision-safe resolver implementation
+
+### Implemented on GitHub `main`
+
+- Added `kitchen-data-factory/scripts/ingredient_resolution.py`.
+- Added `kitchen-data-factory/scripts/validate_ingredient_catalogue.py`.
+- Added `tests/test_collision_safe_ingredient_resolver.py`.
+- Implemented Unicode-aware normalization using NFKD and casefolding while preserving Unicode letters, including Arabic.
+- Added structural catalogue validation for missing IDs, duplicate IDs, missing canonical names, and invalid alias structures.
+- Added collision detection and quarantine: aliases shared across ingredient IDs are not returned as safe automatic matches.
+- Structural catalogue errors block resolution; unique aliases remain usable when only unrelated alias collisions exist.
+- Added JSON loading support for list catalogues and common wrapper keys (`ingredients`, `items`, and `data`).
+
+### Verification status
+
+- The implementation files are present on GitHub `main`.
+- They are not yet present in the owner's current local feature-branch checkout.
+- The local command for `test_collision_safe_ingredient_resolver.py` reported 0 tests run because that test file is absent locally. This is not a passing test result.
+- The local validator command could not run because the validator script is absent from the local checkout.
+- DQ1.2 local execution and validation therefore remain pending.
+
+### Next actions
+
+1. Complete the Git merge without discarding W5 work or untracked review data.
+2. Confirm the resolver and validator files are present locally.
+3. Run the dedicated resolver tests and catalogue validator.
+4. Recheck the six Unicode-aware alias collisions.
+5. Continue mapping-rule development using read-only simulation against existing unmatched-ingredient reports.
+6. Reprocess only into a new staging directory after validation. Preserve v3 outputs and do not auto-merge duplicate candidates.

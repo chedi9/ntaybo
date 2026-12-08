@@ -1,0 +1,139 @@
+{
+  "milestone": "DQ1.1",
+  "purpose": "Baseline regression fixtures for the current v3 parser. target_classification describes the intended future resolver behavior; it is not implemented by this fixture set.",
+  "cases": [
+    {
+      "id": "numeric_simple",
+      "source": "1/2 tsp salt",
+      "baseline": {
+        "quantity": 0.5,
+        "unit": "tsp",
+        "ingredient_name": "salt",
+        "parsing_confidence": "high"
+      },
+      "target_classification": "direct_alias_after_quantity_extraction"
+    },
+    {
+      "id": "qualitative_amount",
+      "source": "a pinch of salt",
+      "baseline": {
+        "quantity": null,
+        "unit": "pinch",
+        "ingredient_name": "salt",
+        "qualitative_amount": "a pinch of"
+      },
+      "target_classification": "qualitative_amount_plus_direct_alias"
+    },
+    {
+      "id": "preparation_note",
+      "source": "onion, finely chopped",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "onion",
+        "preparation_note": "finely chopped"
+      },
+      "target_classification": "ingredient_plus_preparation_note"
+    },
+    {
+      "id": "compound_salt_pepper",
+      "source": "Salt and Pepper",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "Salt and Pepper"
+      },
+      "target_classification": "compound_split_into_two_components"
+    },
+    {
+      "id": "compound_pepper_salt",
+      "source": "Pepper and Salt",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "Pepper and Salt"
+      },
+      "target_classification": "compound_split_into_two_components"
+    },
+    {
+      "id": "compound_comma",
+      "source": "salt, white pepper",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "salt, white pepper"
+      },
+      "target_classification": "compound_split_into_two_components"
+    },
+    {
+      "id": "alternative_butter_margarine",
+      "source": "Butter or margarine",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "Butter or margarine"
+      },
+      "target_classification": "alternative_group_not_both_required"
+    },
+    {
+      "id": "alternative_cream_milk",
+      "source": "cream or milk",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "cream or milk"
+      },
+      "target_classification": "alternative_group_not_both_required"
+    },
+    {
+      "id": "purpose_butter_pan",
+      "source": "butter for the pan",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "butter for the pan"
+      },
+      "target_classification": "ingredient_plus_purpose_note"
+    },
+    {
+      "id": "purpose_egg_brushing",
+      "source": "egg for brushing",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "egg for brushing"
+      },
+      "target_classification": "ingredient_plus_purpose_note"
+    },
+    {
+      "id": "ambiguous_fat",
+      "source": "fat",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "fat"
+      },
+      "target_classification": "ambiguous_generic_requires_context_or_review"
+    },
+    {
+      "id": "generic_spices",
+      "source": "spices",
+      "baseline": {
+        "quantity": null,
+        "unit": null,
+        "ingredient_name": "spices"
+      },
+      "target_classification": "generic_category_requires_review"
+    },
+    {
+      "id": "historical_unit_tsk",
+      "source": "1/2 tsk. salt",
+      "baseline": {
+        "quantity": 0.5,
+        "unit": null,
+        "ingredient_name": "tsk. salt"
+      },
+      "target_classification": "historical_unit_alias_then_direct_alias"
+    }
+  ]
+}

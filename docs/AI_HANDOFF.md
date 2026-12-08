@@ -2,9 +2,9 @@
 
 Use this document as the authoritative starting context for any AI assistant continuing work on Ntaybo. Read this file and `docs/ROADMAP_WEB_CLOUDFLARE.md` before changing code.
 
-**Last updated:** 2026-12-08  
-**Active implementation branch:** `milestone/w5-attribution-privacy`  
-**Draft PR:** [#1 — W5 attribution and privacy](https://github.com/chedi9/ntaybo/pull/1)  
+**Last updated:** 2026-12-08
+**Active implementation branch:** `milestone/w5-attribution-privacy`
+**Draft PR:** [#1 ظ¤ W5 attribution and privacy](https://github.com/chedi9/ntaybo/pull/1)
 **PR status:** open draft; not merged and not deployed.
 
 ## Mission
@@ -26,25 +26,25 @@ Ntaybo is a Tunisia-first cooking assistant that helps people turn available ing
 
 ## Repository map
 
-- `apps/web/` — React + TypeScript + Vite frontend and Cloudflare configuration.
-- `apps/web/src/main.tsx` — main frontend experience.
-- `apps/web/src/lib/api.ts` — typed frontend API client.
-- `apps/web/src/vite-env.d.ts` — Vite client type declarations.
-- `apps/web/worker/index.ts` — Cloudflare Worker API.
-- `apps/web/migrations/` — D1 schema and seed migrations.
-- `services/api/` — FastAPI reference API.
-- `services/api/app/main.py` — FastAPI routes and request models.
-- `services/api/app/parser.py` — Arabic/French/Tunisian ingredient parsing.
-- `services/api/app/matcher.py` — recipe matching and ranking.
-- `services/api/app/data_store.py` — JSON data loader.
-- `kitchen-data-factory/data/` — ingredient dictionary and approved recipe records.
-- `kitchen-data-factory/scripts/` — validation, seed generation, data collection/import tooling.
-- `tests/test_api_vertical_slice.py` — FastAPI API tests.
-- `docs/SDD.md` — product/software design source document (some sections describe the original proposal; verify against the active web roadmap).
-- `docs/ROADMAP_WEB_CLOUDFLARE.md` — active delivery roadmap.
-- `docs/BUILD_LOG.md` — chronological implementation and verification record.
-- `docs/PRIVACY.md` — current privacy baseline; not yet a complete published privacy notice.
-- `docs/COST_POLICY.md` — $0 spending policy.
+- `apps/web/` ظ¤ React + TypeScript + Vite frontend and Cloudflare configuration.
+- `apps/web/src/main.tsx` ظ¤ main frontend experience.
+- `apps/web/src/lib/api.ts` ظ¤ typed frontend API client.
+- `apps/web/src/vite-env.d.ts` ظ¤ Vite client type declarations.
+- `apps/web/worker/index.ts` ظ¤ Cloudflare Worker API.
+- `apps/web/migrations/` ظ¤ D1 schema and seed migrations.
+- `services/api/` ظ¤ FastAPI reference API.
+- `services/api/app/main.py` ظ¤ FastAPI routes and request models.
+- `services/api/app/parser.py` ظ¤ Arabic/French/Tunisian ingredient parsing.
+- `services/api/app/matcher.py` ظ¤ recipe matching and ranking.
+- `services/api/app/data_store.py` ظ¤ JSON data loader.
+- `kitchen-data-factory/data/` ظ¤ ingredient dictionary and approved recipe records.
+- `kitchen-data-factory/scripts/` ظ¤ validation, seed generation, data collection/import tooling.
+- `tests/test_api_vertical_slice.py` ظ¤ FastAPI API tests.
+- `docs/SDD.md` ظ¤ product/software design source document (some sections describe the original proposal; verify against the active web roadmap).
+- `docs/ROADMAP_WEB_CLOUDFLARE.md` ظ¤ active delivery roadmap.
+- `docs/BUILD_LOG.md` ظ¤ chronological implementation and verification record.
+- `docs/PRIVACY.md` ظ¤ current privacy baseline; not yet a complete published privacy notice.
+- `docs/COST_POLICY.md` ظ¤ $0 spending policy.
 
 ## Current technical state
 
@@ -119,7 +119,7 @@ Do not run `npm run deploy` or `npx wrangler deploy` as part of routine validati
 
 ## Active W5 work
 
-Branch: `milestone/w5-attribution-privacy`  
+Branch: `milestone/w5-attribution-privacy`
 PR: [https://github.com/chedi9/ntaybo/pull/1](https://github.com/chedi9/ntaybo/pull/1)
 
 Implementation already on this branch:
@@ -130,7 +130,7 @@ Implementation already on this branch:
 5. French/Arabic labels and focus-visible styling were added.
 6. Roadmap and build log record the feature and known data gap.
 
-### W5 remaining tasks — do these in order
+### W5 remaining tasks ظ¤ do these in order
 
 1. Inspect current branch state and run the Worker-specific TypeScript check using the actual repository config/script. Do not assume frontend `tsc` validates Worker code.
 2. Start FastAPI locally and manually test `/api/v1/ingredients/parse-text` and `/api/v1/recipes/match` in Swagger. Record actual responses.
@@ -171,3 +171,97 @@ After every implementation session, append a dated entry to `docs/BUILD_LOG.md` 
 ## Cloudflare migration note
 
 The production shape is React/Vite static assets served by Workers, Worker API routes, and D1. D1 uses SQLite semantics. Keep FastAPI as the reference implementation until Worker behavior has equivalent automated coverage. Never copy PostgreSQL-specific assumptions into D1 migrations without review.
+## DQ1 — Ingredient resolution workstream
+
+### Project objective
+
+Improve structured ingredient resolution for the recipe archive, targeting 90% validated structured coverage. This is a target, not an achieved result. Prioritize precision and safe classification over maximizing automatic match rates.
+
+### Baseline archive findings
+
+- 54,843 recipes parsed.
+- 0 parse errors.
+- 387,178 ingredient rows.
+- 229,535 mapped (59.28%).
+- 157,643 unmatched (40.72%).
+- Existing v3 reports are staging/diagnostic outputs. Preserve them unchanged.
+
+### DQ1.1 — Baseline fixtures
+
+Files:
+- `kitchen-data-factory/tests/fixtures/archive_ingredient_resolution_cases.json`
+- `tests/test_archive_ingredient_resolution.py`
+
+The fixture set contains 13 representative source phrases and records current parser behavior alongside intended future semantic classifications.
+
+Verified locally by the project owner:
+- Dedicated DQ1.1 tests: **4 passed**.
+- Full unittest suite: **11 passed**.
+
+These results verify the tests that were run. They do not verify the separate DQ1.2 resolver implementation.
+
+### Catalogue audit — corrected Unicode-aware findings
+
+The expanded catalogue audit found:
+- 204 ingredient records.
+- 204 unique IDs.
+- 921 distinct normalized aliases.
+- 6 cross-ingredient alias collisions.
+- No missing IDs or duplicate IDs in the audited snapshot.
+
+The earlier ASCII-only audit reported 650 aliases and 4 collisions. Those figures are historical and are superseded by the Unicode-aware audit.
+
+Collisions requiring explicit disambiguation:
+- `piment`: `green_pepper` / `chili`
+- `huile`: `olive_oil` / `oil`
+- `زيت`: `olive_oil` / `oil`
+- `citron`: `citron` / `lemon`
+- `قصبر`: `coriander` / `cilantro`
+- `prune`: `prune` / `plum`
+
+Do not automatically resolve a colliding alias by choosing the first catalogue entry.
+
+### DQ1.2 — Collision-safe resolver
+
+Implementation files committed on GitHub `main`:
+- `kitchen-data-factory/scripts/ingredient_resolution.py`
+- `kitchen-data-factory/scripts/validate_ingredient_catalogue.py`
+- `tests/test_collision_safe_ingredient_resolver.py`
+
+Implemented behavior:
+- Unicode-aware normalization using NFKD and casefolding.
+- Preservation of Unicode letters, including Arabic.
+- Detection of missing IDs, duplicate IDs, missing canonical names, and invalid alias structures.
+- Detection and quarantine of aliases shared by different ingredient IDs.
+- Structural catalogue errors block resolution.
+- Unambiguous aliases remain resolvable when only unrelated alias collisions exist.
+- JSON loader support for lists and wrapper keys: `ingredients`, `items`, and `data`.
+
+### DQ1.2 local verification status
+
+At the last local inspection:
+- The resolver and validator files were absent from the local checkout.
+- The resolver test command reported 0 tests run because its test file was absent locally.
+- The validator could not run because its script was absent locally.
+- These are pending checks, not passing results.
+
+After completing the current Git merge, verify that all three implementation files exist locally before running their tests and validator.
+
+### DQ1 next actions
+
+1. Finish the current Git merge while preserving W5 work and all untracked review data.
+2. Verify the resolver, validator, and resolver test files exist locally.
+3. Run the dedicated collision-safe resolver tests.
+4. Run the catalogue validator against the expanded catalogue.
+5. Confirm the six Unicode-aware collisions are reported and quarantined.
+6. Continue mapping-rule development using read-only simulations against existing unmatched-ingredient reports.
+7. Reprocess only into a new staging directory after validation.
+
+### DQ1 data and safety rules
+
+- Do not switch the v3 importer default catalogue until schema compatibility and collision handling are validated.
+- Do not blindly map generic or ambiguous terms such as `fat`, `spices`, `fish`, `meat`, `vegetables`, or `sauce`.
+- Preserve compounds, alternatives, preparation, and purpose as structured information rather than flattening them into incorrect mandatory ingredients.
+- Do not auto-merge duplicate candidates.
+- Do not modify v3 outputs, approved recipe data, or live databases during diagnostic work.
+- Treat safety flags as review triggers, not proof that a recipe is unsafe.
