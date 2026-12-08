@@ -211,3 +211,28 @@ python kitchen-data-factory/scripts/validate_ingredient_catalogue.py kitchen-dat
 ```
 
 The validator is expected to exit with code 2 while known collisions remain. That is intentional: the catalogue must not be enabled for automatic resolution until those collisions are reviewed and scoped.
+
+
+## 2026-12-08 — Complete Ntaybo UI/UX and visual identity pass
+
+### Implemented on `feat/ntaybo-complete-ui-ux`
+
+- Reworked `apps/web/src/main.tsx` around the existing ingredient → recipe discovery → recipe detail → cooking flow.
+- Replaced the prior green/editorial style with the approved warm-clarity direction: golden yellow, deep olive, warm cream, restrained amber/sage, Nunito Sans and Noto Sans Arabic.
+- Reused the approved repository logo artwork through its raw GitHub asset URL; did not redraw or alter the logo.
+- Added explicit ingredient confirmation (parser candidates are no longer auto-selected), removable selected chips, clear-all, and manual search results that require an explicit selection.
+- Improved recipe result grouping/cards, ingredient availability grouping on detail, bilingual language direction, loading/error/empty feedback, and cooking-mode step progress.
+- Added an active countdown for recipe steps that provide a duration; no timer is invented for steps without duration data.
+- Added `docs/UI_UX_VISUAL_IDENTITY.md` and linked the direction from `docs/AI_HANDOFF.md`.
+- No package dependencies, API contracts, database schemas, recipe records, Worker configuration, or paid services were changed.
+
+### Limitations and verification
+
+- Recipe image URLs are not part of the current frontend recipe types/API contract. The UI therefore uses a branded abstract placeholder, not fabricated food photography. Rights-cleared recipe images require a future data/API addition.
+- The implementation was committed through GitHub file operations; it has **not** been built or browser-tested in a local checkout in this session. Do not claim TypeScript/build, WCAG AA, or cross-device QA has passed.
+- Required owner-side checks: `npm ci`, `npm run build` from `apps/web/`, then follow the manual QA list in `docs/UI_UX_VISUAL_IDENTITY.md`.
+- No live database, D1 data, approved recipe data, or historical data-factory outputs were modified.
+
+### Next action
+
+Review the feature branch diff, run the frontend build and bilingual QA, then fix any issues before merging into `main`.
