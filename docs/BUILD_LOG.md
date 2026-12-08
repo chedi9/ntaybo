@@ -143,3 +143,24 @@ This is the chronological record of meaningful project work. Add a new dated ent
 ### Next task
 
 Start DQ1.1: inspect the current importer and both catalogue schemas, freeze a reproducible baseline, and create regression fixtures for high-frequency synonyms, compounds, alternatives, purpose phrases, generic terms, and ambiguous cases. Do not change the importer default catalogue until schema compatibility and measured test benefit are established.
+
+
+## 2026-12-08 — DQ1.1 baseline fixture set drafted
+
+### Added
+
+- Added kitchen-data-factory/tests/fixtures/archive_ingredient_resolution_cases.json with 13 representative source phrases, recorded current-v3 parser baselines, and intended future semantic classifications.
+- Added tests/test_archive_ingredient_resolution.py to load the v3 importer and verify the recorded parser baseline, normalized alias lookup, and conservative handling of ambiguous terms.
+
+### Verification status
+
+- The two new files were fetched back from GitHub successfully after creation.
+- The new unittest module has **not yet been executed** in the owner's local environment. No passing test result is claimed.
+- No importer logic or ingredient catalogue was changed.
+- No archive was re-imported; no v3 report, live database, D1 database, or approved recipe seed was modified.
+
+### Next action
+
+Run: python -m unittest discover -s tests -p "test_archive_ingredient_resolution.py" -v
+
+If it passes, run the complete suite: python -m unittest discover -s tests -v. Fix any fixture expectation or import issue before proceeding to DQ1.2. Then inspect catalogue schema/alias collisions and design the general catalogue without changing the v3 default yet.
