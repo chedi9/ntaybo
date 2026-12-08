@@ -8,6 +8,7 @@ ingredient IDs.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -15,10 +16,12 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 def normalize_alias(value: Any) -> str:
     """Normalize an alias consistently for lookup without changing source data."""
-    text = str(value or "").casefold().strip()
+    text = unicodedata.normalize("NFKD", str(value or "").casefold().strip())
+    text = "".join(char for char in text if not unicodedata.category(char).startswith("M"))
     text = text.replace("&", " and ")
-    text = re.sub(r"['’`´]", "", text)
-    text = re.sub(r"[^a-z0-9]+", " ", text)
+    for punctuation in ("'", "’", "´"):
+        text = text.replace(punctuation, "")
+    text = "".join(char if char.isalnum() else " " for char in text)
     return re.sub(r"\s+", " ", text).strip()
 
 
