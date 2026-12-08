@@ -73,7 +73,8 @@ Exit condition: a public preview URL serves the web app and its API successfully
 - [ ] Add favorites only if the core flow is stable.
 - [ ] Add a basic shopping list only if it does not delay recipe discovery.
 - [x] Add strict allergen filtering tests and UI.
-- [ ] Add privacy and content attribution links.
+- [ ] Add privacy notice and privacy link (pending confirmed contact channel and Cloudflare data-retention details).
+- [x] Expose approved recipe source URLs and permitted video links in recipe details.
 - [ ] Run accessibility, low-connectivity, Arabic RTL, and French LTR checks.
 - [ ] Record pilot feedback and failed ingredient aliases.
 
