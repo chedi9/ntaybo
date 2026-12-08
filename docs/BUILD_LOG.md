@@ -128,7 +128,8 @@ This is the chronological record of meaningful project work. Add a new dated ent
 
 - Extended the Worker recipe-detail query to return the existing `source_url` field from D1.
 - Extended the frontend recipe detail type with `source_url`.
-- Added visible recipe source links and clickable video links, restricted to HTTPS URLs and opened with `noopener noreferrer`.
+- Added conditional recipe source links and clickable video links, restricted to HTTPS URLs and opened with `noopener noreferrer`.
+- Data audit found the current five approved seed recipes have no `source_url` values and no video seed rows; therefore no external attribution links are currently visible for those records. Reviewed source metadata is still required before pilot.
 - Added French and Arabic link labels and focus-visible styling.
 
 ### Verification status
