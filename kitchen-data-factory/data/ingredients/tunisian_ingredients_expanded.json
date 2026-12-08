@@ -1,0 +1,2976 @@
+[
+  {
+    "id": "ing_tomato",
+    "canonical_name": "tomato",
+    "name_ar": "طماطم",
+    "name_fr": "Tomate",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "طماطم",
+      "تومات",
+      "tomate",
+      "tomates",
+      "tomatoes",
+      "ripe tomatoes"
+    ]
+  },
+  {
+    "id": "ing_tomato_paste",
+    "canonical_name": "tomato_paste",
+    "name_ar": "طماطم معجونة",
+    "name_fr": "Concentré de tomate",
+    "category": "sauces",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "طماطم معجونة",
+      "طماطم حكة",
+      "concentré de tomate",
+      "concentre de tomate",
+      "double concentré"
+    ]
+  },
+  {
+    "id": "ing_egg",
+    "canonical_name": "egg",
+    "name_ar": "بيض",
+    "name_fr": "Œuf",
+    "category": "dairy_eggs",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "eggs"
+    ],
+    "aliases": [
+      "بيض",
+      "عظم",
+      "عظمة",
+      "عظمات",
+      "oeuf",
+      "oeufs",
+      "œuf",
+      "œufs",
+      "eggs",
+      "whole eggs",
+      "whole egg",
+      "beaten egg",
+      "beaten eggs",
+      "well-beaten eggs",
+      "hard-boiled eggs",
+      "eggs well beaten",
+      "fresh eggs",
+      "hard-boiled egg"
+    ]
+  },
+  {
+    "id": "ing_potato",
+    "canonical_name": "potato",
+    "name_ar": "بطاطا",
+    "name_fr": "Pomme de terre",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "بطاطا",
+      "pomme de terre",
+      "pommes de terre",
+      "patate",
+      "patates",
+      "potatoes",
+      "cooked potatoes",
+      "boiled potatoes",
+      "large potatoes"
+    ]
+  },
+  {
+    "id": "ing_onion",
+    "canonical_name": "onion",
+    "name_ar": "بصل",
+    "name_fr": "Oignon",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "بصل",
+      "بصلة",
+      "oignon",
+      "oignons",
+      "onions",
+      "small onion",
+      "small onions",
+      "large onion",
+      "large onions",
+      "chopped onion",
+      "finely chopped onion",
+      "sliced onion",
+      "sliced onions",
+      "chopped onions",
+      "minced onion",
+      "an onion",
+      "onion slices"
+    ]
+  },
+  {
+    "id": "ing_garlic",
+    "canonical_name": "garlic",
+    "name_ar": "ثوم",
+    "name_fr": "Ail",
+    "category": "vegetables",
+    "default_unit": "clove",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "ثوم",
+      "سنة ثوم",
+      "ail",
+      "garlic cloves",
+      "garlic clove"
+    ]
+  },
+  {
+    "id": "ing_pepper",
+    "canonical_name": "green_pepper",
+    "name_ar": "فلفل أخضر",
+    "name_fr": "Poivron vert",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "فلفل",
+      "فلفل أخضر",
+      "فلفل اخضر",
+      "poivron",
+      "poivrons",
+      "piment"
+    ]
+  },
+  {
+    "id": "ing_harissa",
+    "canonical_name": "harissa",
+    "name_ar": "هريسة",
+    "name_fr": "Harissa",
+    "category": "sauces",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "هريسة",
+      "هريسة عربي",
+      "harissa"
+    ]
+  },
+  {
+    "id": "ing_olive_oil",
+    "canonical_name": "olive_oil",
+    "name_ar": "زيت زيتون",
+    "name_fr": "Huile d'olive",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "زيت زيتون",
+      "زيت زيتونة",
+      "زيت",
+      "huile d'olive",
+      "huile olive",
+      "huile"
+    ]
+  },
+  {
+    "id": "ing_tuna",
+    "canonical_name": "canned_tuna",
+    "name_ar": "تن",
+    "name_fr": "Thon",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [
+      "تن",
+      "تونة",
+      "حكة تن",
+      "thon"
+    ]
+  },
+  {
+    "id": "ing_pasta",
+    "canonical_name": "pasta",
+    "name_ar": "مقرونة",
+    "name_fr": "Pâtes",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "مقرونة",
+      "pates",
+      "pâtes",
+      "spaghetti",
+      "penne",
+      "macaroni"
+    ]
+  },
+  {
+    "id": "ing_chicken",
+    "canonical_name": "chicken",
+    "name_ar": "دجاج",
+    "name_fr": "Poulet",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "دجاج",
+      "جاج",
+      "اسكالوب",
+      "poulet",
+      "escalope",
+      "chickens"
+    ]
+  },
+  {
+    "id": "ing_couscous",
+    "canonical_name": "couscous",
+    "name_ar": "كسكسي",
+    "name_fr": "Couscous",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "كسكسي",
+      "كسكس",
+      "couscous",
+      "semoule"
+    ]
+  },
+  {
+    "id": "ing_chickpeas",
+    "canonical_name": "chickpeas",
+    "name_ar": "حمص",
+    "name_fr": "Pois chiches",
+    "category": "legumes",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "حمص",
+      "pois chiches",
+      "pois chiche"
+    ]
+  },
+  {
+    "id": "ing_cheese",
+    "canonical_name": "cheese",
+    "name_ar": "جبن",
+    "name_fr": "Fromage",
+    "category": "dairy_eggs",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "جبن",
+      "فرماج",
+      "fromage",
+      "grated cheese"
+    ]
+  },
+  {
+    "id": "ing_malsouka",
+    "canonical_name": "malsouka_sheets",
+    "name_ar": "ملسوقة",
+    "name_fr": "Feuilles de brick (Malsouka)",
+    "category": "grains",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "ملسوقة",
+      "ورقة بريك",
+      "ورق بريك",
+      "malsouka",
+      "feuille de brick",
+      "feuilles de brick",
+      "brik"
+    ]
+  },
+  {
+    "id": "ing_parsley",
+    "canonical_name": "parsley",
+    "name_ar": "معدنوس",
+    "name_fr": "Persil",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "معدنوس",
+      "بقدونس",
+      "persil",
+      "chopped parsley",
+      "finely chopped parsley",
+      "fresh parsley",
+      "green parsley",
+      "minced parsley",
+      "parsley leaves",
+      "parsley sprigs"
+    ]
+  },
+  {
+    "id": "ing_cumin",
+    "canonical_name": "cumin",
+    "name_ar": "كمون",
+    "name_fr": "Cumin",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "كمون",
+      "cumin"
+    ]
+  },
+  {
+    "id": "ing_caraway",
+    "canonical_name": "caraway",
+    "name_ar": "كروية",
+    "name_fr": "Carvi",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "كروية",
+      "تبل وكروية",
+      "tabel",
+      "carvi",
+      "caraway seeds"
+    ]
+  },
+  {
+    "id": "ing_salt",
+    "canonical_name": "salt",
+    "name_ar": "ملح",
+    "name_fr": "Sel",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "ملح",
+      "sel",
+      "fine salt"
+    ]
+  },
+  {
+    "id": "ing_butter",
+    "canonical_name": "butter",
+    "name_ar": "زبدة",
+    "name_fr": "Beurre",
+    "category": "dairy_eggs",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "fresh butter",
+      "melted butter",
+      "cold butter",
+      "good butter",
+      "hot butter",
+      "fine butter"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_clarified_butter",
+    "canonical_name": "clarified_butter",
+    "name_ar": "سمن",
+    "name_fr": "Beurre clarifié",
+    "category": "dairy_eggs",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "ghee"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_margarine",
+    "canonical_name": "margarine",
+    "name_ar": "مرغرين",
+    "name_fr": "Margarine",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_milk",
+    "canonical_name": "milk",
+    "name_ar": "حليب",
+    "name_fr": "Lait",
+    "category": "dairy_eggs",
+    "default_unit": "ml",
+    "is_pantry_staple": true,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "sweet milk",
+      "rich milk",
+      "cold milk",
+      "boiling milk",
+      "scalded milk",
+      "new milk",
+      "hot milk",
+      "lukewarm milk",
+      "warm milk",
+      "good milk"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sour_milk",
+    "canonical_name": "sour_milk",
+    "name_ar": "لبن",
+    "name_fr": "Lait caillé",
+    "category": "dairy_eggs",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cream",
+    "canonical_name": "cream",
+    "name_ar": "كريمة",
+    "name_fr": "Crème",
+    "category": "dairy_eggs",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "sweet cream",
+      "whipped cream",
+      "thick cream",
+      "heavy cream",
+      "thin cream"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sour_cream",
+    "canonical_name": "sour_cream",
+    "name_ar": "كريمة حامضة",
+    "name_fr": "Crème aigre",
+    "category": "dairy_eggs",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_parmesan",
+    "canonical_name": "parmesan",
+    "name_ar": "بارميزان",
+    "name_fr": "Parmesan",
+    "category": "dairy_eggs",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [
+      "parmesan cheese",
+      "grated parmesan cheese"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_egg_yolk",
+    "canonical_name": "egg_yolk",
+    "name_ar": "صفار البيض",
+    "name_fr": "Jaune d'œuf",
+    "category": "dairy_eggs",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "eggs"
+    ],
+    "aliases": [
+      "egg yolks",
+      "hard-boiled egg yolks",
+      "raw egg yolks",
+      "cooked egg yolks"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_egg_white",
+    "canonical_name": "egg_white",
+    "name_ar": "بياض البيض",
+    "name_fr": "Blanc d'œuf",
+    "category": "dairy_eggs",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "eggs"
+    ],
+    "aliases": [
+      "egg whites",
+      "white of egg"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_water",
+    "canonical_name": "water",
+    "name_ar": "ماء",
+    "name_fr": "Eau",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "cold water",
+      "hot water",
+      "warm water",
+      "boiling water",
+      "lukewarm water",
+      "fresh water"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_salted_water",
+    "canonical_name": "salted_water",
+    "name_ar": "ماء مالح",
+    "name_fr": "Eau salée",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "salt water"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_orange_blossom_water",
+    "canonical_name": "orange_blossom_water",
+    "name_ar": "ماء الزهر",
+    "name_fr": "Eau de fleur d'oranger",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sugar",
+    "canonical_name": "sugar",
+    "name_ar": "سكر",
+    "name_fr": "Sucre",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "white sugar",
+      "granulated sugar",
+      "fine sugar",
+      "sifted sugar",
+      "loaf sugar",
+      "crushed sugar",
+      "caster sugar",
+      "finely ground sugar",
+      "pounded sugar",
+      "moist sugar",
+      "finely sifted sugar",
+      "lump sugar",
+      "clarified sugar"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_powdered_sugar",
+    "canonical_name": "powdered_sugar",
+    "name_ar": "سكر ناعم",
+    "name_fr": "Sucre glace",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "ground sugar",
+      "icing sugar",
+      "pulverized sugar",
+      "powdered white sugar"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_brown_sugar",
+    "canonical_name": "brown_sugar",
+    "name_ar": "سكر أسمر",
+    "name_fr": "Sucre roux",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_molasses",
+    "canonical_name": "molasses",
+    "name_ar": "دبس السكر",
+    "name_fr": "Mélasse",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_syrup",
+    "canonical_name": "syrup",
+    "name_ar": "شراب",
+    "name_fr": "Sirop",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_flour",
+    "canonical_name": "flour",
+    "name_ar": "فارينة",
+    "name_fr": "Farine",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "wheat flour",
+      "sifted flour",
+      "fine flour",
+      "white flour"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_potato_flour",
+    "canonical_name": "potato_flour",
+    "name_ar": "نشا البطاطا",
+    "name_fr": "Fécule de pomme de terre",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cornstarch",
+    "canonical_name": "cornstarch",
+    "name_ar": "نشا الذرة",
+    "name_fr": "Amidon de maïs",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "corn starch"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_breadcrumbs",
+    "canonical_name": "breadcrumbs",
+    "name_ar": "فتات الخبز",
+    "name_fr": "Chapelure",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "bread crumbs",
+      "grated bread",
+      "bread crumb",
+      "crushed breadcrumbs",
+      "grated bread crumbs",
+      "fine breadcrumbs"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_bread",
+    "canonical_name": "bread",
+    "name_ar": "خبز",
+    "name_fr": "Pain",
+    "category": "grains",
+    "default_unit": "piece",
+    "is_pantry_staple": true,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "bread slices",
+      "toast",
+      "toasted bread",
+      "fried bread",
+      "white bread",
+      "stale bread"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rusks",
+    "canonical_name": "rusks",
+    "name_ar": "خبز محمص",
+    "name_fr": "Biscottes",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "crushed rusks"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_puff_pastry",
+    "canonical_name": "puff_pastry",
+    "name_ar": "عجينة مورقة",
+    "name_fr": "Pâte feuilletée",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [
+      "puff paste"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rice",
+    "canonical_name": "rice",
+    "name_ar": "روز",
+    "name_fr": "Riz",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_yeast",
+    "canonical_name": "yeast",
+    "name_ar": "خميرة",
+    "name_fr": "Levure",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "pressed yeast"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_baking_powder",
+    "canonical_name": "baking_powder",
+    "name_ar": "خميرة كيميائية",
+    "name_fr": "Levure chimique",
+    "category": "pantry",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_baking_soda",
+    "canonical_name": "baking_soda",
+    "name_ar": "بيكربونات الصودا",
+    "name_fr": "Bicarbonate de soude",
+    "category": "pantry",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "soda"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cream_of_tartar",
+    "canonical_name": "cream_of_tartar",
+    "name_ar": "كريم التارتار",
+    "name_fr": "Crème de tartre",
+    "category": "pantry",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "cream tartar"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_vinegar",
+    "canonical_name": "vinegar",
+    "name_ar": "خل",
+    "name_fr": "Vinaigre",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "good vinegar"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_wine_vinegar",
+    "canonical_name": "wine_vinegar",
+    "name_ar": "خل العنب",
+    "name_fr": "Vinaigre de vin",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_oil",
+    "canonical_name": "oil",
+    "name_ar": "زيت",
+    "name_fr": "Huile",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "salad oil",
+      "sweet oil",
+      "cooking oil",
+      "fine oil"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lard",
+    "canonical_name": "lard",
+    "name_ar": "شحم الخنزير",
+    "name_fr": "Saindoux",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "hot lard",
+      "melted lard",
+      "pork lard"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_suet",
+    "canonical_name": "suet",
+    "name_ar": "شحم البقر",
+    "name_fr": "Suif",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "beef suet"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_black_pepper",
+    "canonical_name": "black_pepper",
+    "name_ar": "فلفل أكحل",
+    "name_fr": "Poivre noir",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "pepper",
+      "black pepper",
+      "ground pepper",
+      "coarse pepper",
+      "whole pepper",
+      "pepper powder",
+      "peppercorns"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_white_pepper",
+    "canonical_name": "white_pepper",
+    "name_ar": "فلفل أبيض",
+    "name_fr": "Poivre blanc",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "white peppercorns",
+      "ground white pepper"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cayenne",
+    "canonical_name": "cayenne",
+    "name_ar": "فلفل أحمر حار",
+    "name_fr": "Poivre de Cayenne",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "cayenne pepper"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_paprika",
+    "canonical_name": "paprika",
+    "name_ar": "فلفل أحمر مرحي",
+    "name_fr": "Paprika",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chili",
+    "canonical_name": "chili",
+    "name_ar": "فلفل حار",
+    "name_fr": "Piment",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "chiles"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cinnamon",
+    "canonical_name": "cinnamon",
+    "name_ar": "قرفة",
+    "name_fr": "Cannelle",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "ground cinnamon",
+      "cinnamon powder",
+      "powdered cinnamon",
+      "cinnamon sticks",
+      "cinnamon stick",
+      "whole cinnamon"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_nutmeg",
+    "canonical_name": "nutmeg",
+    "name_ar": "جوزة الطيب",
+    "name_fr": "Muscade",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "grated nutmeg"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mace",
+    "canonical_name": "mace",
+    "name_ar": "قشرة جوزة الطيب",
+    "name_fr": "Macis",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "blades of mace",
+      "blade of mace"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_clove",
+    "canonical_name": "clove",
+    "name_ar": "قرنفل",
+    "name_fr": "Clou de girofle",
+    "category": "spices",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "cloves",
+      "ground cloves",
+      "whole cloves"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_allspice",
+    "canonical_name": "allspice",
+    "name_ar": "فلفل إفرنجي",
+    "name_fr": "Piment de la Jamaïque",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_ginger",
+    "canonical_name": "ginger",
+    "name_ar": "زنجبيل",
+    "name_fr": "Gingembre",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "ground ginger"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_turmeric",
+    "canonical_name": "turmeric",
+    "name_ar": "كركم",
+    "name_fr": "Curcuma",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_saffron",
+    "canonical_name": "saffron",
+    "name_ar": "زعفران",
+    "name_fr": "Safran",
+    "category": "spices",
+    "default_unit": "pinch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_juniper_berries",
+    "canonical_name": "juniper_berries",
+    "name_ar": "حب العرعر",
+    "name_fr": "Baies de genièvre",
+    "category": "spices",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_vanilla",
+    "canonical_name": "vanilla",
+    "name_ar": "فانيليا",
+    "name_fr": "Vanille",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mustard",
+    "canonical_name": "mustard",
+    "name_ar": "خردل",
+    "name_fr": "Moutarde",
+    "category": "sauces",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [
+      "mustard"
+    ],
+    "aliases": [
+      "french mustard",
+      "made mustard"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_horseradish",
+    "canonical_name": "horseradish",
+    "name_ar": "فجل حار",
+    "name_fr": "Raifort",
+    "category": "vegetables",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "grated horseradish"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_thyme",
+    "canonical_name": "thyme",
+    "name_ar": "زعتر",
+    "name_fr": "Thym",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_bay_leaf",
+    "canonical_name": "bay_leaf",
+    "name_ar": "ورق الرند",
+    "name_fr": "Laurier",
+    "category": "spices",
+    "default_unit": "piece",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "bay leaves",
+      "laurel"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_marjoram",
+    "canonical_name": "marjoram",
+    "name_ar": "مردقوش",
+    "name_fr": "Marjolaine",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "sweet marjoram"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_oregano",
+    "canonical_name": "oregano",
+    "name_ar": "أوريغانو",
+    "name_fr": "Origan",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_basil",
+    "canonical_name": "basil",
+    "name_ar": "حبق",
+    "name_fr": "Basilic",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sage",
+    "canonical_name": "sage",
+    "name_ar": "مريمية",
+    "name_fr": "Sauge",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mint",
+    "canonical_name": "mint",
+    "name_ar": "نعناع",
+    "name_fr": "Menthe",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chervil",
+    "canonical_name": "chervil",
+    "name_ar": "سرفوي",
+    "name_fr": "Cerfeuil",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chives",
+    "canonical_name": "chives",
+    "name_ar": "ثوم معمر",
+    "name_fr": "Ciboulette",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_shallot",
+    "canonical_name": "shallot",
+    "name_ar": "كراث أندلسي",
+    "name_fr": "Échalote",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "shallots"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_red_onion",
+    "canonical_name": "red_onion",
+    "name_ar": "بصل أحمر",
+    "name_fr": "Oignon rouge",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_leek",
+    "canonical_name": "leek",
+    "name_ar": "بورو",
+    "name_fr": "Poireau",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "leeks"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_carrot",
+    "canonical_name": "carrot",
+    "name_ar": "سفنارية",
+    "name_fr": "Carotte",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "carrots"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_turnip",
+    "canonical_name": "turnip",
+    "name_ar": "لفت",
+    "name_fr": "Navet",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "turnips"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_parsnip",
+    "canonical_name": "parsnip",
+    "name_ar": "جزر أبيض",
+    "name_fr": "Panais",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "parsnips"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_beetroot",
+    "canonical_name": "beetroot",
+    "name_ar": "بيطراف",
+    "name_fr": "Betterave",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "beets"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_celery",
+    "canonical_name": "celery",
+    "name_ar": "كرافس",
+    "name_fr": "Céleri",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "celery"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cabbage",
+    "canonical_name": "cabbage",
+    "name_ar": "كرنب",
+    "name_fr": "Chou",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cauliflower",
+    "canonical_name": "cauliflower",
+    "name_ar": "بروكلو",
+    "name_fr": "Chou-fleur",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lettuce",
+    "canonical_name": "lettuce",
+    "name_ar": "خس",
+    "name_fr": "Laitue",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "lettuce leaves"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_spinach",
+    "canonical_name": "spinach",
+    "name_ar": "سبناخ",
+    "name_fr": "Épinards",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sorrel",
+    "canonical_name": "sorrel",
+    "name_ar": "حميضة",
+    "name_fr": "Oseille",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cucumber",
+    "canonical_name": "cucumber",
+    "name_ar": "فقوس",
+    "name_fr": "Concombre",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "cucumbers"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_asparagus",
+    "canonical_name": "asparagus",
+    "name_ar": "سكوم",
+    "name_fr": "Asperge",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_artichoke",
+    "canonical_name": "artichoke",
+    "name_ar": "قنارية",
+    "name_fr": "Artichaut",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "artichokes"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_peas",
+    "canonical_name": "peas",
+    "name_ar": "جلبانة",
+    "name_fr": "Petits pois",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "green peas"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_green_beans",
+    "canonical_name": "green_beans",
+    "name_ar": "لوبية خضراء",
+    "name_fr": "Haricots verts",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mushroom",
+    "canonical_name": "mushroom",
+    "name_ar": "فقاع",
+    "name_fr": "Champignon",
+    "category": "vegetables",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "mushrooms",
+      "chopped mushrooms"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_truffle",
+    "canonical_name": "truffle",
+    "name_ar": "ترفاس",
+    "name_fr": "Truffe",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "truffles"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_olives",
+    "canonical_name": "olives",
+    "name_ar": "زيتون",
+    "name_fr": "Olives",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_capers",
+    "canonical_name": "capers",
+    "name_ar": "كبار",
+    "name_fr": "Câpres",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_citron",
+    "canonical_name": "citron",
+    "name_ar": "أترج",
+    "name_fr": "Cédrat",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lemon",
+    "canonical_name": "lemon",
+    "name_ar": "ليمون",
+    "name_fr": "Citron",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "lemons",
+      "lemon slices",
+      "sliced lemon"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lemon_juice",
+    "canonical_name": "lemon_juice",
+    "name_ar": "عصير ليمون",
+    "name_fr": "Jus de citron",
+    "category": "fruits",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "lemon-juice"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lemon_zest",
+    "canonical_name": "lemon_zest",
+    "name_ar": "قشرة ليمون",
+    "name_fr": "Zeste de citron",
+    "category": "fruits",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "lemon peel",
+      "lemon rind",
+      "grated lemon zest",
+      "grated lemon peel"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_orange",
+    "canonical_name": "orange",
+    "name_ar": "برتقال",
+    "name_fr": "Orange",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "oranges"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_orange_juice",
+    "canonical_name": "orange_juice",
+    "name_ar": "عصير برتقال",
+    "name_fr": "Jus d'orange",
+    "category": "fruits",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_apple",
+    "canonical_name": "apple",
+    "name_ar": "تفاح",
+    "name_fr": "Pomme",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "apples",
+      "sour apples"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pear",
+    "canonical_name": "pear",
+    "name_ar": "إجاص",
+    "name_fr": "Poire",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "pears"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_peach",
+    "canonical_name": "peach",
+    "name_ar": "خوخ",
+    "name_fr": "Pêche",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "peaches"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cherry",
+    "canonical_name": "cherry",
+    "name_ar": "حب الملوك",
+    "name_fr": "Cerise",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "cherries"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_strawberry",
+    "canonical_name": "strawberry",
+    "name_ar": "فراولو",
+    "name_fr": "Fraise",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "strawberries"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_raspberry",
+    "canonical_name": "raspberry",
+    "name_ar": "توت العليق",
+    "name_fr": "Framboise",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "raspberries"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pineapple",
+    "canonical_name": "pineapple",
+    "name_ar": "أناناس",
+    "name_fr": "Ananas",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_raisins",
+    "canonical_name": "raisins",
+    "name_ar": "زبيب",
+    "name_fr": "Raisins secs",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "chopped raisins",
+      "sultana raisins"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_currants",
+    "canonical_name": "currants",
+    "name_ar": "زبيب كورنثي",
+    "name_fr": "Raisins de Corinthe",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_almond",
+    "canonical_name": "almond",
+    "name_ar": "لوز",
+    "name_fr": "Amande",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [
+      "almonds",
+      "sweet almonds",
+      "ground almonds",
+      "blanched almonds",
+      "chopped almonds",
+      "peeled almonds",
+      "sweet almond"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_bitter_almond",
+    "canonical_name": "bitter_almond",
+    "name_ar": "لوز مر",
+    "name_fr": "Amande amère",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [
+      "bitter almonds"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_walnut",
+    "canonical_name": "walnut",
+    "name_ar": "جوز",
+    "name_fr": "Noix",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [
+      "walnuts"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pine_nuts",
+    "canonical_name": "pine_nuts",
+    "name_ar": "بندق الصنوبر",
+    "name_fr": "Pignons de pin",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chestnut",
+    "canonical_name": "chestnut",
+    "name_ar": "قسطل",
+    "name_fr": "Châtaigne",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [
+      "chestnuts"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chocolate",
+    "canonical_name": "chocolate",
+    "name_ar": "شكلاطة",
+    "name_fr": "Chocolat",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "grated chocolate"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_broth",
+    "canonical_name": "broth",
+    "name_ar": "مرقة",
+    "name_fr": "Bouillon",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "bouillon",
+      "stock",
+      "good broth",
+      "soup stock",
+      "consommé",
+      "white stock"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_beef_broth",
+    "canonical_name": "beef_broth",
+    "name_ar": "مرقة لحم بقري",
+    "name_fr": "Bouillon de bœuf",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_meat_broth",
+    "canonical_name": "meat_broth",
+    "name_ar": "مرقة لحم",
+    "name_fr": "Bouillon de viande",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "meat stock"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_tomato_sauce",
+    "canonical_name": "tomato_sauce",
+    "name_ar": "صلصة طماطم",
+    "name_fr": "Sauce tomate",
+    "category": "sauces",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mayonnaise",
+    "canonical_name": "mayonnaise",
+    "name_ar": "مايونيز",
+    "name_fr": "Mayonnaise",
+    "category": "sauces",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [
+      "eggs"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_white_wine",
+    "canonical_name": "white_wine",
+    "name_ar": "نبيذ أبيض",
+    "name_fr": "Vin blanc",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_red_wine",
+    "canonical_name": "red_wine",
+    "name_ar": "نبيذ أحمر",
+    "name_fr": "Vin rouge",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_wine",
+    "canonical_name": "wine",
+    "name_ar": "نبيذ",
+    "name_fr": "Vin",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sherry",
+    "canonical_name": "sherry",
+    "name_ar": "شيري",
+    "name_fr": "Xérès",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [
+      "sherry wine"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_brandy",
+    "canonical_name": "brandy",
+    "name_ar": "براندي",
+    "name_fr": "Eau-de-vie",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rum",
+    "canonical_name": "rum",
+    "name_ar": "روم",
+    "name_fr": "Rhum",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_ham",
+    "canonical_name": "ham",
+    "name_ar": "جامبون",
+    "name_fr": "Jambon",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "ham slices",
+      "cooked ham",
+      "lean ham"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_bacon",
+    "canonical_name": "bacon",
+    "name_ar": "بيكون",
+    "name_fr": "Lard fumé",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "bacon slices",
+      "bacon strips"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chorizo",
+    "canonical_name": "chorizo",
+    "name_ar": "شوريزو",
+    "name_fr": "Chorizo",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "chorizos"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pork",
+    "canonical_name": "pork",
+    "name_ar": "لحم خنزير",
+    "name_fr": "Porc",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "pork meat"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_beef",
+    "canonical_name": "beef",
+    "name_ar": "لحم بقري",
+    "name_fr": "Bœuf",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "lean beef"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_beef_tongue",
+    "canonical_name": "beef_tongue",
+    "name_ar": "لسان بقري",
+    "name_fr": "Langue de bœuf",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_veal",
+    "canonical_name": "veal",
+    "name_ar": "لحم عجل",
+    "name_fr": "Veau",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_liver",
+    "canonical_name": "liver",
+    "name_ar": "كبدة",
+    "name_fr": "Foie",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rabbit",
+    "canonical_name": "rabbit",
+    "name_ar": "أرنب",
+    "name_fr": "Lapin",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_turkey",
+    "canonical_name": "turkey",
+    "name_ar": "ديك رومي",
+    "name_fr": "Dinde",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_duck",
+    "canonical_name": "duck",
+    "name_ar": "بط",
+    "name_fr": "Canard",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pigeon",
+    "canonical_name": "pigeon",
+    "name_ar": "حمام",
+    "name_fr": "Pigeon",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "pigeons",
+      "squabs"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_partridge",
+    "canonical_name": "partridge",
+    "name_ar": "حجل",
+    "name_fr": "Perdrix",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "partridges"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_salmon",
+    "canonical_name": "salmon",
+    "name_ar": "سلمون",
+    "name_fr": "Saumon",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pike",
+    "canonical_name": "pike",
+    "name_ar": "زنجور",
+    "name_fr": "Brochet",
+    "category": "fish",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_anchovy",
+    "canonical_name": "anchovy",
+    "name_ar": "أنشوة",
+    "name_fr": "Anchois",
+    "category": "fish",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [
+      "anchovies"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_oyster",
+    "canonical_name": "oyster",
+    "name_ar": "محار",
+    "name_fr": "Huître",
+    "category": "seafood",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "molluscs"
+    ],
+    "aliases": [
+      "oysters",
+      "dozen oysters"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_vanilla_sugar",
+    "canonical_name": "vanilla_sugar",
+    "name_ar": "سكر فانيليا",
+    "name_fr": "Sucre vanillé",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rose_water",
+    "canonical_name": "rose_water",
+    "name_ar": "ماء الورد",
+    "name_fr": "Eau de rose",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "rose-water"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_isinglass",
+    "canonical_name": "isinglass",
+    "name_ar": "غراء السمك",
+    "name_fr": "Ichtyocolle",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_gelatine",
+    "canonical_name": "gelatine",
+    "name_ar": "جيلاتين",
+    "name_fr": "Gélatine",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "gelatin"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_honey",
+    "canonical_name": "honey",
+    "name_ar": "عسل",
+    "name_fr": "Miel",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_saltpetre",
+    "canonical_name": "saltpetre",
+    "name_ar": "ملح البارود",
+    "name_fr": "Salpêtre",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "saltpeter"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_semolina",
+    "canonical_name": "semolina",
+    "name_ar": "سميد",
+    "name_fr": "Semoule de blé",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cornmeal",
+    "canonical_name": "cornmeal",
+    "name_ar": "دقيق الذرة",
+    "name_fr": "Farine de maïs",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "corn meal",
+      "indian meal"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_rice_flour",
+    "canonical_name": "rice_flour",
+    "name_ar": "دقيق الروز",
+    "name_fr": "Farine de riz",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_potato_starch",
+    "canonical_name": "potato_starch",
+    "name_ar": "نشا",
+    "name_fr": "Fécule",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sago",
+    "canonical_name": "sago",
+    "name_ar": "ساغو",
+    "name_fr": "Sagou",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_tapioca",
+    "canonical_name": "tapioca",
+    "name_ar": "تابيوكا",
+    "name_fr": "Tapioca",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_oatmeal",
+    "canonical_name": "oatmeal",
+    "name_ar": "شوفان",
+    "name_fr": "Flocons d'avoine",
+    "category": "grains",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "gluten"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_buttermilk",
+    "canonical_name": "buttermilk",
+    "name_ar": "لبن رائب",
+    "name_fr": "Babeurre",
+    "category": "dairy_eggs",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "dairy"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_tarragon_vinegar",
+    "canonical_name": "tarragon_vinegar",
+    "name_ar": "خل الطرخون",
+    "name_fr": "Vinaigre à l'estragon",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cider_vinegar",
+    "canonical_name": "cider_vinegar",
+    "name_ar": "خل التفاح",
+    "name_fr": "Vinaigre de cidre",
+    "category": "pantry",
+    "default_unit": "tbsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fish_broth",
+    "canonical_name": "fish_broth",
+    "name_ar": "مرقة حوت",
+    "name_fr": "Fumet de poisson",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [
+      "fish stock"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_chicken_broth",
+    "canonical_name": "chicken_broth",
+    "name_ar": "مرقة دجاج",
+    "name_fr": "Bouillon de volaille",
+    "category": "pantry",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_port_wine",
+    "canonical_name": "port_wine",
+    "name_ar": "بورتو",
+    "name_fr": "Porto",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_madeira",
+    "canonical_name": "madeira",
+    "name_ar": "ماديرا",
+    "name_fr": "Madère",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [
+      "madeira wine"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_claret",
+    "canonical_name": "claret",
+    "name_ar": "نبيذ بوردو",
+    "name_fr": "Bordeaux rouge",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [
+      "sulphites"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cognac",
+    "canonical_name": "cognac",
+    "name_ar": "كونياك",
+    "name_fr": "Cognac",
+    "category": "alcohol",
+    "default_unit": "ml",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_coriander",
+    "canonical_name": "coriander",
+    "name_ar": "تابل",
+    "name_fr": "Coriandre",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cardamom",
+    "canonical_name": "cardamom",
+    "name_ar": "حب الهال",
+    "name_fr": "Cardamome",
+    "category": "spices",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_curry_powder",
+    "canonical_name": "curry_powder",
+    "name_ar": "كاري",
+    "name_fr": "Poudre de curry",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_anise",
+    "canonical_name": "anise",
+    "name_ar": "حبة حلاوة",
+    "name_fr": "Anis",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mustard_seed",
+    "canonical_name": "mustard_seed",
+    "name_ar": "حب الخردل",
+    "name_fr": "Graines de moutarde",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [
+      "mustard"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_celery_seed",
+    "canonical_name": "celery_seed",
+    "name_ar": "حب الكرافس",
+    "name_fr": "Graines de céleri",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [
+      "celery"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_tarragon",
+    "canonical_name": "tarragon",
+    "name_ar": "طرخون",
+    "name_fr": "Estragon",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_dill",
+    "canonical_name": "dill",
+    "name_ar": "شبت",
+    "name_fr": "Aneth",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fennel",
+    "canonical_name": "fennel",
+    "name_ar": "بسباس",
+    "name_fr": "Fenouil",
+    "category": "vegetables",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cilantro",
+    "canonical_name": "cilantro",
+    "name_ar": "قصبر",
+    "name_fr": "Coriandre fraîche",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_watercress",
+    "canonical_name": "watercress",
+    "name_ar": "قرة",
+    "name_fr": "Cresson",
+    "category": "vegetables",
+    "default_unit": "bunch",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_banana",
+    "canonical_name": "banana",
+    "name_ar": "بنان",
+    "name_fr": "Banane",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "bananas"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_prune",
+    "canonical_name": "prune",
+    "name_ar": "عوينة مجففة",
+    "name_fr": "Pruneau",
+    "category": "fruits",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "prunes"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_plum",
+    "canonical_name": "plum",
+    "name_ar": "عوينة",
+    "name_fr": "Prune",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "plums"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_quince",
+    "canonical_name": "quince",
+    "name_ar": "سفرجل",
+    "name_fr": "Coing",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "quinces"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fig",
+    "canonical_name": "fig",
+    "name_ar": "كرموس",
+    "name_fr": "Figue",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "figs"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_apricot",
+    "canonical_name": "apricot",
+    "name_ar": "مشماش",
+    "name_fr": "Abricot",
+    "category": "fruits",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "apricots"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_pistachio",
+    "canonical_name": "pistachio",
+    "name_ar": "فستق",
+    "name_fr": "Pistache",
+    "category": "nuts",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "nuts"
+    ],
+    "aliases": [
+      "pistachios"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lentils",
+    "canonical_name": "lentils",
+    "name_ar": "عدس",
+    "name_fr": "Lentilles",
+    "category": "legumes",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_sardine",
+    "canonical_name": "sardine",
+    "name_ar": "سردينة",
+    "name_fr": "Sardine",
+    "category": "fish",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [
+      "sardines"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_cod",
+    "canonical_name": "cod",
+    "name_ar": "قد",
+    "name_fr": "Cabillaud",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_eel",
+    "canonical_name": "eel",
+    "name_ar": "حنشة",
+    "name_fr": "Anguille",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_carp",
+    "canonical_name": "carp",
+    "name_ar": "شبوط",
+    "name_fr": "Carpe",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_trout",
+    "canonical_name": "trout",
+    "name_ar": "تروتة",
+    "name_fr": "Truite",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_crayfish",
+    "canonical_name": "crayfish",
+    "name_ar": "جراد البحر النهري",
+    "name_fr": "Écrevisse",
+    "category": "seafood",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "crustaceans"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_lobster",
+    "canonical_name": "lobster",
+    "name_ar": "أم الروبيان",
+    "name_fr": "Homard",
+    "category": "seafood",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [
+      "crustaceans"
+    ],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_clam",
+    "canonical_name": "clam",
+    "name_ar": "كلوفيس",
+    "name_fr": "Palourde",
+    "category": "seafood",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "molluscs"
+    ],
+    "aliases": [
+      "clams"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mutton",
+    "canonical_name": "mutton",
+    "name_ar": "علوش",
+    "name_fr": "Mouton",
+    "category": "meat",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_hare",
+    "canonical_name": "hare",
+    "name_ar": "أرنب بري",
+    "name_fr": "Lièvre",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_goose",
+    "canonical_name": "goose",
+    "name_ar": "وزة",
+    "name_fr": "Oie",
+    "category": "meat",
+    "default_unit": "piece",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [],
+    "review_status": "draft_unreviewed"
+  }
+]

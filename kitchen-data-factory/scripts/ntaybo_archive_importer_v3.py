@@ -19,11 +19,15 @@ Key improvements over v2:
 6. Isolated v3 output directory (data/imports/open_recipe_archive_v3) with UTF-8 CSVs, JSON summary,
    manifest, human-readable diagnostic report, and visible terminal progress.
 7. Strictly read-only with respect to live Ntaybo database files and v1/v2 outputs.
+8. Large runs (--full, or more than 5,000 recipes) use an indexed duplicate scan with a
+   strict per-recipe neighbor cap (--max-neighbors) and live progress bars.
+9. Per-file progress for all 12 report files; --local-output writes outside OneDrive.
 """
 
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import difflib
 import hashlib
@@ -53,6 +57,16 @@ EXCLUDED_FILENAMES = {
     "contributing.md", "changelog.md", "code_of_conduct.md", "security.md",
 }
 MAX_TOTAL_READ_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB safety guard
+
+# Home-folder location used by --local-output (outside OneDrive's synced folders)
+LOCAL_OUTPUT_DIR = Path.home() / "ntaybo_reports" / "open_recipe_archive_v3"
+
+# Duplicate scan limits (capped mode)
+DEFAULT_MAX_NEIGHBORS = 50      # strict ceiling on comparisons started per recipe
+CAPPED_MODE_THRESHOLD = 5000    # sampled runs larger than this are capped too
+SORTED_TITLE_WINDOW = 5         # adjacent titles in alphabetical order (prefix matches)
+TOKEN_WINDOW = 100              # entries read from any one title-token posting list
+MAX_INGREDIENT_BUCKET = 120     # ingredients more common than this are not indexed
 
 SECTION_ALIASES = {
     "ingredients": {"ingredient", "ingredients", "what you need", "you will need"},
@@ -98,6 +112,60 @@ UNIT_ALIASES = {
     "bunch": "bunch", "bunches": "bunch", "sprig": "sprig", "sprigs": "sprig",
     "loaf": "loaf", "loaves": "loaf",
 }
+
+# Historical and non-English measures found in the archive
+for _canonical, _words in {
+    "g": "gr", "dag": "dkg deka deca dekagram dekagrams",
+    "dl": "dl dcl deciliter deciliters decilitre decilitres",
+    "tbsp": "tablespoonful tablespoonfuls table-spoon table-spoons table-spoonful table-spoonfuls msk",
+    "tsp": "teaspoonful teaspoonfuls tea-spoon tea-spoons tea-spoonful tea-spoonfuls",
+    "dessertspoon": "dessertspoon dessertspoons dessertspoonful dessertspoonfuls "
+                    "dessert-spoon dessert-spoons dessert-spoonful dessert-spoonfuls",
+    "spoon": "spoon spoons spoonful spoonfuls kitchen-spoon",
+    "cup": "cupful cupfuls", "teacup": "teacup teacups teacupful teacupfuls",
+    "wineglass": "wine-glass wine-glasses wineglass wineglasses wineglassful",
+    "glass": "glass glasses glassful", "coffee_cup": "kkp",
+}.items():
+    UNIT_ALIASES.update({_word: _canonical for _word in _words.split()})
+UNIT_ALIASES.update({"coffee spoon": "coffee_spoon", "cooking spoon": "spoon"})
+
+SIZE_WORDS_RE = re.compile(
+    r"^(?P<size>(?:(?:very|heaping|heaped|level|large|small|great|good|scant|big)\s+)+)"
+    r"(?=(?:table|tea|dessert|kitchen|wine|coffee|cooking)?[- ]?(?:spoon|cup|glass))",
+    re.IGNORECASE,
+)
+
+_COUNT = r"(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)"
+RANGE_RE = re.compile(
+    rf"^(?P<low>{_COUNT})(?:\s*-\s*|\s+(?:or|to)\s+)(?P<high>{_COUNT})(?![\d/.])\s+(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+
+# Spelled-out fractions, longest forms first
+WORD_FRACTIONS = [
+    (re.compile(pattern, re.IGNORECASE), value) for pattern, value in (
+        (r"^one\s+and\s+(?:a|one)[\s-]+half\s+", "1 1/2 "),
+        (r"^(?:three[\s-]+quarters|three[\s-]+fourths)(?:\s+of)?(?:\s+an?\b)?\s+", "3/4 "),
+        (r"^(?:(?:one|a)[\s-]+)?(?:quarter|fourth)(?:\s+of)?(?:\s+an?\b)?\s+", "1/4 "),
+        (r"^(?:(?:one|a)[\s-]+)?half(?:\s+an?\b)?\s+(?!quarter)", "1/2 "),
+    )
+]
+
+TRAILING_MEASURE_RE = re.compile(
+    r"\s*(\(\s*\d[\d.,/ ]*(?:g|gr|gm|grams?|kg|ml|dl|dcl|oz|lbs?)\.?\s*\))", re.IGNORECASE
+)
+
+# Preparation words that do not change which ingredient is meant
+LEADING_PREP_RE = re.compile(
+    r"^(?P<prep>(?:(?:finely|coarsely|roughly|thinly|freshly|well)[\s-]+)?"
+    r"(?:chopped|minced|grated|sliced|diced|melted|crushed|ground|blanched|peeled|sifted|"
+    r"cooked|toasted|pressed|softened|beaten)(?:\s+and\s+(?:chopped|sifted|peeled|blanched))?)\s+"
+    r"(?P<name>\S.*)$",
+    re.IGNORECASE,
+)
+# Phrases where the first word names a different ingredient
+PREP_IDENTITY_PHRASES = {"grated bread", "ground sugar", "ground bread"}
+GARLIC_CLOVE_RE = re.compile(r"^(?:garlic\s+cloves?|cloves?\s+(?:of\s+)?garlic)$", re.IGNORECASE)
 
 UNIT_PATTERN = "|".join(
     re.escape(x) for x in sorted(UNIT_ALIASES, key=len, reverse=True)
@@ -699,7 +767,12 @@ def parse_number_prefix(text: str) -> Tuple[Optional[float], str]:
     raw = text.strip()
     for char, replacement in FRACTION_CHARS.items():
         raw = raw.replace(char, " " + replacement)
+    raw = raw.strip()
     raw = re.sub(r"^about\s+", "", raw, flags=re.I)
+    for pattern, value in WORD_FRACTIONS:
+        raw, replaced = pattern.subn(value, raw)
+        if replaced:
+            break
 
     for pattern in (
         r"^(\d+)\s+(\d+)\s*/\s*(\d+)\b\s*(.*)$",
@@ -724,13 +797,29 @@ def parse_number_prefix(text: str) -> Tuple[Optional[float], str]:
             return float(NUMBER_WORDS[first]), " ".join(words[1:]).strip()
         if first in {"a", "an"} and len(words) > 1:
             second = words[1].casefold().strip(",")
-            if second in UNIT_ALIASES:
+            if second in UNIT_ALIASES or SIZE_WORDS_RE.match(" ".join(words[1:])):
                 return 1.0, " ".join(words[1:]).strip()
 
     return None, text.strip()
 
 
 def parse_ingredient(line: str) -> Dict[str, Any]:
+    """Parses a line, then tidies preparation words and garlic cloves out of the name."""
+    result = _parse_ingredient_core(line)
+    name = result["ingredient_name"]
+    lead = LEADING_PREP_RE.match(name)
+    if lead and name.casefold() not in PREP_IDENTITY_PHRASES:
+        name = lead.group("name")
+        notes = [lead.group("prep"), result["preparation_note"]]
+        result["preparation_note"] = "; ".join(n for n in notes if n)
+    if GARLIC_CLOVE_RE.match(name):
+        name = "garlic"
+        result["unit"] = result["unit"] or "clove"
+    result["ingredient_name"] = name
+    return result
+
+
+def _parse_ingredient_core(line: str) -> Dict[str, Any]:
     """
     Parses a single ingredient line without fabricating numeric quantities or
     destroying qualitative measurements ("a pinch", "to taste", "a little", etc.).
@@ -778,7 +867,12 @@ def parse_ingredient(line: str) -> Dict[str, Any]:
     q_trail = QUALITATIVE_SUFFIX_RE.match(original)
     if q_trail and q_trail.group("item").strip():
         phrase = re.sub(r"\s+", " ", q_trail.group("phrase").strip().casefold())
-        core_name, prep = _split_prep_note(q_trail.group("item").strip(" ,;:-"))
+        item = q_trail.group("item").strip(" ,;:-")
+        if parse_number_prefix(item)[0] is not None:
+            numeric = parse_ingredient(item)
+            numeric.update({"original_text": original, "qualitative_amount": phrase})
+            return numeric
+        core_name, prep = _split_prep_note(item)
         result.update({
             "quantity": None,
             "unit": phrase,
@@ -812,33 +906,55 @@ def parse_ingredient(line: str) -> Dict[str, Any]:
         return result
 
     # 4. Leading numeric quantity + optional unit & parenthetical measure ("6 decagrams (4 lots) butter")
-    quantity, remainder = parse_number_prefix(original)
+    notes: List[str] = []
+    numeric_text = original
+    spread = RANGE_RE.match(original)
+    if spread:
+        # Keep the lower bound as the quantity and record the full range
+        low, high = (
+            f"{NUMBER_WORDS[v.casefold()]:g}" if v.casefold() in NUMBER_WORDS else v
+            for v in spread.group("low", "high")
+        )
+        notes.append(f"range {low}-{high}")
+        numeric_text = f"{spread.group('low')} {spread.group('rest')}"
+    quantity, remainder = parse_number_prefix(numeric_text)
     if quantity is not None:
         result["quantity"] = quantity
         result["quantity_pattern"] = "leading_quantity"
 
+        size = SIZE_WORDS_RE.match(remainder)
+        if size:
+            notes.append(size.group("size").strip())
+            remainder = remainder[size.end():]
+        measure = TRAILING_MEASURE_RE.search(remainder)
+        if measure and measure.start() > 0 and not re.match(
+            rf"^(?:{UNIT_PATTERN})\b\.?\s*$", remainder[: measure.start()], re.IGNORECASE
+        ):
+            notes.append(measure.group(1))
+            remainder = remainder[: measure.start()] + remainder[measure.end():]
+
         unit_match = re.match(
-            rf"^\s*({UNIT_PATTERN})\b\s*(\([^)]*\))?\s*(.*)$",
+            rf"^\s*({UNIT_PATTERN})\b\.?\s*(\([^)]*\))?\s*(.*)$",
             remainder,
             re.IGNORECASE,
         )
+        name_raw = ""
         if unit_match:
             unit_token, qualifier, rest = unit_match.groups()
+            name_raw = re.sub(r"^of\s+", "", rest.strip(), flags=re.IGNORECASE).strip(" ,;:-")
+        if unit_match and name_raw:
             result["unit"] = UNIT_ALIASES.get(unit_token.casefold(), unit_token.casefold())
             if qualifier:
-                result["quantity_note"] = qualifier.strip()
-            name_raw = re.sub(r"^of\s+", "", rest.strip(), flags=re.IGNORECASE)
-            core_name, prep = _split_prep_note(name_raw.strip(" ,;:-") or original)
-            result["ingredient_name"] = core_name
-            result["preparation_note"] = prep
+                notes.append(qualifier.strip())
             result["parsing_confidence"] = "high"
             result["review_status"] = "parsed_numeric"
         else:
-            core_name, prep = _split_prep_note(remainder.strip(" ,;:-") or original)
-            result["ingredient_name"] = core_name
-            result["preparation_note"] = prep
+            # No unit, or the "unit" is the ingredient itself ("2 cloves")
+            name_raw = remainder.strip(" ,;:-") or original
             result["parsing_confidence"] = "medium"
             result["review_status"] = "parsed_count_without_unit"
+        result["ingredient_name"], result["preparation_note"] = _split_prep_note(name_raw)
+        result["quantity_note"] = "; ".join(notes) or None
         return result
 
     # 5. Unquantified ingredient (including compounds like "water or milk")
@@ -1046,9 +1162,75 @@ def _token_shingles(text: str, k: int = 3) -> Set[str]:
     return {" ".join(tokens[i : i + k]) for i in range(len(tokens) - k + 1)}
 
 
+def _capped_neighbors(
+    rank_a: int,
+    order: Sequence[int],
+    signatures: Sequence[Dict[str, Any]],
+    token_buckets: Dict[str, List[int]],
+    ing_inverted: Dict[str, List[int]],
+    max_neighbors: int,
+) -> Tuple[List[int], bool]:
+    """
+    Picks at most `max_neighbors` partners that sort after `rank_a` in title order, so
+    each pair can only be produced once. Priority: exact title, adjacent titles
+    (shared prefix), then recipes sharing the most title tokens / ingredients.
+    Posting lists hold ranks in ascending order. Returns (ranks, was_truncated).
+    """
+    sig = signatures[order[rank_a]]
+    tnorm = sig["tnorm"]
+    total = len(order)
+    chosen: Dict[int, None] = {}
+    truncated = False
+
+    # 1. Exact title: identical titles are contiguous in title order
+    if tnorm:
+        rank_b = rank_a + 1
+        while rank_b < total and signatures[order[rank_b]]["tnorm"] == tnorm:
+            if len(chosen) >= max_neighbors:
+                return list(chosen), True
+            chosen[rank_b] = None
+            rank_b += 1
+
+    # 2. Prefix: the next few titles alphabetically
+    if tnorm:
+        for rank_b in range(rank_a + 1, min(total, rank_a + 1 + SORTED_TITLE_WINDOW)):
+            if len(chosen) >= max_neighbors:
+                return list(chosen), True
+            chosen[rank_b] = None
+
+    # 3. Shared title tokens and ingredients, bounded per posting list
+    shared: Dict[int, int] = {}
+    postings = [
+        (token_buckets[tok], TOKEN_WINDOW)
+        for tok in sorted(set(tnorm.split())) if len(tok) >= 4
+    ]
+    postings += [
+        (ing_inverted[ing], MAX_INGREDIENT_BUCKET)
+        for ing in sorted(sig["ing_set"])
+        if len(ing_inverted[ing]) <= MAX_INGREDIENT_BUCKET
+    ]
+    for bucket, window in postings:
+        start = bisect.bisect_right(bucket, rank_a)
+        if len(bucket) - start > window:
+            truncated = True
+        for rank_b in bucket[start : start + window]:
+            if rank_b not in chosen:
+                shared[rank_b] = shared.get(rank_b, 0) + 1
+
+    room = max_neighbors - len(chosen)
+    if len(shared) > room:
+        truncated = True
+    for rank_b, _ in sorted(shared.items(), key=lambda kv: (-kv[1], kv[0]))[:room]:
+        chosen[rank_b] = None
+    return list(chosen), truncated
+
+
 def detect_duplicate_candidates(
     staged_recipes: List[Dict[str, Any]],
     existing_recipes_db: Sequence[dict],
+    max_neighbors: int = 0,
+    show_progress: bool = False,
+    stats: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Classifies duplicate candidates across five dimensions without ever merging or deleting:
@@ -1057,6 +1239,10 @@ def detect_duplicate_candidates(
       3. ingredient_similarity
       4. instruction_similarity
       5. high_confidence_content_duplicate_candidate
+
+    max_neighbors=0 compares every blocked pair (exhaustive). A positive value
+    uses the capped index (see _capped_neighbors), which is much faster on large
+    sets but can miss pairs. `stats`, if given, receives mode and comparison counts.
     """
     candidates: List[Dict[str, Any]] = []
 
@@ -1079,25 +1265,38 @@ def detect_duplicate_candidates(
     title_buckets: Dict[str, List[int]] = defaultdict(list)
     token_buckets: Dict[str, List[int]] = defaultdict(list)
 
+    total = len(staged_recipes)
+    if show_progress:
+        print(f"      Indexing {total:,} recipes for duplicate detection...")
+    index_bar = StageProgress("Indexing", total if show_progress else 0)
+
     for idx, rec in enumerate(staged_recipes):
         tnorm = rec["title_normalized"]
         ing_set = {
-            normalize_text(i["ingredient_name"])
-            for i in rec["ingredients"]
-            if normalize_text(i["ingredient_name"])
+            name
+            for name in (normalize_text(i["ingredient_name"]) for i in rec["ingredients"])
+            if name
         }
         instr_text = " ".join(s["instruction_original"] for s in rec["steps"])
-        shingles = _token_shingles(instr_text, k=3)
         signatures.append({
             "tnorm": tnorm,
             "ing_set": ing_set,
-            "shingles": shingles,
+            "shingles": _token_shingles(instr_text, k=3),
         })
+        index_bar.update(idx + 1)
+
+    # Postings hold "ranks": title order when capped, source order when exhaustive
+    capped = max_neighbors > 0
+    order: List[int] = list(range(total))
+    if capped:
+        order.sort(key=lambda i: (signatures[i]["tnorm"], i))
+    for rank, idx in enumerate(order):
+        tnorm = signatures[idx]["tnorm"]
         if tnorm:
-            title_buckets[tnorm].append(idx)
+            title_buckets[tnorm].append(rank)
             for tok in set(tnorm.split()):
                 if len(tok) >= 4:
-                    token_buckets[tok].append(idx)
+                    token_buckets[tok].append(rank)
 
     # 1. Compare staged recipes against existing Ntaybo DB
     for idx, rec in enumerate(staged_recipes):
@@ -1130,46 +1329,63 @@ def detect_duplicate_candidates(
 
     # 2. Pairwise archive comparison using candidate blocking (shared title token or shared ingredients)
     ing_inverted: Dict[str, List[int]] = defaultdict(list)
-    for idx, sig in enumerate(signatures):
-        for ing in sig["ing_set"]:
-            ing_inverted[ing].append(idx)
+    for rank, idx in enumerate(order):
+        for ing in signatures[idx]["ing_set"]:
+            ing_inverted[ing].append(rank)
 
-    checked_pairs: Set[Tuple[int, int]] = set()
-    for idx_a, rec_a in enumerate(staged_recipes):
-        sig_a = signatures[idx_a]
-        neighbor_indices: Set[int] = set()
-        if sig_a["tnorm"]:
-            neighbor_indices.update(title_buckets.get(sig_a["tnorm"], []))
-            for tok in set(sig_a["tnorm"].split()):
-                if len(tok) >= 4:
-                    neighbor_indices.update(token_buckets.get(tok, []))
-        for ing in sig_a["ing_set"]:
-            if len(ing_inverted[ing]) <= 120:
-                neighbor_indices.update(ing_inverted[ing])
+    if show_progress:
+        label = f"capped at {max_neighbors} neighbors per recipe" if capped else "exhaustive"
+        print(f"      Comparing duplicate candidates ({label})...")
+    compare_bar = StageProgress("Duplicates", total if show_progress else 0)
 
-        for idx_b in sorted(neighbor_indices):
-            if idx_b <= idx_a:
-                continue
-            pair = (idx_a, idx_b)
-            if pair in checked_pairs:
-                continue
-            checked_pairs.add(pair)
+    pairs_compared = 0
+    recipes_capped = 0
+    pair_rows: List[Tuple[int, int, Dict[str, Any]]] = []
+    for rank_a in range(total):
+        first = order[rank_a]
+        sig_first = signatures[first]
+        if capped:
+            neighbors, truncated = _capped_neighbors(
+                rank_a, order, signatures, token_buckets, ing_inverted, max_neighbors
+            )
+            recipes_capped += truncated
+        else:
+            found: Set[int] = set()
+            if sig_first["tnorm"]:
+                found.update(title_buckets.get(sig_first["tnorm"], []))
+                for tok in set(sig_first["tnorm"].split()):
+                    if len(tok) >= 4:
+                        found.update(token_buckets.get(tok, []))
+            for ing in sig_first["ing_set"]:
+                if len(ing_inverted[ing]) <= MAX_INGREDIENT_BUCKET:
+                    found.update(ing_inverted[ing])
+            neighbors = [r for r in found if r > rank_a]
+
+        for rank_b in neighbors:
+            # "a" is always the recipe that appears first in the source order
+            idx_a, idx_b = sorted((first, order[rank_b]))
+            pairs_compared += 1
+            rec_a = staged_recipes[idx_a]
+            sig_a = signatures[idx_a]
 
             rec_b = staged_recipes[idx_b]
             sig_b = signatures[idx_b]
 
             exact_title = bool(sig_a["tnorm"] and sig_a["tnorm"] == sig_b["tnorm"])
-            title_sim = (
-                1.0
-                if exact_title
-                else (
-                    difflib.SequenceMatcher(None, sig_a["tnorm"], sig_b["tnorm"]).ratio()
-                    if sig_a["tnorm"] and sig_b["tnorm"]
-                    else 0.0
-                )
-            )
             ing_sim = _jaccard_similarity(sig_a["ing_set"], sig_b["ing_set"])
             instr_sim = _jaccard_similarity(sig_a["shingles"], sig_b["shingles"])
+
+            title_sim = 1.0 if exact_title else 0.0
+            if not exact_title and sig_a["tnorm"] and sig_b["tnorm"]:
+                matcher = difflib.SequenceMatcher(None, sig_a["tnorm"], sig_b["tnorm"])
+                # quick ratios are upper bounds: below 0.84 the title cannot qualify,
+                # so the full ratio is only computed if the pair is reported anyway.
+                if (
+                    ing_sim >= 0.70
+                    or instr_sim >= 0.65
+                    or (matcher.real_quick_ratio() >= 0.84 and matcher.quick_ratio() >= 0.84)
+                ):
+                    title_sim = matcher.ratio()
 
             reasons: List[str] = []
             if exact_title:
@@ -1197,7 +1413,7 @@ def detect_duplicate_candidates(
             else:
                 classification = "instruction_similarity"
 
-            candidates.append({
+            pair_rows.append((idx_a, idx_b, {
                 "recipe_a_id": rec_a["id"],
                 "recipe_a_title": rec_a["title_original"],
                 "collection_a": rec_a["source_collection"],
@@ -1212,8 +1428,18 @@ def detect_duplicate_candidates(
                 "instruction_similarity": round(instr_sim, 4),
                 "reason": "; ".join(reasons),
                 "review_recommendation": "manual_side_by_side_review_do_not_auto_merge",
-            })
+            }))
+        compare_bar.update(rank_a + 1)
 
+    pair_rows.sort(key=lambda item: (item[0], item[1]))
+    candidates.extend(row for _, _, row in pair_rows)
+    if stats is not None:
+        stats.update({
+            "mode": "capped" if capped else "exhaustive",
+            "max_neighbors": max_neighbors if capped else None,
+            "pairs_compared": pairs_compared,
+            "recipes_capped": recipes_capped,
+        })
     return candidates
 
 
@@ -1246,11 +1472,67 @@ def assign_review_bucket(
 # CSV / Report Writers
 # ---------------------------------------------------------------------------
 
-def write_csv(path: Path, rows: List[Dict[str, Any]], fieldnames: List[str]) -> None:
+def write_csv(
+    path: Path,
+    rows: List[Dict[str, Any]],
+    fieldnames: List[str],
+    progress: Optional[StageProgress] = None,
+) -> None:
     with path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(rows)
+        for count, row in enumerate(rows, 1):
+            writer.writerow(row)
+            if progress:
+                progress.update(count)
+
+
+def write_json_list(path: Path, items: Sequence[Any], progress: Optional[StageProgress] = None) -> None:
+    """Streams a list item by item; same text as json.dumps(items, ensure_ascii=False, indent=2)."""
+    with path.open("w", encoding="utf-8") as fh:
+        if not items:
+            fh.write("[]")
+            return
+        fh.write("[\n")
+        for count, item in enumerate(items, 1):
+            if count > 1:
+                fh.write(",\n")
+            block = json.dumps(item, ensure_ascii=False, indent=2)
+            fh.write("  " + block.replace("\n", "\n  "))
+            if progress:
+                progress.update(count)
+        fh.write("\n]")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+class ReportProgress:
+    """Numbered per-file progress for the report-writing stage."""
+
+    def __init__(self, total_files: int):
+        self.total_files = total_files
+        self.done = 0
+        self.started = time.monotonic()
+
+    def write(self, path: Path, rows: int, writer) -> None:
+        """Runs writer(row_progress_bar), printing a header, row bar and result line."""
+        self.done += 1
+        tag = f"[{self.done:>2}/{self.total_files}]"
+        print(f"  {tag} {path.name}", flush=True)
+        file_started = time.monotonic()
+        writer(StageProgress(path.name, rows))
+        now = time.monotonic()
+        print(
+            f"          done: {path.stat().st_size:,} bytes in {now - file_started:.1f}s | "
+            f"{self.done / self.total_files * 100:5.1f}% of files | stage elapsed {StageProgress._fmt_duration(now - self.started)}",
+            flush=True,
+        )
 
 
 def build_diagnostic_text_report(summary: Dict[str, Any], unmatched_rows: List[Dict[str, Any]], duplicate_rows: List[Dict[str, Any]]) -> str:
@@ -1294,6 +1576,13 @@ def build_diagnostic_text_report(summary: Dict[str, Any], unmatched_rows: List[D
     add("5. DUPLICATE CANDIDATE CLASSIFICATIONS (NO AUTO-MERGE)")
     for cls, count in summary["duplicate_classification_counts"].items():
         add(f"  {cls:<48} {count:,}")
+    scan = summary["duplicate_scan"]
+    add(f"  Scan mode: {scan['mode']} | pairs compared: {scan['pairs_compared']:,}")
+    if scan["mode"] == "capped":
+        add(
+            f"  Cap {scan['max_neighbors']} per recipe; {scan['recipes_capped']:,} recipes had "
+            "more possible neighbors than were compared, so some pairs may be missing."
+        )
     add("")
     add("6. SAMPLE UNMATCHED INGREDIENTS (TOP 15)")
     if not unmatched_rows:
@@ -1333,6 +1622,8 @@ def run_v3_pipeline(
     seed: int = 42,
     full: bool = False,
     max_member_mb: float = 2.0,
+    max_neighbors: int = DEFAULT_MAX_NEIGHBORS,
+    ingredients_path: Path = INGREDIENTS_PATH,
 ) -> Tuple[int, Dict[str, Any]]:
     started = time.monotonic()
 
@@ -1341,13 +1632,17 @@ def run_v3_pipeline(
     print("=" * 72)
     print(f"Archive:    {zip_path}")
     print(f"Output Dir: {output_dir}")
+    if "onedrive" in str(output_dir).casefold():
+        print("Note:       Output is inside OneDrive; sync can slow or lock large files "
+              "(use --local-output).")
     print("Safety:     Staging-only mode (Live database writes strictly disabled)")
     print()
 
     # Load existing project JSONs read-only for duplicate/ingredient checks
     recipes_db = load_json_list(RECIPES_PATH, "Existing recipe database")
-    ingredients_db = load_json_list(INGREDIENTS_PATH, "Ingredient catalogue")
+    ingredients_db = load_json_list(ingredients_path, "Ingredient catalogue")
     lookup = build_ingredient_lookup(ingredients_db)
+    print(f"Catalogue:  {ingredients_path} ({len(ingredients_db):,} entries)")
 
     staged_recipes: List[Dict[str, Any]] = []
     ingredient_rows: List[Dict[str, Any]] = []
@@ -1458,6 +1753,7 @@ def run_v3_pipeline(
                     "quantity": ing["quantity"],
                     "unit": ing["unit"],
                     "qualitative_amount": ing["qualitative_amount"],
+                    "quantity_note": ing["quantity_note"],
                     "preparation_note": ing["preparation_note"],
                     "mapping_status": ing["mapping_status"],
                     "parsing_confidence": ing["parsing_confidence"],
@@ -1473,6 +1769,7 @@ def run_v3_pipeline(
                 "quantity": ing["quantity"],
                 "unit": ing["unit"],
                 "qualitative_amount": ing["qualitative_amount"],
+                "quantity_note": ing["quantity_note"],
                 "preparation_note": ing["preparation_note"],
                 "ingredient_id": ing["ingredient_id"],
                 "catalogue_match": ing["catalogue_match"],
@@ -1488,7 +1785,15 @@ def run_v3_pipeline(
         p4.update(1, force=True)
 
     # Duplicate candidates
-    duplicate_rows = detect_duplicate_candidates(staged_recipes, recipes_db)
+    use_cap = full or len(staged_recipes) > CAPPED_MODE_THRESHOLD
+    scan_stats: Dict[str, Any] = {}
+    duplicate_rows = detect_duplicate_candidates(
+        staged_recipes,
+        recipes_db,
+        max_neighbors=max_neighbors if use_cap else 0,
+        show_progress=True,
+        stats=scan_stats,
+    )
     dup_recipe_ids: Set[str] = set()
     dup_class_counts: Counter[str] = Counter()
     for d in duplicate_rows:
@@ -1542,7 +1847,7 @@ def run_v3_pipeline(
             })
 
     print("[5/5] Writing isolated v3 diagnostic reports...")
-    p5 = StageProgress("Writing reports", 1)
+    reports = ReportProgress(12)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     staging_csv_path = output_dir / "archive_recipes_staging_v3.csv"
@@ -1579,7 +1884,7 @@ def run_v3_pipeline(
         for r in staged_recipes
     ]
 
-    write_csv(
+    reports.write(staging_csv_path, len(staging_flat), lambda bar: write_csv(
         staging_csv_path,
         staging_flat,
         [
@@ -1588,32 +1893,33 @@ def run_v3_pipeline(
             "unmatched_ingredients", "review_bucket", "duplicate_candidate",
             "safety_review_flags", "quality_flags", "extraction_method", "source_path",
         ],
-    )
-    staging_json_path.write_text(
-        json.dumps(staged_recipes, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+        progress=bar,
+    ))
+    reports.write(staging_json_path, len(staged_recipes),
+                  lambda bar: write_json_list(staging_json_path, staged_recipes, bar))
 
-    write_csv(
+    reports.write(ingredients_csv_path, len(ingredient_rows), lambda bar: write_csv(
         ingredients_csv_path,
         ingredient_rows,
         [
             "recipe_id", "recipe_title", "collection", "line_number", "original_text",
-            "ingredient_name", "quantity", "unit", "qualitative_amount", "preparation_note",
+            "ingredient_name", "quantity", "unit", "qualitative_amount", "quantity_note", "preparation_note",
             "ingredient_id", "catalogue_match", "mapping_status", "parsing_confidence",
             "review_status",
         ],
-    )
-    write_csv(
+        progress=bar,
+    ))
+    reports.write(unmatched_csv_path, len(unmatched_rows), lambda bar: write_csv(
         unmatched_csv_path,
         unmatched_rows,
         [
             "recipe_id", "recipe_title", "collection", "source_path", "ingredient_original",
-            "ingredient_name", "quantity", "unit", "qualitative_amount", "preparation_note",
+            "ingredient_name", "quantity", "unit", "qualitative_amount", "quantity_note", "preparation_note",
             "mapping_status", "parsing_confidence",
         ],
-    )
-    write_csv(
+        progress=bar,
+    ))
+    reports.write(duplicates_csv_path, len(duplicate_rows), lambda bar: write_csv(
         duplicates_csv_path,
         duplicate_rows,
         [
@@ -1622,23 +1928,26 @@ def run_v3_pipeline(
             "classification", "title_similarity", "ingredient_similarity",
             "instruction_similarity", "reason", "review_recommendation",
         ],
-    )
-    write_csv(
+        progress=bar,
+    ))
+    reports.write(safety_csv_path, len(safety_rows), lambda bar: write_csv(
         safety_csv_path,
         safety_rows,
         [
             "recipe_id", "recipe_title", "collection", "source_path",
             "review_bucket", "safety_flags", "matched_terms", "review_status",
         ],
-    )
-    write_csv(
+        progress=bar,
+    ))
+    reports.write(quality_csv_path, len(quality_rows), lambda bar: write_csv(
         quality_csv_path,
         quality_rows,
         [
             "recipe_id", "recipe_title", "collection", "source_path",
             "review_bucket", "quality_flags", "ingredient_count", "instruction_count",
         ],
-    )
+        progress=bar,
+    ))
 
     coverage_rows = [
         {
@@ -1650,16 +1959,18 @@ def run_v3_pipeline(
         }
         for col, info in sorted(coverage_info["per_collection"].items())
     ]
-    write_csv(
+    reports.write(coverage_csv_path, len(coverage_rows), lambda bar: write_csv(
         coverage_csv_path,
         coverage_rows,
         ["collection", "recipes_available", "recipes_selected", "selection_rate_pct", "represented_in_sample"],
-    )
-    write_csv(
+        progress=bar,
+    ))
+    reports.write(errors_csv_path, len(error_rows), lambda bar: write_csv(
         errors_csv_path,
         error_rows,
         ["source_path", "error_type", "error_detail", "size_bytes"],
-    )
+        progress=bar,
+    ))
 
     total_ing_rows = len(ingredient_rows)
     mapping_pct = round((mapped_count / total_ing_rows * 100.0) if total_ing_rows else 0.0, 2)
@@ -1702,6 +2013,7 @@ def run_v3_pipeline(
             1 for r in staged_recipes if "placeholder_instructions" in r["quality_flags"]
         ),
         "duplicate_candidates": len(duplicate_rows),
+        "duplicate_scan": scan_stats,
         "duplicate_classification_counts": {
             "exact_normalized_title_match": dup_class_counts["exact_normalized_title_match"],
             "similar_title_match": dup_class_counts["similar_title_match"],
@@ -1734,11 +2046,10 @@ def run_v3_pipeline(
         "v1_and_v2_preserved": True,
     }
 
-    summary_json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    diagnostic_txt_path.write_text(
-        build_diagnostic_text_report(summary, unmatched_rows, duplicate_rows),
-        encoding="utf-8",
-    )
+    reports.write(summary_json_path, 0, lambda _: summary_json_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"))
+    reports.write(diagnostic_txt_path, 0, lambda _: diagnostic_txt_path.write_text(
+        build_diagnostic_text_report(summary, unmatched_rows, duplicate_rows), encoding="utf-8"))
 
     generated_files = [
         summary_json_path,
@@ -1753,22 +2064,26 @@ def run_v3_pipeline(
         errors_csv_path,
         diagnostic_txt_path,
     ]
-    manifest = {
-        "importer_version": "v3",
-        "generated_at_utc": summary["run_timestamp_utc"],
-        "output_directory": str(output_dir),
-        "live_database_modified": False,
-        "artifacts": [
-            {
-                "filename": p.name,
-                "size_bytes": p.stat().st_size,
-                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-            }
-            for p in generated_files
-        ],
-    }
-    manifest_json_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    p5.update(1, force=True)
+    def write_manifest(bar: StageProgress) -> None:
+        bar.total = len(generated_files)  # progress = files hashed
+        artifacts = []
+        for count, artifact in enumerate(generated_files, 1):
+            artifacts.append({
+                "filename": artifact.name,
+                "size_bytes": artifact.stat().st_size,
+                "sha256": sha256_file(artifact),
+            })
+            bar.update(count)
+        manifest = {
+            "importer_version": "v3",
+            "generated_at_utc": summary["run_timestamp_utc"],
+            "output_directory": str(output_dir),
+            "live_database_modified": False,
+            "artifacts": artifacts,
+        }
+        manifest_json_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    reports.write(manifest_json_path, 0, write_manifest)
 
     # Compact terminal summary (Section 19 format)
     print()
@@ -1840,11 +2155,31 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=str(DEFAULT_ZIP),
         help="Path to open-recipe-archive-main.zip (default: scripts/open-recipe-archive-main.zip).",
     )
-    parser.add_argument(
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument(
         "--output",
         dest="output_dir",
         default=str(DEFAULT_OUTPUT_DIR),
         help="Output report directory (default: data/imports/open_recipe_archive_v3).",
+    )
+    destination.add_argument(
+        "--local-output",
+        action="store_true",
+        help="Write reports to ~/ntaybo_reports/open_recipe_archive_v3 (outside OneDrive).",
+    )
+    parser.add_argument(
+        "--ingredients",
+        dest="ingredients_path",
+        help="Ingredient catalogue JSON (default: data/ingredients/tunisian_ingredients.json).",
+    )
+    parser.add_argument(
+        "--max-neighbors",
+        type=int,
+        default=DEFAULT_MAX_NEIGHBORS,
+        help=(
+            f"Duplicate comparisons per recipe on --full or >{CAPPED_MODE_THRESHOLD:,} recipes "
+            f"(default: {DEFAULT_MAX_NEIGHBORS}; 0 = exhaustive, very slow on large sets)."
+        ),
     )
     parser.add_argument(
         "--sample-limit",
@@ -1872,6 +2207,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def resolve_output_dir(args: argparse.Namespace) -> Path:
+    if args.local_output:
+        return LOCAL_OUTPUT_DIR
+    output_dir = Path(args.output_dir).expanduser()
+    if not output_dir.is_absolute():
+        output_dir = (Path.cwd() / output_dir).resolve()
+    return output_dir
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
@@ -1888,9 +2232,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"ERROR: Archive ZIP file not found: {zip_path}")
         return 2
 
-    output_dir = Path(args.output_dir).expanduser()
-    if not output_dir.is_absolute():
-        output_dir = (Path.cwd() / output_dir).resolve()
+    if args.max_neighbors < 0:
+        parser.error("--max-neighbors must be >= 0.")
+    output_dir = resolve_output_dir(args)
+    ingredients_path = INGREDIENTS_PATH
+    if args.ingredients_path:
+        ingredients_path = Path(args.ingredients_path).expanduser().resolve()
+        if not ingredients_path.is_file():
+            print(f"ERROR: Ingredient catalogue not found: {ingredients_path}")
+            return 2
 
     code, _ = run_v3_pipeline(
         zip_path=zip_path,
@@ -1899,6 +2249,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         seed=args.seed,
         full=args.full,
         max_member_mb=args.max_member_mb,
+        max_neighbors=args.max_neighbors,
+        ingredients_path=ingredients_path,
     )
     return code
 
