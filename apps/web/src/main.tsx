@@ -58,8 +58,8 @@ function RecipeDetailView({ recipe, lang, owned, onBack, onCook }: { recipe: Rec
   const t = COPY[lang];
   const title = lang === "ar" ? recipe.title_ar : recipe.title_fr;
   const description = lang === "ar" ? recipe.description_ar : recipe.description_fr;
-  const have = recipe.ingredients.filter((x) => owned.includes(x.ingredient_id));
-  const missing = recipe.ingredients.filter((x) => !owned.includes(x.ingredient_id) && !x.is_optional);
+  const have = owned.length ? recipe.ingredients.filter((x) => owned.includes(x.ingredient_id)) : recipe.ingredients;
+  const missing = owned.length ? recipe.ingredients.filter((x) => !owned.includes(x.ingredient_id) && !x.is_optional) : [];
   const renderIngredient = (item: RecipeDetail["ingredients"][number]) => <li key={item.ingredient_id}><span className="ingredient-amount">{item.quantity} {item.unit}</span><strong>{item.ingredient_id.replace("ing_", "").replaceAll("_", " ")}</strong>{item.is_optional && <small>{t.optional}</small>}</li>;
   return <section className="detail-page">
     <button className="back-button" onClick={onBack}>← {t.back}</button>
