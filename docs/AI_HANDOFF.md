@@ -109,3 +109,20 @@ Then update `docs/BUILD_LOG.md` with the date, completed work, files changed, ve
 ## Cloudflare migration note
 
 The planned production shape is React/Vite static assets served by Workers, Worker API routes, and D1. D1 uses SQLite semantics, so the existing PostgreSQL-oriented migration/data assumptions must be reviewed and adapted rather than copied blindly. Keep FastAPI running as the reference implementation until behavior parity is tested.
+
+
+## DQ1.1 current progress
+
+The initial baseline fixture set is now committed:
+
+- kitchen-data-factory/tests/fixtures/archive_ingredient_resolution_cases.json — 13 source phrases with current v3 parser baselines and intended future classifications.
+- tests/test_archive_ingredient_resolution.py — baseline parser, normalized alias lookup, and ambiguous-term regression tests.
+
+These tests have not yet been executed locally. First run:
+
+```powershell
+python -m unittest discover -s tests -p "test_archive_ingredient_resolution.py" -v
+python -m unittest discover -s tests -v
+```
+
+Do not mark DQ1.1 complete until both commands pass. Do not change importer behavior or rerun the archive until the baseline tests are verified.
