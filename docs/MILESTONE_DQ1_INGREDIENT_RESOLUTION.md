@@ -1,6 +1,6 @@
 # Milestone DQ1 — Ingredient Resolution & Archive Data Quality
 
-**Status:** Planned / active discovery; implementation not yet started  
+**Status:** DQ1.1 fixture files committed; local verification pending  
 **Created:** 2026-12-08  
 **Owner:** Ntaybo project owner  
 **Repository:** chedi9/ntaybo  
