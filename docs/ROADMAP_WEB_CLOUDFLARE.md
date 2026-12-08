@@ -73,8 +73,8 @@ Exit condition: a public preview URL serves the web app and its API successfully
 - [ ] Add favorites only if the core flow is stable.
 - [ ] Add a basic shopping list only if it does not delay recipe discovery.
 - [x] Add strict allergen filtering tests and UI.
-- [ ] Add privacy notice and privacy link (pending confirmed contact channel and Cloudflare data-retention details).
-- [x] Expose approved recipe source URLs and permitted video links in recipe details.
+- [ ] Publish a privacy notice and link (pending a confirmed privacy contact channel and verified Cloudflare data/log-retention wording).
+- [ ] Complete recipe/video attribution: the Worker and UI now support HTTPS source/video links, but the current five approved seed recipes have no `source_url` values and the seed contains no video rows. Add reviewed source metadata before pilot.
 - [ ] Run accessibility, low-connectivity, Arabic RTL, and French LTR checks.
 - [ ] Record pilot feedback and failed ingredient aliases.
 
