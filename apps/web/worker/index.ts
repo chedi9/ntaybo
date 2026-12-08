@@ -36,6 +36,7 @@ interface RecipeRow {
   estimated_cost_tnd: number | null;
   cost_note: string | null;
   source_name: string;
+  source_url?: string | null;
   review_status: string;
 }
 
@@ -485,7 +486,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
 
   const recipe = await env.DB.prepare(
     "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
-      "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+      "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, source_url, review_status " +
       "FROM recipes WHERE id = ? AND review_status = 'approved'",
   )
     .bind(trimmedId)
