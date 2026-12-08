@@ -1,115 +1,86 @@
-# Ntaybo Web + Cloudflare Roadmap
+# Web and Cloudflare Delivery Roadmap
 
 ## Product target
 
-Create a mobile-first, Tunisia-first cooking web app where a guest can enter ingredients in French or Arabic, confirm the interpreted ingredients, receive trustworthy recipe matches, and open clear cooking instructions. The web app becomes the pilot product and the shared product foundation for Android later.
+Deliver the first usable Ntaybo pilot as a responsive web application. A guest should be able to enter ingredients in French or Arabic, review parsed candidates, receive recipe matches, open a recipe, and follow cooking instructions. Android is a later client and should reuse the same API contracts and business rules.
 
-## Current baseline
+## Current architecture
 
-- Backend: FastAPI in `services/api/`.
-- Data: JSON-backed ingredient and approved recipe files in `kitchen-data-factory/data/`.
-- Tests: `tests/test_api_vertical_slice.py`.
-- Frontend: React + TypeScript + Vite in `apps/web/`.
-- Deployment configuration: `apps/web/wrangler.jsonc`.
-- Production Cloudflare target: Workers Static Assets + Worker API + D1.
+- **Frontend:** React + TypeScript + Vite in `apps/web/`.
+- **Hosted web/API path:** Cloudflare Workers static assets and Worker API in `apps/web/worker/`.
+- **Database for hosted web path:** Cloudflare D1 using migrations in `apps/web/migrations/`.
+- **Reference backend:** FastAPI in `services/api/`.
+- **Source/seed data:** `kitchen-data-factory/data/` and generated SQL migrations.
+- **Tests:** Python tests under `tests/` and data-factory tests under `kitchen-data-factory/tests/`.
+
+Cloudflare is currently configured and deployed, but the $0 rule still applies. The owner must verify account billing settings and current quotas. A successful deployment is not proof that future usage can never incur cost.
 
 ## Milestones
 
-### W0 — Local web foundation
+### W0 — Web foundation
 
-- [x] Run the frontend production build successfully with Vite from `apps/web`.
-- [ ] Complete a clean `npm install` and generate `package-lock.json` in the local environment.
-- [ ] Run the frontend locally with `npm run dev`.
-- [ ] Confirm the responsive landing screen at desktop and mobile widths.
-- [x] Add a local API URL configuration without hardcoding deployment secrets.
+- [x] React/Vite web application exists.
+- [x] Cloudflare Worker/static asset configuration exists.
+- [x] Frontend API client exists.
+- [ ] Confirm clean dependency installation from the committed lockfile in the target Windows environment.
+- [ ] Run the local development server and inspect desktop/mobile breakpoints.
 
-Exit condition: the frontend builds and runs locally.
+### W1 — Ingredient-to-recipe flow
 
-### W1 — Ingredient-to-search vertical slice
-
-- [x] Create `src/lib/api.ts` with typed calls for text parsing and recipe matching.
-- [x] Add manual ingredient catalogue search.
-- [x] Add free-text ingredient entry.
-- [x] Show parser candidates in a confirmation/editing view.
-- [x] Submit confirmed ingredient IDs to `/api/v1/recipes/match`.
-- [x] Show `you_can_cook_now` and `almost_ready` recipe groups.
-- [x] Add loading, empty, error, and retry states.
-
-Exit condition: a user can go from ingredients to recipe matches in the browser.
+- [x] Text ingredient entry and parser integration.
+- [x] Manual ingredient search.
+- [x] Parsed-candidate confirmation/editing flow.
+- [x] Recipe matching and result groups.
+- [x] Loading, empty, error, and retry states.
 
 ### W2 — Recipe experience
 
-- [x] Add recipe cards with time, difficulty, missing ingredients, and category.
-- [x] Add recipe detail view from matching results.
-- [x] Add ingredients, quantities, steps, source attribution, and video metadata handling.
-- [x] Add a readable step-by-step cooking mode.
-- [x] Verify Arabic RTL and French LTR layouts.
+- [x] Recipe cards and detail view.
+- [x] Ingredients, quantities, preparation steps, and source metadata.
+- [x] Step-by-step cooking mode.
+- [x] French LTR and Arabic RTL support implemented in the web client.
 
-Exit condition: a user can select a recipe and follow it without returning to the API docs.
+### W3 — Worker and D1 foundation
 
-### W3 — Cloudflare Worker API foundation
+- [x] D1-compatible schema and seed migrations.
+- [x] Worker API routes for the core API surface.
+- [x] Parameterized database queries and input validation.
+- [x] Frontend same-origin Worker API path for hosted environments.
+- [ ] Maintain automated FastAPI/Worker parity checks; do not assume parity from matching route names alone.
 
-- [x] Convert the existing data model to a D1-compatible SQLite schema.
-- [x] Import approved ingredients and recipes into a local D1 database. (Seed SQL generated and verified in SQLite; run `wrangler d1 migrations apply ntaybo-db --local` after repairing `node_modules`.)
-- [x] Create a Worker API route for health and read-only ingredient search.
-- [x] Add parameterized queries and input validation.
-- [x] Add Worker bindings and generated types. (Bindings and `Env` types added; `cf-typegen` script ready.)
-- [x] Point the frontend to the Worker API in preview/deployment environments.
+### W4 — Deployment
 
-Exit condition: the deployed web app can read ingredients from D1 through a Worker.
+- [x] Cloudflare Worker/D1 deployment recorded in the build log.
+- [x] Deployment URL recorded: https://ntaybo-web.awichichedi9.workers.dev/
+- [ ] Re-verify the live deployment after significant Worker, migration, or frontend changes.
+- [ ] Document a tested rollback procedure and verify account billing controls.
 
-### W4 — Cloudflare deployment
+### W5 — Pilot readiness (active)
 
-- [x] Authenticate Wrangler locally.
-- [x] Create the Cloudflare Worker project/database only after reviewing free-tier and billing settings.
-- [x] Deploy a preview build.
-- [x] Test SPA fallback, API routes, CORS, and mobile layout.
-- [x] Add a production deployment command and rollback notes. (`npm run deploy`; rollback via `npx wrangler rollback`.)
+- [x] Strict allergen exclusion logic and UI path recorded.
+- [ ] Publish and link a user-facing privacy notice.
+- [ ] Complete recipe-source attribution and content-rights review.
+- [ ] Run accessibility checks, including keyboard navigation and contrast.
+- [ ] Test Arabic RTL and French LTR on narrow and wide screens.
+- [ ] Test low-connectivity behavior and error recovery.
+- [ ] Review supported allergen coverage and test exclusion edge cases.
+- [ ] Run a clean frontend install, production build, and complete Python test suite.
+- [ ] Conduct small usability sessions and record findings.
+- [ ] Complete a $0 cost/billing review before inviting external pilot users.
 
-Exit condition: a public preview URL serves the web app and its API successfully.
+## Parallel data workstream — DQ1
 
-### W5 — Pilot readiness
+DQ1 is independent of W5. It must remain in versioned staging and must not modify the live D1 database, approved recipe seed, or historical v1/v2/v3 artifacts.
 
-- [ ] Add favorites only if the core flow is stable.
-- [ ] Add a basic shopping list only if it does not delay recipe discovery.
-- [x] Add strict allergen filtering tests and UI.
-- [ ] Add privacy and content attribution links.
-- [ ] Run accessibility, low-connectivity, Arabic RTL, and French LTR checks.
-- [ ] Record pilot feedback and failed ingredient aliases.
+See [MILESTONE_DQ1_INGREDIENT_RESOLUTION.md](MILESTONE_DQ1_INGREDIENT_RESOLUTION.md). The resolver and validator have been added, but local test execution is still pending according to the build log.
 
-Exit condition: the core journey has no known critical defects and remains within the zero-spending rule.
-
-## Cloudflare architecture
-
-```text
-Browser
-  -> React/Vite static assets served by Workers
-  -> Worker API routes
-  -> D1 SQLite database
-  -> optional R2 only for project-owned media later
-```
-
-The existing FastAPI API remains valuable as the local reference and migration safety net. Do not delete it until the Worker endpoints have equivalent tests and behavior.
-
-## Scope guardrails
+## Release guardrails
 
 - No photo recognition in the pilot.
-- No paid API, paid hosting, paid domain, or automatic billing activation.
+- No paid API, paid hosting, paid domain, paid AI inference, or billing activation without owner approval.
 - No unreviewed recipe content.
-- No downloaded or rehosted YouTube videos.
-- Allergies are strict exclusions, not soft ranking preferences.
-- Cost estimates must state their assumptions.
+- No downloaded/re-hosted YouTube videos.
+- Allergy exclusions must be enforced before ranking.
+- Estimates must show assumptions and must not imply live price accuracy.
+- Keep FastAPI as the reference implementation until Worker behavior is covered by equivalent tests.
 
-
-## Parallel data-factory workstream — DQ1
-
-The archive ingredient-resolution work is tracked separately from W5 and does not block or silently change the deployed pilot. See [MILESTONE_DQ1_INGREDIENT_RESOLUTION.md](MILESTONE_DQ1_INGREDIENT_RESOLUTION.md).
-
-- [ ] DQ1.1 baseline and regression fixtures.
-- [ ] DQ1.2 general international catalogue and curated mapping rules.
-- [ ] DQ1.3 compound, alternative, purpose, preparation, and quantity parsing.
-- [ ] DQ1.4 conservative fuzzy/context candidate generation and review.
-- [ ] DQ1.5 versioned staging re-import and comparative reports.
-- [ ] DQ1.6 precision review and owner acceptance.
-
-DQ1 must remain staging-only. It does not authorize changes to D1, the approved recipe seed, or deployed Worker data. W5 remains the web pilot-readiness track.
