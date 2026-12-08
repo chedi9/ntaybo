@@ -1,6 +1,6 @@
 # Milestone DQ1 — Ingredient Resolution & Archive Data Quality
 
-**Status:** DQ1.1 fixture files committed; local verification pending  
+**Status:** DQ1.1 fixtures committed; DQ1.2 collision-safe resolver and validator committed; local verification pending  
 **Created:** 2026-12-08  
 **Owner:** Ntaybo project owner  
 **Repository:** chedi9/ntaybo  
@@ -102,6 +102,9 @@ Each output ingredient component should retain, where applicable:
 
 ### DQ1.2 — General catalogue and curated rules
 
+- [x] Add a standalone collision-safe resolver that separates safe aliases from cross-ID collisions.
+- [x] Add a catalogue validation CLI reporting duplicate IDs, missing identity fields, aliases, and cross-ID collisions.
+- [x] Add regression tests for safe resolution, collision quarantine, duplicate IDs, missing fields, and unmatched terms.
 - [ ] Design a general catalogue format compatible with existing ingredient records.
 - [ ] Preserve the Tunisian catalogue as a regional extension.
 - [ ] Add aliases only when they are semantically valid.
@@ -193,3 +196,16 @@ A read-only schema audit of the expanded catalogue found:
 - No duplicate ingredient IDs were found.
 
 The current lookup builder keeps the first matching alias and does not report collisions. Therefore, the expanded catalogue must not become the importer default until these collisions are resolved or explicitly qualified and a collision validator/test is in place. The 68 records without aliases are not necessarily invalid because canonical names are also lookup candidates; they need review for coverage, not automatic rejection.
+
+
+## DQ1.2 implementation note — 2026-12-08
+
+The first standalone resolver implementation is committed separately from the v3 importer:
+
+- `kitchen-data-factory/scripts/ingredient_resolution.py`
+- `kitchen-data-factory/scripts/validate_ingredient_catalogue.py`
+- `tests/test_collision_safe_ingredient_resolver.py`
+
+The resolver returns one of three exact-resolution states: `matched`, `ambiguous`, or `unmatched`. Aliases owned by more than one ingredient ID are quarantined from the safe lookup; candidate ingredient IDs remain available for review. Duplicate IDs and missing identity fields are reported as structural issues.
+
+This is a new utility layer only. It is not wired into v3 and does not modify the catalogue, v3 importer, v3 reports, or live database. Local test execution and a full-catalogue validation run are still pending.
