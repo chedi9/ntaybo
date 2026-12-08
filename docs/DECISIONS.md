@@ -13,7 +13,7 @@
 
 ## Open Decisions (from SDD §21)
 
-- [ ] Final product name and visual identity.
+- [x] Product name: Ntaybo. Visual identity remains tracked separately.
 - [ ] Whether account creation is needed for any pilot feature (guest-first by default).
 - [ ] Exact recipe catalogue size for the pilot (planning target: ~150).
 - [ ] Recipe sourcing and content licensing strategy.
@@ -30,5 +30,4 @@
 | D-009 | 2026-12-08 | Report validated mapping coverage separately from pending review and unresolved coverage | Prevent inflated coverage from low-confidence guesses | Active |
 | D-010 | 2026-12-08 | Do not switch the importer default to the expanded catalogue solely because it is larger | The exact-normalized audit found zero hits among the current unmatched rows; schema compatibility, alias collisions, and measured benefit must be addressed first | Active |
 | D-011 | 2026-12-08 | Treat 90% validated structured coverage as a target, not a mandate to force mappings | Accuracy and traceability take priority over headline coverage | Active |
-
 | D-012 | 2026-12-08 | Ingredient catalogue lookup must detect cross-ingredient alias collisions rather than silently choosing the first record | Prevent incorrect canonical IDs from order-dependent alias resolution | Active |
