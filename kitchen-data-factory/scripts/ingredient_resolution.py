@@ -54,6 +54,11 @@ class CatalogueIndex:
         key = normalize_alias(phrase)
         if not key:
             return Resolution("unmatched", key, reason="empty_query")
+        if self.validation.get("issues"):
+            return Resolution(
+                "ambiguous", key,
+                reason="catalogue_has_structural_validation_errors",
+            )
         if key in self.collisions:
             return Resolution(
                 "ambiguous", key,
