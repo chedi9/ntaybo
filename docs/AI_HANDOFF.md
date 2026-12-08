@@ -131,3 +131,18 @@ Do not mark DQ1.1 complete until both commands pass. Do not change importer beha
 ### Catalogue audit findings for DQ1
 
 The expanded catalogue currently has 204 records and 650 unique normalized names, but a read-only audit found 68 records without aliases and four cross-ingredient normalized alias collisions: piment (green pepper/chili), huile (olive oil/general oil), citron (citron/lemon), and prune (prune/plum). The current importer lookup is first-match-wins. Do not switch the importer default to this catalogue until collision validation and explicit alias disambiguation are implemented.
+
+
+## DQ1.2 collision-safe resolver handoff
+
+A standalone resolver and validator are now committed:
+
+- `kitchen-data-factory/scripts/ingredient_resolution.py`
+- `kitchen-data-factory/scripts/validate_ingredient_catalogue.py`
+- `tests/test_collision_safe_ingredient_resolver.py`
+
+The resolver preserves Arabic and accented characters during normalization. Exact lookup returns `matched`, `ambiguous`, or `unmatched`; aliases shared across different ingredient IDs are excluded from automatic lookup and returned as review candidates. Duplicate IDs and missing identity fields are validation errors.
+
+The Unicode-aware audit found six collisions in the expanded catalogue: `piment`, `huile`, `زيت`, `citron`, `قصبر`, and `prune`. Do not enable this catalogue for automatic mapping until those are reviewed. The resolver is not integrated into v3; v3 and all existing v3 outputs remain unchanged.
+
+Run the resolver tests and validator using the commands in `docs/BUILD_LOG.md`. Tests are committed but not yet verified locally. After verification, the next task is to create a reviewed collision-resolution policy and a versioned general catalogue, then implement compound/alternative parsing in a separate v4 staging path.
