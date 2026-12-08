@@ -47,6 +47,8 @@ class TestCollisionSafeIngredientResolver(unittest.TestCase):
         ]
         index = resolver.build_catalogue_index(records)
         self.assertIn("duplicate_id", [issue["code"] for issue in index.validation["issues"]])
+        self.assertEqual(index.resolve_exact("salt").status, "ambiguous")
+        self.assertEqual(index.resolve_exact("salt").reason, "catalogue_has_structural_validation_errors")
 
     def test_missing_identity_fields_are_reported(self):
         index = resolver.build_catalogue_index([{"aliases": ["salt"]}])
