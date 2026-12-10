@@ -211,3 +211,27 @@ python kitchen-data-factory/scripts/validate_ingredient_catalogue.py kitchen-dat
 ```
 
 The validator is expected to exit with code 2 while known collisions remain. That is intentional: the catalogue must not be enabled for automatic resolution until those collisions are reviewed and scoped.
+
+## 2026-12-10 — Web visual redesign (art direction v1.0)
+
+### Completed
+
+- Rebuilt `apps/web/src/styles.css` as a token-based design system from `ntaybo logo/NTAYBO_Moodboard_and_Art_Direction.txt`: palette (#F5C542 / #26352D / #FFF9E9 / #E89B32 / #6C956D / #FFFFFF), one radius scale, one spacing scale, visible focus states, reduced-motion support, and CSS logical properties so Arabic RTL is a true mirror.
+- Self-hosted fonts via `@fontsource-variable/nunito-sans` and `@fontsource-variable/noto-sans-arabic` (no third-party font requests; unicode-range subsets load on demand).
+- Restyled every screen in `apps/web/src/main.tsx` (home, ingredient confirmation, results, recipe detail, cooking mode) without changing state logic or API calls. Emoji icons replaced by one outline icon family; directional arrows are SVG and mirror in RTL; inputs now have visible labels; chips use `aria-pressed` and a check mark so state is not colour-only; results are grouped "cook now" vs "almost ready" with an ingredient-coverage meter; recipe cost shows `cost_note` when the API provides it.
+- Added web-ready logo assets in `apps/web/public/brand/`, derived from the approved PNGs in `ntaybo logo/` by cropping and removing the white backdrop only (no redraw, recolour or reshape). The source folder is unchanged.
+- Added favicon / apple-touch icons from the approved App Icon artwork.
+
+### Verification
+
+- `vite build` passes. With `@types/react` temporarily installed and `vite/client` types, `tsc --noEmit` reports 0 errors (the repo itself has no `@types/*`, so plain `tsc` already failed before this change).
+- Playwright (mocked API) rendered all screens in FR and AR at 390px and 1280px: no horizontal overflow, no console errors, both fonts load.
+- All text/background token pairs checked at WCAG AA (lowest: placeholder text 4.52:1).
+
+### Known gaps / follow-ups
+
+- Logo masters are raster only. The art direction asks for SVG masters (horizontal, stacked, symbol, wordmark, mono dark/white, reversed). Supply the original vector files; do not auto-trace.
+- No food photography exists in the repo, so recipe cards have no image slot yet. Add approved, rights-cleared photos before introducing one.
+- New copy (how-it-works steps, group headings, coverage label, footer note, labels) needs a native review in Arabic and French.
+- Recipe detail still derives ingredient names from `ingredient_id`; the API should return localized names.
+- Sign-in button is still a visual placeholder.
