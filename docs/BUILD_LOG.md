@@ -235,3 +235,26 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 - New copy (how-it-works steps, group headings, coverage label, footer note, labels) needs a native review in Arabic and French.
 - Recipe detail still derives ingredient names from `ingredient_id`; the API should return localized names.
 - Sign-in button is still a visual placeholder.
+
+## 2026-12-10 — Web meal planner screen (guest mode)
+
+### Completed
+
+- New `apps/web/src/Planner.tsx`: weekly calendar (Monday to Sunday) with breakfast, lunch and dinner per day; household presets (1 / 2 / 4 servings per meal); optional weekly budget target; cost summary; per-day cost; add, replace and remove one meal without touching the rest of the plan; "clear week" needs a second click to confirm.
+- Recipe picker is a native modal `<dialog>` (focus trap, Esc to close, focus returns to the slot), with search over French and Arabic titles. Recipes come from the existing `GET /api/v1/recipes`.
+- Cost = recipe estimate x household servings / recipe servings. The assumptions are shown on the screen, and the total is labelled partial (with a count) when some planned recipes have no estimate. Over-budget state uses an icon and text, not colour alone.
+- Plan persists in `localStorage` (`ntaybo.mealplan.v1`, versioned, validated on load) as the SDD allows for guests. Nothing is sent to a server.
+- Two tabs under the header (Recipes / Planner). Core recipe flow untouched.
+- Icons and bidi helpers moved to a shared `apps/web/src/ui.tsx`; added calendar, sun, moon, coffee, swap, x icons.
+
+### Verification
+
+- `vite build` passes; `tsc --noEmit` 0 errors (types installed temporarily, see previous entry).
+- 84 Playwright behaviour checks pass (FR/AR x phone/desktop, mocked API): fill / replace / remove, re-pricing on household change, over and remaining budget, partial-total warning, picker search, Esc + focus return, persistence across reload, two-step clear, no overflow, no console errors.
+
+### Open items
+
+- **Decision still open** in `docs/DECISIONS.md`: whether the meal planner ships in the pilot or the first post-pilot update. This screen is isolated (`Planner.tsx` plus the tab bar) so it can be hidden by removing the `Tabs` entry.
+- No backend: `/meal-plans` is not implemented, so plans are per-browser only and not migrated to accounts yet.
+- Not built yet from SDD 8.1 to 8.3: optional snacks, monthly view, cooking-time and dietary/allergen filters, pantry subtraction, auto-suggested plans, and the shopping list (needs localized ingredient names from the API).
+- New Arabic and French strings need native review.
