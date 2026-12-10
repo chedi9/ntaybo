@@ -293,3 +293,9 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 **Open**
 - The native-speaker review itself still needs a person.
 - Have-it is per ingredient, not per quantity ("I have 2 of 4 eggs" is not modelled). Pantry-staple items are not auto-marked as "have".
+
+## 2026-12-10 — SVG logo files (traced)
+
+- Added `apps/web/public/brand/ntaybo-logo-horizontal.svg`, `ntaybo-symbol.svg`, `ntaybo-wordmark.svg`; the header now uses the horizontal SVG.
+- **These are auto-traced from the 1536×1024 PNG masters (VTracer), not designer masters.** Light/white pixels are keyed out so counters and the background are transparent; colours are the traced values, not snapped to the palette (greens/yellows are within a few % of the brand values). Small edge wobble is possible on very large prints.
+- The PNGs stay for favicon/app-icon use. Replace the SVGs with the designer's vector files when available; filenames can stay the same.

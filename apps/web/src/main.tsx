@@ -182,7 +182,7 @@ function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }
     <header className="topbar">
       <a className="brand" href="/" aria-label="Ntaybo">
         {/* Approved horizontal lockup, derived from "ntaybo logo/Primary Logo.png" (crop + transparent backdrop only) */}
-        <img src="/brand/ntaybo-logo-horizontal.png" alt="Ntaybo" width={900} height={367} />
+        <img src="/brand/ntaybo-logo-horizontal.svg" alt="Ntaybo" width={900} height={367} />
       </a>
       <div className="nav-actions">
         <button
