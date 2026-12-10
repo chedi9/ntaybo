@@ -6,7 +6,7 @@ export type Lang = "fr" | "ar";
 export type IconName =
   | "arrow" | "chevron" | "check" | "plus" | "clock" | "users" | "level" | "wallet"
   | "globe" | "search" | "alert" | "checkCircle" | "play" | "pin" | "bolt" | "cupcake"
-  | "x" | "swap" | "calendar" | "sun" | "moon" | "coffee";
+  | "x" | "swap" | "calendar" | "sun" | "moon" | "coffee" | "list" | "copy" | "share";
 
 const ICON_PATHS: Record<IconName, ReactNode> = {
   x: <path d="M6 6l12 12M18 6L6 18" />,
@@ -15,6 +15,9 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   sun: (<><circle cx="12" cy="12" r="3.8" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>),
   moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.500 10.500z" />,
   coffee: (<><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" /><path d="M16 10.5h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3.500v2M12 3.500v2" /></>),
+  list: (<><rect x="4" y="3.5" width="16" height="17" rx="3" /><path d="M8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14.500 9.500H17M14.500 15.500H17" /></>),
+  copy: (<><rect x="8.500" y="8.500" width="11" height="11" rx="2.500" /><path d="M15.500 8.500V7A2.500 2.500 0 0 0 13 4.500H7A2.500 2.500 0 0 0 4.500 7v6A2.500 2.500 0 0 0 7 15.500h1.500" /></>),
+  share: (<><circle cx="6.500" cy="12" r="2.500" /><circle cx="17.500" cy="6" r="2.500" /><circle cx="17.500" cy="18" r="2.500" /><path d="M8.700 10.800l6.600-3.600M8.700 13.200l6.600 3.600" /></>),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   chevron: <path d="M15 6l-6 6 6 6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,

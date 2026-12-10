@@ -471,3 +471,27 @@ dialog.sheet::backdrop { background: rgb(38 53 45 / 0.55); }
 @media (min-width: 1000px) {
   .plan-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- Shopping list ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.shopping-facts { color: var(--ink-muted); font-weight: 600; }
+.shopping-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-block-start: var(--s-4); }
+.shopping-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.check-line { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); font-weight: 600; cursor: pointer; }
+.check-line input, .shop-list input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--olive); flex: none; }
+.shopping-status { color: var(--olive); font-weight: 700; margin-block-start: var(--s-2); }
+.shopping-progress { margin-block: var(--s-4); display: grid; gap: var(--s-2); }
+.shopping-progress p { color: var(--ink-muted); font-size: 0.9375rem; }
+.shop-group { margin-block-start: var(--s-5); }
+.shop-group h3 { font-size: 1.0625rem; padding-block-end: var(--s-2); border-block-end: 2px solid var(--yellow); }
+.shop-list { list-style: none; padding: 0; margin: 0; }
+.shop-list li { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); padding-block: var(--s-2); border-block-end: 1px solid var(--line); }
+.shop-list label { flex: 1; display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; cursor: pointer; min-width: 0; }
+.shop-name { flex: 1 1 8rem; display: grid; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.shop-name small { color: var(--ink-muted); font-weight: 500; }
+.shop-tags { display: inline-flex; gap: var(--s-1); }
+.shop-tags em { font-style: normal; font-size: 0.75rem; font-weight: 700; padding: 2px var(--s-2); border-radius: var(--r-pill); background: var(--sage-tint); color: var(--olive); }
+.shop-qty { font-weight: 700; white-space: nowrap; }
+.shop-list li.is-done .shop-name, .shop-list li.is-done .shop-qty { text-decoration: line-through; color: var(--ink-muted); }
+.manual-form { display: flex; gap: var(--s-2); margin-block-start: var(--s-3); }
+.manual-form input { flex: 1; min-width: 0; min-height: var(--tap); padding-inline: var(--s-3); border: 1.5px solid var(--line-strong); border-radius: var(--r-md); font: inherit; background: var(--white); }

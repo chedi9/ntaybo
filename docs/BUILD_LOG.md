@@ -258,3 +258,22 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 - No backend: `/meal-plans` is not implemented, so plans are per-browser only and not migrated to accounts yet.
 - Not built yet from SDD 8.1 to 8.3: optional snacks, monthly view, cooking-time and dietary/allergen filters, pantry subtraction, auto-suggested plans, and the shopping list (needs localized ingredient names from the API).
 - New Arabic and French strings need native review.
+
+## 2026-12-10 — Web shopping list (guest mode)
+
+**Done**
+- Third tab "Courses / المشتريات" (`apps/web/src/Shopping.tsx`), reading the weekly plan from the shared `planStore.ts` (extracted from the planner so both screens use one storage key).
+- Aggregation in `shopping.ts` (pure, no UI): recipe quantities scaled to the household (qty × servings ÷ recipe servings), a recipe planned twice counts twice, optional ingredients hidden unless toggled.
+- Units: only exact conversions are merged (g/kg, ml/cl/dl/l). Other units are never guessed: an ingredient in two incompatible units shows both ("30 ml + 2 pcs"). Countable units round up.
+- Grouped by ingredient category, FR/AR names with the other language as a secondary line, pantry-staple and optional tags.
+- Check-off with progress, manual items, "uncheck all", copy list (unchecked items only), native share where the browser supports it. State persists in `localStorage` (`ntaybo.shopping.v1`).
+- No total is shown: the API has no per-ingredient price, and SDD §8.3 says to show a total only when price data is sufficient. The screen says so.
+
+**Verification**
+- `vite build` OK; `tsc` 0 errors (with temporary React/Vite types, as before).
+- Behaviour suite: 61 checks pass (aggregation maths, optional toggle, unavailable-recipe note, persistence after reload, clipboard content, empty state, FR/AR × mobile/desktop, no overflow, no console errors). Planner suite still 84/84.
+
+**Open**
+- `GET /recipes/{id}` is called once per distinct planned recipe; a batch endpoint would be better if plans get large.
+- Recipe detail still derives ingredient names from ids; the shopping list uses the ingredients endpoint, so it has proper FR/AR names.
+- Native-speaker review of the new FR/AR copy; no pantry subtraction yet (SDD "could").

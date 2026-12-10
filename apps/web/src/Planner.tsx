@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, RecipeDetail } from "./lib/api";
+import { DAYS, HOUSEHOLDS, loadPlan, Meal, MEALS, PlanState, savePlan, SLOT_COUNT, slotKey } from "./planStore";
 import { Alt, Icon, IconName, Lang, Num } from "./ui";
 
 /* Weekly meal planner (guest mode).
@@ -8,34 +9,7 @@ import { Alt, Icon, IconName, Lang, Num } from "./ui";
    - Costs are estimates: recipe estimate x household servings / recipe servings, shown with their
      assumptions and flagged as partial when some recipes have no estimate. */
 
-type Meal = "breakfast" | "lunch" | "dinner";
-const MEALS: Meal[] = ["breakfast", "lunch", "dinner"];
 const MEAL_ICON: Record<Meal, IconName> = { breakfast: "coffee", lunch: "sun", dinner: "moon" };
-const DAYS = 7;
-const SLOT_COUNT = DAYS * MEALS.length;
-const HOUSEHOLDS = [1, 2, 4] as const;
-const STORAGE_KEY = "ntaybo.mealplan.v1";
-
-type PlanState = { servings: number; budget: string; slots: Record<string, string> };
-const EMPTY_PLAN: PlanState = { servings: 2, budget: "", slots: {} };
-
-const slotKey = (day: number, meal: Meal) => `${day}:${meal}`;
-
-function loadPlan(): PlanState {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_PLAN;
-    const parsed = JSON.parse(raw) as Partial<PlanState>;
-    const servings = HOUSEHOLDS.includes(parsed.servings as 1 | 2 | 4) ? (parsed.servings as number) : 2;
-    const slots: Record<string, string> = {};
-    for (const [key, value] of Object.entries(parsed.slots ?? {})) {
-      if (typeof value === "string" && /^[0-6]:(breakfast|lunch|dinner)$/.test(key)) slots[key] = value;
-    }
-    return { servings, budget: typeof parsed.budget === "string" ? parsed.budget : "", slots };
-  } catch {
-    return EMPTY_PLAN;
-  }
-}
 
 const COPY = {
   fr: {
@@ -149,11 +123,7 @@ export function Planner({ lang }: { lang: Lang }) {
   useEffect(loadRecipes, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
-    } catch {
-      /* storage can be blocked (private mode); the planner still works for this visit */
-    }
+    savePlan(plan);
   }, [plan]);
 
   useEffect(() => {

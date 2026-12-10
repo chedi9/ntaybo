@@ -4,6 +4,7 @@ import { FormEvent, ReactNode, StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, Candidate, RecipeDetail, RecipeMatch } from "./lib/api";
 import { Planner } from "./Planner";
+import { Shopping } from "./Shopping";
 import { Alt, Icon, IconName, Lang, Num, otherLang } from "./ui";
 import "./styles.css";
 
@@ -14,6 +15,7 @@ const COPY = {
     navLabel: "Navigation principale",
     tabRecipes: "Recettes",
     tabPlanner: "Planificateur",
+    tabShopping: "Courses",
     langSwitch: "عربي",
     langSwitchLabel: "Passer en arabe",
     signIn: "Se connecter",
@@ -90,6 +92,7 @@ const COPY = {
     navLabel: "التنقّل الرئيسي",
     tabRecipes: "الوصفات",
     tabPlanner: "المخطّط",
+    tabShopping: "المشتريات",
     langSwitch: "FR",
     langSwitchLabel: "التبديل إلى الفرنسية",
     signIn: "تسجيل الدخول",
@@ -200,13 +203,14 @@ function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }
   );
 }
 
-type View = "recipes" | "planner";
+type View = "recipes" | "planner" | "shopping";
 
 function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (view: View) => void }) {
   const t = COPY[lang];
   const items: Array<{ id: View; label: string; icon: IconName }> = [
     { id: "recipes", label: t.tabRecipes, icon: "search" },
     { id: "planner", label: t.tabPlanner, icon: "calendar" },
+    { id: "shopping", label: t.tabShopping, icon: "list" },
   ];
   return (
     <nav className="tabs" aria-label={t.navLabel}>
@@ -720,6 +724,8 @@ function App() {
       <div id="content">
         {view === "planner" ? (
           <Planner lang={lang} />
+        ) : view === "shopping" ? (
+          <Shopping lang={lang} onNavigate={setView} />
         ) : (
         <>
         <section className="hero" aria-labelledby="hero-title">
