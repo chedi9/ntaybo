@@ -495,3 +495,6 @@ dialog.sheet::backdrop { background: rgb(38 53 45 / 0.55); }
 .shop-list li.is-done .shop-name, .shop-list li.is-done .shop-qty { text-decoration: line-through; color: var(--ink-muted); }
 .manual-form { display: flex; gap: var(--s-2); margin-block-start: var(--s-3); }
 .manual-form input { flex: 1; min-width: 0; min-height: var(--tap); padding-inline: var(--s-3); border: 1.5px solid var(--line-strong); border-radius: var(--r-md); font: inherit; background: var(--white); }
+.shop-have > summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
+.shop-have .shop-name { flex: 1; }
+.shop-list li > .btn-xs { flex: none; }

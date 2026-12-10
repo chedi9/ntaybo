@@ -277,3 +277,19 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 - `GET /recipes/{id}` is called once per distinct planned recipe; a batch endpoint would be better if plans get large.
 - Recipe detail still derives ingredient names from ids; the shopping list uses the ingredients endpoint, so it has proper FR/AR names.
 - Native-speaker review of the new FR/AR copy; no pantry subtraction yet (SDD "could").
+
+## 2026-12-10 — Shopping list follow-ups
+
+**Done**
+- `GET /api/v1/recipes/batch?ids=` (worker): one request instead of one per planned recipe. Verified against a local D1 with the real seed: unknown id dropped, empty ids → empty list, bad characters and >50 ids → 400, `GET /recipes/{id}` unchanged.
+- "Je l'ai / عندي" per ingredient: persistent in `ntaybo.shopping.v1` (`have`), moves the item to a collapsed "already at home" section, excluded from progress and from the copied text, reversible. Kept by ingredient id, so it carries across weeks.
+- `docs/COPY_REVIEW.md`: 178 FR/AR strings generated from source (screens, planner, shopping, units, categories) with a verdict column, for the native-speaker review. Generated, so regenerate it rather than editing it by hand.
+- Shopping-list Arabic moved from formal MSA to the same light Tunisian register as the planner and main screens; fixed 1-item plural in the "could not load" notice (FR and AR). The register choice is flagged in the review file for the reviewer to confirm.
+
+**Verification**
+- `vite build` OK, `tsc` 0 errors (with temporary types, as before).
+- Shopping suite 89/89 (adds: single batch request per load, have-it remove/persist/restore/copy exclusion); planner suite 84/84.
+
+**Open**
+- The native-speaker review itself still needs a person.
+- Have-it is per ingredient, not per quantity ("I have 2 of 4 eggs" is not modelled). Pantry-staple items are not auto-marked as "have".

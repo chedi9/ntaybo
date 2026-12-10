@@ -22,7 +22,13 @@ const COPY = {
     optional: "Inclure les ingrédients optionnels",
     pantry: "Basique",
     optionalTag: "Optionnel",
-    skipped: (n: number) => `${n} repas du planning n'ont pas pu être chargés et ne sont pas comptés.`,
+    have: "Je l'ai",
+    haveLabel: (name: string) => `J'ai déjà ${name} à la maison`,
+    haveTitle: (n: number) => `Déjà à la maison (${n})`,
+    haveHint: "Ces articles ne sont ni comptés ni copiés. Ils restent mémorisés d'une semaine à l'autre.",
+    need: "Remettre",
+    needLabel: (name: string) => `Remettre ${name} dans la liste`,
+    skipped: (n: number) => (n === 1 ? "1 repas du planning n'a pas pu être chargé et n'est pas compté." : `${n} repas du planning n'ont pas pu être chargés et ne sont pas comptés.`),
     manualTitle: "Ajouts manuels",
     manualLabel: "Ajouter un article",
     manualPlaceholder: "Ex. : pain, détergent…",
@@ -38,51 +44,58 @@ const COPY = {
   },
   ar: {
     title: "قائمة الشراء",
-    intro: "محسوبة من مخطّطك حسب عدد الأشخاص. حدّد ما عندك مسبقًا.",
-    loading: "جاري حساب القائمة…",
-    loadError: "تعذّر تحميل وصفات المخطّط.",
-    retry: "أعد المحاولة",
-    emptyTitle: "لا شيء للشراء حاليًا",
-    emptyBody: "أضف وجبات في المخطّط وستمتلئ القائمة تلقائيًا.",
-    goPlanner: "افتح المخطّط",
+    intro: "محسوبة من جمعتك على حسب عدد الأشخاص. حدّد اللي عندك في الدار.",
+    loading: "نحسبو في القائمة…",
+    loadError: "ما نجّمناش نحمّلو وصفات المخطّط.",
+    retry: "عاود جرّب",
+    emptyTitle: "ما عندك شي تشريه توّا",
+    emptyBody: "زيد أكلات في المخطّط والقائمة تتعمّر وحدها.",
+    goPlanner: "ادخل للمخطّط",
     forPeople: (n: number) => `لـ ${n} ${n > 2 && n < 11 ? "أشخاص" : "شخص"}`,
-    meals: (n: number) => `${n} ${n > 2 && n < 11 ? "وجبات مبرمجة" : "وجبة مبرمجة"}`,
+    meals: (n: number) => `${n} ${n > 2 && n < 11 ? "أكلات مبرمجة" : "أكلة مبرمجة"}`,
     progress: (done: number, total: number) => `${done} من ${total} محدّدة`,
-    optional: "إضافة المكوّنات الاختيارية",
+    optional: "زيد المكوّنات الاختيارية",
     pantry: "أساسي",
     optionalTag: "اختياري",
-    skipped: (n: number) => `تعذّر تحميل ${n} وجبات من المخطّط ولم تُحتسب.`,
+    have: "عندي",
+    haveLabel: (name: string) => `عندي ${name} في الدار`,
+    haveTitle: (n: number) => `عندي في الدار (${n})`,
+    haveHint: "هذي المواد ما تتحسبش وما تتنسخش، وتبقى محفوظة من جمعة لجمعة.",
+    need: "رجّعها",
+    needLabel: (name: string) => `رجّع ${name} للقائمة`,
+    skipped: (n: number) => (n === 1 ? "ما نجّمناش نحمّلو أكلة من المخطّط وما تحسبش." : `ما نجّمناش نحمّلو ${n} ${n > 2 && n < 11 ? "أكلات" : "أكلة"} من المخطّط وما تحسبوش.`),
     manualTitle: "إضافات يدوية",
-    manualLabel: "أضف عنصرًا",
-    manualPlaceholder: "مثال: خبز، منظّف…",
-    add: "أضف",
+    manualLabel: "زيد حاجة",
+    manualPlaceholder: "مثلاً: خبز، صابون…",
+    add: "زيد",
     remove: (name: string) => `حذف ${name}`,
     copy: "انسخ القائمة",
-    copied: "تم نسخ القائمة.",
-    copyFailed: "النسخ غير ممكن على هذا الجهاز.",
+    copied: "القائمة تنسخت.",
+    copyFailed: "ما نجّمناش ننسخو على هذا الجهاز.",
     share: "مشاركة",
-    uncheckAll: "إلغاء كل التحديد",
-    noPrice: "أسعار المواد غير متوفرة، لذلك لا يظهر مجموع للقائمة.",
+    uncheckAll: "امسح كل التحديد",
+    noPrice: "ما عندناش أسعار المواد، لهذا ما نعرضوش مجموع للقائمة.",
     header: "نطيبو — قائمة الشراء",
   },
 };
 
 const STORAGE_KEY = "ntaybo.shopping.v1";
 type Manual = { id: string; text: string; checked: boolean };
-type Saved = { checked: string[]; manual: Manual[]; includeOptional: boolean };
+type Saved = { checked: string[]; have: string[]; manual: Manual[]; includeOptional: boolean };
 
 function loadSaved(): Saved {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Saved> | null;
     return {
       checked: Array.isArray(parsed?.checked) ? parsed!.checked.filter((x) => typeof x === "string") : [],
+      have: Array.isArray(parsed?.have) ? parsed!.have.filter((x) => typeof x === "string") : [],
       manual: Array.isArray(parsed?.manual)
         ? parsed!.manual.filter((m) => m && typeof m.id === "string" && typeof m.text === "string").map((m) => ({ id: m.id, text: m.text, checked: !!m.checked }))
         : [],
       includeOptional: !!parsed?.includeOptional,
     };
   } catch {
-    return { checked: [], manual: [], includeOptional: false };
+    return { checked: [], have: [], manual: [], includeOptional: false };
   }
 }
 
@@ -114,12 +127,9 @@ export function Shopping({ lang, onNavigate }: { lang: Lang; onNavigate: (view: 
     if (!slotRecipeIds.length) { setRecipes(new Map()); return; }
     try {
       const unique = [...new Set(slotRecipeIds)];
-      const [ing, ...details] = await Promise.all([
-        api.searchIngredients(),
-        ...unique.map((id) => api.getRecipe(id).catch(() => null)),
-      ]);
+      const [ing, batch] = await Promise.all([api.searchIngredients(), api.getRecipesBatch(unique)]);
       setIngredients(new Map(ing.items.map((i) => [i.id, i])));
-      setRecipes(new Map(details.filter((r): r is RecipeDetail => !!r).map((r) => [r.id, r])));
+      setRecipes(new Map(batch.items.map((r: RecipeDetail) => [r.id, r])));
     } catch {
       setError(true);
     }
@@ -131,10 +141,14 @@ export function Shopping({ lang, onNavigate }: { lang: Lang; onNavigate: (view: 
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* storage blocked */ }
   }, [saved]);
 
-  const { items, skippedMeals } = useMemo(
+  const { items: allItems, skippedMeals } = useMemo(
     () => buildShoppingItems({ slotRecipeIds, recipes: recipes ?? new Map(), servings: plan.servings, includeOptional: saved.includeOptional }),
     [slotRecipeIds, recipes, plan.servings, saved.includeOptional],
   );
+
+  const haveSet = useMemo(() => new Set(saved.have), [saved.have]);
+  const items = useMemo(() => allItems.filter((i) => !haveSet.has(i.ingredientId)), [allItems, haveSet]);
+  const haveItems = useMemo(() => allItems.filter((i) => haveSet.has(i.ingredientId)), [allItems, haveSet]);
 
   const nameOf = useCallback((id: string) => {
     const ing = ingredients.get(id);
@@ -157,6 +171,12 @@ export function Shopping({ lang, onNavigate }: { lang: Lang; onNavigate: (view: 
   const total = items.length + saved.manual.length;
   const done = items.filter((i) => checkedSet.has(i.ingredientId)).length + saved.manual.filter((m) => m.checked).length;
 
+  const setHave = (id: string, have: boolean) =>
+    setSaved((s) => ({
+      ...s,
+      have: have ? [...new Set([...s.have, id])] : s.have.filter((x) => x !== id),
+      checked: s.checked.filter((x) => x !== id),
+    }));
   const toggle = (id: string) =>
     setSaved((s) => ({ ...s, checked: s.checked.includes(id) ? s.checked.filter((x) => x !== id) : [...s.checked, id] }));
   const toggleManual = (id: string) =>
@@ -277,12 +297,29 @@ export function Shopping({ lang, onNavigate }: { lang: Lang; onNavigate: (view: 
                     </span>
                     <span className="shop-qty"><Num>{formatQuantities(i.quantities, lang)}</Num></span>
                   </label>
+                  <button type="button" className="btn btn-text btn-xs" aria-label={t.haveLabel(nameOf(i.ingredientId))} onClick={() => setHave(i.ingredientId, true)}>{t.have}</button>
                 </li>
               );
             })}
           </ul>
         </div>
       ))}
+
+      {haveItems.length > 0 && (
+        <details className="shop-group shop-have">
+          <summary>{t.haveTitle(haveItems.length)}</summary>
+          <p className="panel-intro">{t.haveHint}</p>
+          <ul className="shop-list">
+            {haveItems.map((i) => (
+              <li key={i.ingredientId}>
+                <span className="shop-name">{nameOf(i.ingredientId)}</span>
+                <span className="shop-qty"><Num>{formatQuantities(i.quantities, lang)}</Num></span>
+                <button type="button" className="btn btn-text btn-xs" aria-label={t.needLabel(nameOf(i.ingredientId))} onClick={() => setHave(i.ingredientId, false)}>{t.need}</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <div className="shop-group">
         <h3>{t.manualTitle}</h3>

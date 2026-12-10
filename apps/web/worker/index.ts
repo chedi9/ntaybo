@@ -477,6 +477,40 @@ async function handleListRecipes(request: Request, env: Env): Promise<Response> 
   return jsonResponse({ count: results.length, items: results });
 }
 
+/* Lean batch read for the shopping list: only what quantity maths needs, one round trip.
+   Unknown or unapproved ids are simply absent from `items` (the client counts them as unavailable). */
+async function handleBatchRecipes(request: Request, env: Env): Promise<Response> {
+  const raw = new URL(request.url).searchParams.get("ids") ?? "";
+  const ids = [...new Set(raw.split(",").map((x) => x.trim()).filter(Boolean))];
+  if (ids.length === 0) return jsonResponse({ count: 0, items: [] });
+  if (ids.length > 50) return jsonResponse({ error: "At most 50 recipe IDs per request." }, 400);
+  if (ids.some((id) => id.length > 100 || !/^[a-z0-9_-]+$/i.test(id))) {
+    return jsonResponse({ error: "Invalid recipe ID." }, 400);
+  }
+
+  const marks = ids.map(() => "?").join(",");
+  const [{ results: recipes }, { results: lines }] = await Promise.all([
+    env.DB.prepare(
+      `SELECT id, slug, title_ar, title_fr, default_servings FROM recipes WHERE review_status = 'approved' AND id IN (${marks})`,
+    )
+      .bind(...ids)
+      .all<RecipeRow>(),
+    env.DB.prepare(
+      `SELECT recipe_id, ingredient_id, quantity, unit, is_optional FROM recipe_ingredients WHERE recipe_id IN (${marks}) ORDER BY recipe_id ASC, sort_order ASC`,
+    )
+      .bind(...ids)
+      .all<RecipeIngredientRow & { recipe_id: string }>(),
+  ]);
+
+  const items = recipes.map((r) => ({
+    ...r,
+    ingredients: lines
+      .filter((l) => l.recipe_id === r.id)
+      .map((l) => ({ ingredient_id: l.ingredient_id, quantity: l.quantity, unit: l.unit, is_optional: Boolean(l.is_optional) })),
+  }));
+  return jsonResponse({ count: items.length, items });
+}
+
 async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
   const trimmedId = recipeId.trim();
   if (!trimmedId || trimmedId.length > 100 || !/^[a-z0-9_-]+$/i.test(trimmedId)) {
@@ -572,6 +606,9 @@ export default {
       }
       if (url.pathname === "/api/v1/categories" && request.method === "GET") {
         return handleRecipeCategories(env);
+      }
+      if (url.pathname === "/api/v1/recipes/batch" && request.method === "GET") {
+        return handleBatchRecipes(request, env);
       }
       if (url.pathname.startsWith("/api/v1/recipes/") && request.method === "GET") {
         const recipeId = decodeURIComponent(url.pathname.slice("/api/v1/recipes/".length));
