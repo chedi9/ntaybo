@@ -3,7 +3,7 @@ import { api, IngredientItem, RecipeDetail } from "./lib/api";
 import { loadPlan, MEALS, DAYS, slotKey } from "./planStore";
 import {
   asCategory, buildShoppingItems, CATEGORY_LABEL, CATEGORY_ORDER, CategoryId, formatQuantities, ShoppingItem,
-} from "./shopping";
+} from "./shoppingList";
 import { Alt, Icon, Lang, Num, otherLang } from "./ui";
 
 const COPY = {
