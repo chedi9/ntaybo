@@ -952,3 +952,38 @@ Public ingredient search and parser suggestions must exclude draft catalogue ent
 Free-tier limits recorded on 2026-12-11: 500 MB per database, 5 GB account-wide storage, 100,000 rows written/day, and 5 million rows read/day. The archive represents at least 446,112 recipe + ingredient rows before steps, metadata, and relation rows. A resumable multi-day import may be required. Final database size is unknown and must be measured from a local SQLite build; compressed ZIP size (~80 MB) is not a reliable storage estimate.
 
 No archive-specific migration has been applied to live D1. No archive rows have been imported. A remote import requires explicit owner approval and a verified backup. The strict $0 spending rule remains in force.
+
+
+## 22. Local translation research (2026-12-11)
+
+### 22.1 Purpose
+
+The archive and future recipe catalogue may contain English-first content, while the product launch languages are French and Arabic. A local/offline translation workflow is being researched to reduce manual localization effort without introducing paid APIs or a production dependency prematurely.
+
+### 22.2 Research environment
+
+The current experiment is isolated from the application:
+
+- Workspace: `D:\\NtayboTranslationLab`
+- Python: 3.11.9 (64-bit), in a dedicated virtual environment
+- Argos Translate: 1.11.0
+- CTranslate2: 4.9.2
+- Candidate direct packages: English → French `translate-en_fr` 1.9; English → Arabic `translate-en_ar` 1.0
+- Execution target: CPU only on the current Intel Core i7-4510U machine.
+
+The NVIDIA GeForce 820M is not a supported CTranslate2 GPU target with the current prebuilt backend. Available system RAM is limited, so only one language model should be exercised at a time.
+
+### 22.3 Benchmark before scale
+
+The first experiment must use a small, representative, fixed set of recipe text: titles, descriptions, ingredient lines, quantities, units, preparation instructions, timings, temperatures, and Tunisian food terminology. Test English → French and English → Arabic separately. Record model/package versions, output text, elapsed time, errors, and memory observations.
+
+Manual review must check meaning preservation, quantities and units, negation, cooking verbs, temperatures, food names, missing/duplicated steps, and readability. A fluent-looking output is not sufficient evidence of correctness.
+
+### 22.4 Data handling and safety
+
+- Keep the original English title, description, instructions, source language, and provenance unchanged.
+- Store machine translations as draft candidates with model/version and review status.
+- Do not automatically publish machine translations or overwrite reviewed translations.
+- Do not run a full-archive translation until the benchmark is reviewed and the owner approves the next scope.
+- Translation does not validate ingredient identity, allergen content, dietary claims, source rights, or recipe quality.
+- This research does not authorize app integration, database schema changes, production D1 writes, deployment, or paid services.
