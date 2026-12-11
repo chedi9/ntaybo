@@ -203,3 +203,56 @@ The summary JSON is the file to reopen for the confirmed result. Earlier PowerSh
 Keep the existing approved public recipe table unchanged and create a separate archive staging layer preserving original English text, source language/provenance, raw ingredient strings, nullable canonical IDs, mapping method/confidence, and review/publication state. Default archive records to unpublished/pending review. Publish only after source-rights, quality, ingredient, allergen, and localization review. This is a proposal, not an applied migration or approved remote import.
 
 Known follow-up: public ingredient list/parser paths have been observed returning draft catalogue entries. Filter draft_unreviewed entries from public search/parser suggestions until reviewed.
+
+
+## 2026-12-11 — Local translation lab checkpoint
+
+This section supersedes the earlier generic next-task recommendation for the immediate translation research workstream. DQ1 archive work remains separate.
+
+### Objective and boundary
+
+Research and benchmark local English-to-French and English-to-Arabic recipe translation. This is an isolated experiment only: no production implementation, app code changes, dependency changes in the repository, Cloudflare D1 writes, deployment, or PR merge.
+
+### Local environment verified
+
+- Workspace: `D:\\NtayboTranslationLab`
+- Python environment: `D:\\NtayboTranslationLab\\python-env`
+- Python: 3.11.9, 64-bit
+- Argos Translate: 1.11.0
+- CTranslate2: 4.9.2
+- Hardware: Intel Core i7-4510U (2 cores / 4 threads), 7.44 GB RAM; last reported available RAM was approximately 1.46 GB.
+- Graphics: Intel HD 4400 and NVIDIA GeForce 820M (1 GB VRAM). Use CPU mode only. The 820M is Compute Capability 2.1, below the current CTranslate2 prebuilt GPU backend requirement (3.5+).
+- Python 3.15 is installed separately; do not use it for this lab. Use the isolated Python 3.11 executable above.
+
+### Argos package inventory
+
+The official package index refresh and inspection completed successfully. Exact direct pairs found:
+
+| Direction | Package code | Package version | Argos version |
+|---|---|---:|---:|
+| English → French | `translate-en_fr` | 1.9 | 1.9.0 |
+| English → Arabic | `translate-en_ar` | 1.0 | 1.0 |
+
+Inventory: `D:\\NtayboTranslationLab\\reports\\argos_model_inventory.json`.
+
+At this checkpoint, neither translation model has been downloaded or installed. Only the package index was refreshed and inspected.
+
+### Immediate next task: first local translation benchmark
+
+1. Download and install the two direct Argos packages into the isolated lab environment, not the Ntaybo repository environment.
+2. Run a small, fixed benchmark containing complete recipe titles, ingredient lines with quantities/units, preparation instructions, timings, and Tunisian food vocabulary.
+3. Translate English → French and English → Arabic separately, one language at a time, on CPU.
+4. Record package version, source text, output text, elapsed time, failures, and peak/available memory observations.
+5. Review terminology, quantities, units, negation, cooking actions, temperatures, food names, and instruction completeness manually.
+6. Preserve original English source fields. Store translations as draft candidates only; do not overwrite or publish recipe content.
+7. Compare the results and decide whether Argos is good enough for a larger offline batch experiment.
+
+### Constraints
+
+- Strict $0 spending; no hosted translation APIs, subscriptions, paid services, or billing activation.
+- Do not configure CUDA or attempt to use the NVIDIA 820M with CTranslate2.
+- Avoid running both language models concurrently. Low available RAM is a known constraint.
+- Do not translate the entire 54,843-recipe archive yet.
+- Do not change app code, schema, public recipe records, or production D1.
+- Translation output is not an allergen or dietary safety review. Never infer allergen-free status from translated text.
+- Do not replace original English text or provenance.
