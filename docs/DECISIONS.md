@@ -81,3 +81,16 @@ Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account
 **Next candidate:** Benchmark `ahmadsy/en-ar-distil-opus-mt`, using the prebuilt CTranslate2 INT8 artifact, against the same fixed sample. Upstream model-card figures (84.3 MB and FLORES-200 metrics) are reference claims only; Ntaybo must measure its own CPU runtime and recipe quality.
 
 **Boundary:** These decisions apply only to the research benchmark. No production translation or automatic publication is approved.
+
+## D-TRANSLATION-002 — Reject distilled OPUS Arabic candidate (2026-12-11)
+
+**Status:** Accepted decision.
+
+**Context:** `ahmadsy/en-ar-distil-opus-mt` was evaluated with CTranslate2 4.9.2 INT8 on CPU (4 threads) using the same 18-segment recipe benchmark as the Argos baseline. Runtime was 2.944 seconds for all segments, but output included critical semantic errors: chickpeas translated as chicken or malformed terms, lost quantities/units, incorrect coriander, corrupted ingredient descriptions, and incorrect cooking actions/texture.
+
+**Decision:** Reject this candidate for Ntaybo recipe translation. Keep the report as research evidence. Do not publish, batch-process, or repair outputs through blind term substitutions.
+
+**Implications:** Both Arabic candidates tested so far (Argos and distilled OPUS) are rejected. This does not establish that every offline model is unsuitable. Any future candidate must pass the same fixed benchmark plus human review before expansion. A single critical ingredient identity, quantity/unit, negation, timing, temperature, or cooking-action error is a rejection.
+
+**Next engineering action:** Build an offline translation-evaluation harness with deterministic structural checks and regression tests. It is a research/data-quality tool only, not a production translation feature. No app/schema/D1/deployment changes are authorized.
+
