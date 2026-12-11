@@ -143,3 +143,12 @@ No migration, remote write, deployment, or paid-plan change is authorized by thi
 The current test PC should run CPU-only: its NVIDIA GeForce 820M is Compute Capability 2.1, below the current CTranslate2 prebuilt GPU backend requirement. Test one language at a time due to limited available RAM.
 
 Next: install the two packages in the isolated lab, run a small fixed recipe benchmark separately for French and Arabic, and manually assess terminology, quantities/units, cooking actions, temperatures, negation, and completeness. Keep original English and provenance; machine translations remain drafts. Do not translate the full archive, change app code/schema, write to D1, or deploy as part of this workstream.
+
+
+### Translation benchmark update — 2026-12-11
+
+The first 18-segment Argos benchmark has been reviewed:
+- English → French: 26.867 s; generally understandable, but culinary terminology errors remain. Keep as baseline only.
+- English → Arabic: 16.689 s; serious semantic failures (chickpeas → chicken, missing quantities/units, corrupted spices and steps). Reject this Argos package for recipe translation.
+
+Next research task: test `ahmadsy/en-ar-distil-opus-mt` with its CTranslate2 INT8 artifact on the same fixed 18-segment sample. No production app integration, D1 writes, full-archive translation, or deployment is authorized.
