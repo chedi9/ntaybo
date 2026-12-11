@@ -152,3 +152,10 @@ The first 18-segment Argos benchmark has been reviewed:
 - English → Arabic: 16.689 s; serious semantic failures (chickpeas → chicken, missing quantities/units, corrupted spices and steps). Reject this Argos package for recipe translation.
 
 Next research task: test `ahmadsy/en-ar-distil-opus-mt` with its CTranslate2 INT8 artifact on the same fixed 18-segment sample. No production app integration, D1 writes, full-archive translation, or deployment is authorized.
+
+## Translation research gate update — 2026-12-11
+
+The second Arabic candidate, `ahmadsy/en-ar-distil-opus-mt` (CTranslate2 INT8, CPU), failed the same 18-segment recipe benchmark. Runtime was 2.944 seconds; output still corrupted chickpea identity, quantities/units, spice names, ingredient descriptions, and cooking actions. Report: `D:\\NtayboTranslationLab\\reports\\benchmark_en_ar_distilled.json`.
+
+Both tested Arabic candidates are rejected. This workstream remains separate from the deployed web pilot. The next code task is an offline evaluator and regression suite; it does not authorize frontend/backend integration, schema changes, public recipe translations, D1 writes, or deployment. See `docs/CLAUDE_NEXT_TASK.md`.
+
