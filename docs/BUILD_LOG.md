@@ -339,3 +339,6 @@ Audit of the old run's unmatched CSV (347,507 rows, 69,418 distinct names): top 
 - Verified on an in-memory SQLite: 0001+0002+0003 apply cleanly, re-running 0003 is a no-op, no FK violations, 5 approved recipes unchanged.
 - Recipes from the archive are NOT loaded: the recipes table needs AR/FR text (NOT NULL) and the archive is English; staging-only rule D-007 still applies to recipes.
 - Applying to the live D1 is a manual `wrangler d1 migrations apply` by the owner (see AI_HANDOFF).
+
+## Fix: Windows build failure (case-insensitive import)
+- `src/shopping.ts` and `src/Shopping.tsx` differ only by case, so on Windows `./Shopping` resolved to the .ts file (`MISSING_EXPORT "Shopping"`). Renamed the module to `src/shoppingList.ts`. Linux build passed before; Windows failed, and `wrangler deploy` then shipped a stale `dist`.
