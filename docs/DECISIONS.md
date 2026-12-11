@@ -50,3 +50,6 @@ Proposed approach:
 Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account-wide storage, 100,000 rows written/day, and 5 million rows read/day. Storage fit is unmeasured; an approximately 80 MB ZIP does not establish final D1 size. No paid upgrade is permitted under the $0 rule without explicit owner approval.
 
 **Open owner decision:** Confirm whether all 54,843 records should be retained in unpublished archive staging even when English-only, unmatched, or awaiting review, or whether to stage only a curated subset. The mapping result does not decide this question.
+
+ 
+**Authoritative full-run report:** C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json. Companion files in the same directory: archive_recipes_staging_v3.csv, archive_unmatched_ingredients_v3.csv, and archive_collection_coverage_v3.csv. The headline report records the measured 70.16% mapping result.

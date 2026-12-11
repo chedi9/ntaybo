@@ -34,3 +34,6 @@ Suggested logical entities (names are provisional, not implemented):
 Defaults: review_status='pending', publication_status='unpublished'; rights, allergen, and localization checks remain incomplete until reviewed. Public recipe endpoints must continue to read only approved public recipe records.
 
 This proposal reflects the measured full v3 archive result (54,843 recipes; 391,269 ingredient rows; 70.16% mapped). It does not describe an applied migration or authorize a live import.
+
+ 
+**Measured baseline artifact:** C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json (70.16% mapped). Companion outputs: archive_recipes_staging_v3.csv, archive_unmatched_ingredients_v3.csv, archive_collection_coverage_v3.csv. Keep these outputs separate from production data.
