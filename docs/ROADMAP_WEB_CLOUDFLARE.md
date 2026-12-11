@@ -113,3 +113,24 @@ The archive ingredient-resolution work is tracked separately from W5 and does no
 - [ ] DQ1.6 precision review and owner acceptance.
 
 DQ1 must remain staging-only. It does not authorize changes to D1, the approved recipe seed, or deployed Worker data. W5 remains the web pilot-readiness track.
+
+ 
+## Archive ingestion readiness — 2026-12-11
+
+**Status: not started; no live archive import.**
+
+Verified: 54,843 recipes, 31/31 collections, 391,269 ingredient rows, 274,533 mapped (70.16%), 116,736 unmatched, 0 parse errors. Authoritative report: C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json. Other outputs in that directory: archive_recipes_staging_v3.csv, archive_unmatched_ingredients_v3.csv, archive_collection_coverage_v3.csv.
+
+Live D1 remains at 208 ingredients, 396 aliases, 5 recipes, approximately 0.23 MB. No archive rows have been imported. Existing public recipes schema cannot store English-only archive content without localization.
+
+Before any remote import:
+1. Measure local SQLite storage and per-table counts; do not infer final size from the approximately 80 MB ZIP.
+2. Design archive-specific staging tables preserving source language, text, provenance, raw ingredient rows, nullable canonical IDs, mapping method/confidence, and review/publication status.
+3. Default records to unpublished and keep them separate from approved public recipes.
+4. Test resumable/idempotent local batches against Free D1's recorded 100,000-row/day write limit and 500 MB per-database size limit.
+5. Audit mapped IDs because 188/208 catalogue entries remain draft_unreviewed.
+6. Filter draft ingredients from public search/parser paths.
+7. Review source rights, recipe quality, allergens, and Arabic/French localization before publication.
+8. Obtain the owner's explicit decision on full archive staging versus a curated subset.
+
+No migration, remote write, deployment, or paid-plan change is authorized by this roadmap entry.

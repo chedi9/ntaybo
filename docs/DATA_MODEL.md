@@ -20,3 +20,17 @@ The following are logical output concepts for the importer. They do not assert t
 Staging status must distinguish at least: mapped_validated, compound_validated, alternative_reviewed, needs_review, and unresolved. Pending or suggested candidates must not count as validated mapping coverage. Original source text must remain recoverable after every transformation.
 
 Archive importer outputs remain versioned staging artifacts. They must not be inserted into the live recipe database or served by the API until the existing recipe and content approval workflow has explicitly approved them.
+
+ 
+## Archive staging extension — proposal only (2026-12-11)
+
+Do not overload the existing bilingual public recipes table with English-first archive records. A separate staging model should be designed and validated before migration.
+
+Suggested logical entities (names are provisional, not implemented):
+- archive_recipes: source identity, collection, original title/description/instructions, source language, provenance/rights status, quality-review status, localization status, and publication status.
+- archive_recipe_ingredients: raw ingredient line, source quantity/unit/preparation text, source order, nullable canonical ingredient ID, mapping method/status/confidence, and mapping note.
+- Optional archive_recipe_steps: original step text, source order, and language, if steps are stored separately.
+
+Defaults: review_status='pending', publication_status='unpublished'; rights, allergen, and localization checks remain incomplete until reviewed. Public recipe endpoints must continue to read only approved public recipe records.
+
+This proposal reflects the measured full v3 archive result (54,843 recipes; 391,269 ingredient rows; 70.16% mapped). It does not describe an applied migration or authorize a live import.

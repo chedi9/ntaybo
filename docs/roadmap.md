@@ -455,3 +455,20 @@ The data-factory workstream is tracked separately from the web pilot milestones.
 **Baseline:** 229,535 / 387,178 ingredient rows mapped (59.28%); 157,643 unmatched. A read-only exact-alias audit found no exact matches for the unmatched rows in either current catalogue. This is not evidence against fuzzy, compound, alternative, or context-aware resolution.
 
 **Current status:** Discovery complete; implementation not started. The next task is DQ1.1 baseline and regression fixtures. All work must remain staging-only, preserve v1/v2/v3 outputs, and keep pending suggestions separate from validated mapping coverage.
+
+ 
+## 2026-12-11 — Archive pipeline status
+
+- [x] Run the full Open Recipe Archive v3 staging pass.
+- [x] Preserve the authoritative report filename: C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json.
+- [x] Record the 54,843-recipe / 391,269-ingredient-row result: 274,533 mapped (70.16%), 116,736 unmatched, 0 parse errors across 31/31 collections.
+- [ ] Audit mapped ingredient IDs against review status; 188/208 catalogue entries are draft_unreviewed.
+- [ ] Review unmatched ingredient tail and mapping-note cases; do not force generic/non-food terms into canonical ingredients.
+- [ ] Measure local SQLite/D1-compatible storage size and row counts.
+- [ ] Design archive-specific staging tables for English-first source content and provenance.
+- [ ] Build a resumable/idempotent batch importer and validate locally.
+- [ ] Confirm owner decision: retain all archive records in unpublished staging, or select a curated subset.
+- [ ] Only after explicit approval, plan remote D1 import within current Free quotas.
+- [ ] Add rights, quality, allergen, localization, and publication gates.
+
+Production boundary: live D1 still contains 5 recipes; the archive has not been imported. Mapping coverage is not publication readiness.

@@ -921,3 +921,34 @@ The data factory may process large external recipe archives for research, catalo
 - Measure mapping coverage and precision separately. A high mapping percentage is not an acceptance criterion if it is achieved through false mappings.
 
 The active DQ1 scope, baseline, confidence policy, implementation phases, and acceptance metrics are defined in docs/MILESTONE_DQ1_INGREDIENT_RESOLUTION.md.
+
+ 
+## 24. Open Recipe Archive ingestion boundary (2026-12-11)
+
+The full v3 staging run processed 54,843 archive recipes and 391,269 ingredient rows, mapping 274,533 rows (70.16%) and leaving 116,736 unmatched. The authoritative report is C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json. This is a data-resolution metric, not an approval to publish.
+
+### 24.1 Separate archive staging from public recipes
+
+The current public recipes schema requires Arabic and French title, description, and step fields. The archive is English-first. Do not insert archive records into the public table with fabricated translations, empty placeholders, or unreviewed copy.
+
+A future archive staging model should preserve:
+- stable archive record ID and original source ID;
+- source collection, source name/URL, provenance, and rights-review status;
+- original title, description, instructions, and source language;
+- original ingredient-line text, quantity/unit text, preparation note, and source order;
+- nullable canonical ingredient ID, mapping method, mapping confidence/status, and mapping note;
+- recipe quality-review status, allergen-review status, localization status, and publication status.
+
+Default archive status must be unpublished/pending review. Public recipe endpoints must query only approved/published records; archive staging data must not leak into public discovery or matching endpoints.
+
+### 24.2 Mapping is not approval
+
+The measured 70.16% includes exact alias, normalized variant, first-alternative, and compound-part mapping. 188 of 208 ingredient catalogue entries remain draft_unreviewed. Compound splitting clears quantity/unit on generated component rows, and alternatives keep only the first option. These limitations must remain visible in review tooling.
+
+Public ingredient search and parser suggestions must exclude draft catalogue entries until those records pass review.
+
+### 24.3 D1 capacity and operations
+
+Free-tier limits recorded on 2026-12-11: 500 MB per database, 5 GB account-wide storage, 100,000 rows written/day, and 5 million rows read/day. The archive represents at least 446,112 recipe + ingredient rows before steps, metadata, and relation rows. A resumable multi-day import may be required. Final database size is unknown and must be measured from a local SQLite build; compressed ZIP size (~80 MB) is not a reliable storage estimate.
+
+No archive-specific migration has been applied to live D1. No archive rows have been imported. A remote import requires explicit owner approval and a verified backup. The strict $0 spending rule remains in force.

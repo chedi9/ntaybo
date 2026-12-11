@@ -221,3 +221,68 @@ A fresh read-only audit of the current expanded catalogue using the resolver's U
 - No missing IDs or duplicate IDs in this catalogue snapshot.
 
 The earlier PowerShell normalization retained only ASCII letters and digits, so it discarded Arabic aliases. Its 650-name / 4-collision figures must not be treated as equivalent to the new Unicode-aware results. The new resolver preserves Arabic letters and removes combining diacritics, allowing Arabic aliases to participate in collision detection and lookup.
+
+
+## 2026-12-11 — Full Open Recipe Archive v3 result and D1 readiness
+
+### Confirmed full-run result
+
+- Importer: kitchen-data-factory/scripts/ntaybo_archive_importer_v3.py. Preserve this v3 baseline; future structural changes belong in a new versioned path.
+- Archive: open-recipe-archive-main.zip (approximately 80 MB compressed).
+- Full run: 54,843 recipes across 31/31 collections; 0 parse errors.
+- Ingredient rows after compound splitting: 391,269.
+- Mapped: 274,533 (70.16%); unmatched: 116,736 (29.84%).
+- Mapping status: exact alias 232,661; normalized variant 26,203; first alternative 7,906; compound part 7,763.
+- Reconciliation: 387,178 original ingredient rows + 4,091 rows created by compound splitting = 391,269.
+- This is a measured full-run result, not the earlier 70.2% projection.
+
+### Exact successful report files — preserve these names
+
+Report directory: C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\
+
+- **archive_import_summary_v3.json** — authoritative headline summary; this is the exact file containing the confirmed mapping percentage/status breakdown.
+- archive_recipes_staging_v3.csv — staged recipe records.
+- archive_unmatched_ingredients_v3.csv — unmatched ingredient rows.
+- archive_collection_coverage_v3.csv — per-collection coverage.
+
+The summary JSON is the file to reopen for the confirmed result. Earlier PowerShell property guesses recipes_staged and mapped_ingredient_rows were not present in that JSON; do not rely on those guessed fields. The terminal summary supplied the confirmed counts.
+
+### Data-quality caveats
+
+- Exact alias + normalized variant account for approximately 66.9%; first-alternative + compound-part handling add approximately 3.3 percentage points.
+- Compound splitting clears quantity/unit on generated component rows and records a mapping note; approximately 3,700 original lines were affected.
+- Alternatives keep only the first option; other alternatives are not represented as separate ingredient rows.
+- 188 of 208 ingredient catalogue entries remain draft_unreviewed. Mapping to those IDs is not proof of validated ingredient identity.
+- 70.16% measures mapping coverage, not precision, recipe quality, source-rights clearance, allergen verification, or publication readiness.
+- Do not claim a recipe or ingredient is allergen-free without reviewed evidence.
+
+### Live D1 checkpoint — 2026-12-11
+
+- Database: ntaybo-db. Worker: https://ntaybo-web.awichichedi9.workers.dev/
+- Recorded live counts after migration 0003: 208 ingredients, 396 aliases, 5 recipes; database size approximately 0.23 MB.
+- No archive recipes or archive ingredient rows have been imported into live D1.
+- Existing backup: C:\Users\awich\ntaybo_d1_backup_20261211_110329.sql (150,455 bytes).
+- Existing public recipes schema requires Arabic and French title/description/step fields. The archive is English-first; do not insert it into the public table with fabricated translations or placeholders.
+
+### Cloudflare Free constraints recorded 2026-12-11
+
+- D1 maximum size: 500 MB per Free database; Free account storage quota: 5 GB.
+- Free daily limits: 100,000 rows written and 5 million rows read per account per day. These limits are account-wide; other workloads consume the same budget.
+- At least 446,112 recipe + ingredient rows are involved before additional steps, metadata, indexes, or relation rows. Five days is only a theoretical lower bound at the daily write cap; actual import may take longer.
+- The ZIP's approximately 80 MB compressed size does not establish final D1 storage size. Measure the local SQLite result before deciding whether the archive fits.
+- Re-check current limits before import: https://developers.cloudflare.com/d1/platform/limits/ and https://developers.cloudflare.com/workers/platform/pricing/.
+
+### Safe proposed architecture
+
+Keep the existing approved public recipe table unchanged and create a separate archive staging layer preserving original English text, source language/provenance, raw ingredient strings, nullable canonical IDs, mapping method/confidence, and review/publication state. Default archive records to unpublished/pending review. Publish only after source-rights, quality, ingredient, allergen, and localization review. This is a proposal, not an applied migration or approved remote import.
+
+Known follow-up: public ingredient list/parser paths have been observed returning draft catalogue entries. Filter draft_unreviewed entries from public search/parser suggestions until reviewed.
+
+### DQ1 follow-up tasks
+
+1. Audit the most-used mapped ingredient IDs and separate reviewed catalogue records from draft_unreviewed records.
+2. Audit the 116,736 unmatched rows; prioritize genuine food ingredients and leave generic/non-food terms unmatched rather than forcing false mappings.
+3. Quantify the usability impact of compound splitting and first-option-only alternative handling.
+4. Measure local SQLite storage and define the archive-specific schema and batches.
+5. Add explicit review/publication gates; keep archive records unpublished by default.
+6. Preserve the v3 script and reports; implement future structural changes in a new versioned path (v4 or later).

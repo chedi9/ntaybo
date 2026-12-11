@@ -31,3 +31,22 @@
 | D-010 | 2026-12-08 | Do not switch the importer default to the expanded catalogue solely because it is larger | The exact-normalized audit found zero hits among the current unmatched rows; schema compatibility, alias collisions, and measured benefit must be addressed first | Active |
 | D-011 | 2026-12-08 | Treat 90% validated structured coverage as a target, not a mandate to force mappings | Accuracy and traceability take priority over headline coverage | Active |
 | D-012 | 2026-12-08 | Ingredient catalogue lookup must detect cross-ingredient alias collisions rather than silently choosing the first record | Prevent incorrect canonical IDs from order-dependent alias resolution | Active |
+
+ 
+## D-008 — Separate archive staging from public recipes
+
+**Date:** 2026-12-11  
+**Status:** Proposed architecture; no production migration/import performed.
+
+The full Open Recipe Archive v3 run processed 54,843 recipes and 391,269 ingredient rows, mapping 274,533 (70.16%) and leaving 116,736 unmatched. The archive is English-first; the current public recipes schema requires Arabic and French title, description, and step fields.
+
+Proposed approach:
+- Keep the existing approved public recipe model unchanged.
+- Preserve archive content in a separate staging model with source language/text, provenance/rights status, raw ingredient strings, nullable canonical ingredient IDs, mapping method/confidence, review status, and publication status.
+- Default every archive record to unpublished/pending review.
+- Publish only through a separate approval path after rights, quality, ingredient, allergen, and localization checks.
+- Use resumable/idempotent batches if a remote D1 import is later approved.
+
+Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account-wide storage, 100,000 rows written/day, and 5 million rows read/day. Storage fit is unmeasured; an approximately 80 MB ZIP does not establish final D1 size. No paid upgrade is permitted under the $0 rule without explicit owner approval.
+
+**Open owner decision:** Confirm whether all 54,843 records should be retained in unpublished archive staging even when English-only, unmatched, or awaiting review, or whether to stage only a curated subset. The mapping result does not decide this question.
