@@ -214,7 +214,7 @@ function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (vie
     { id: "recipes", label: t.tabRecipes, icon: "search" },
     { id: "planner", label: t.tabPlanner, icon: "calendar" },
     { id: "shopping", label: t.tabShopping, icon: "list" },
-    { id: "archive", label: t.tabArchive, icon: "book" },
+    { id: "archive", label: t.tabArchive, icon: "list" },
   ];
   return (
     <nav className="tabs" aria-label={t.navLabel}>
