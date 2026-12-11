@@ -169,7 +169,7 @@ export function ArchiveView({ lang }: { lang: Lang }) {
       </div>
       {data && (
         <div className="archive-pagination">
-          <button type="button" className="btn btn-secondary" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - 24)}>
+          <button type="button" className="btn btn-secondary" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - 24))}>
             {ar ? "السابق" : "Précédent"}
           </button>
           <span>{offset + 1}–{Math.min(offset + data.items.length, data.total)} / {data.total}</span>
