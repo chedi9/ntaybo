@@ -333,3 +333,9 @@ Audit of the old run's unmatched CSV (347,507 rows, 69,418 distinct names): top 
 - Compounds with a quantity-fragment part ("garlic, one clove") stay unmatched.
 - Aliases added to existing ids: ing_pepper (peppers, bell peppers, sweet peppers), ing_fat (hot/pork/beef fat), ing_allspice (allspice berries).
 - Known gap: Arabic names are not matched (normalize_text keeps a-z0-9 only); archive is English.
+
+## D1 migration 0003: expanded ingredient catalogue
+- Added `kitchen-data-factory/scripts/generate_d1_catalogue_migration.py` and `apps/web/migrations/0003_expanded_ingredient_catalogue.sql` (208 ingredients, 396 aliases, 56 allergen links; INSERT OR IGNORE only, 673 rows).
+- Verified on an in-memory SQLite: 0001+0002+0003 apply cleanly, re-running 0003 is a no-op, no FK violations, 5 approved recipes unchanged.
+- Recipes from the archive are NOT loaded: the recipes table needs AR/FR text (NOT NULL) and the archive is English; staging-only rule D-007 still applies to recipes.
+- Applying to the live D1 is a manual `wrangler d1 migrations apply` by the owner (see AI_HANDOFF).
