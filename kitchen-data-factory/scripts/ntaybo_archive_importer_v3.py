@@ -40,7 +40,7 @@ import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
@@ -397,19 +397,52 @@ def build_ingredient_lookup(ingredients: Sequence[dict]) -> Dict[str, dict]:
 
 
 # ---------------------------------------------------------------------------
-# Conservative fallback resolution (runs only after the exact alias lookup fails)
+# Ingredient phrase resolution (runs after the exact alias lookup fails)
 # ---------------------------------------------------------------------------
-# Only non-semantic words are stripped: articles, counts, measure words and
-# preparation/state words. Colour/type words ("white", "brown", "sweet") are never
-# stripped, so "white wine" can never collapse into "wine". Every fallback hit is
-# labelled mapped_normalized_variant so it can be audited separately.
-_FALLBACK_STRIP = frozenset("""
-and or of the a an some one two three four five six seven eight nine ten twelve half quarter couple few
-pinch dash blade pottle quart pint gill drachm dram cupful handful slice slices piece pieces bunch sprig
-thin thick fresh ripe large small medium beaten boiling cold hot warm dissolved rasped grated chopped
-minced sifted coarse fine dried
+# Tiers, first hit wins; deterministic and never guesses between candidates:
+#   1. exact alias                               -> mapped_exact_alias
+#   2. normalized variant (plurals, leading counts / measure / state words,
+#      trailing prep words, "yolks|juice|zest of X", "... the size of an egg")
+#                                               -> mapped_normalized_variant
+#   3. alternatives "X or Y": first option only  -> mapped_first_alternative
+#   4. compounds "X and Y" / "X, Y": every part must resolve and each becomes its
+#      own row                                   -> mapped_compound_part
+# Only words that do not change WHAT the ingredient is get stripped. Colour/type/
+# heat words (white, red, sweet, sour, hot, dried, ground, ...) are never stripped:
+# "sweet potatoes" must not become "potatoes", "hot pepper" must not become "pepper".
+_LEAD_STRIP = frozenset("""
+and of the a an some each about approximately scant
+one two three four five six seven eight nine ten twelve half quarter couple few dozen
+pinch dash blade pottle quart pint gill drachm dram cupful cup cups handful glass spoonful spoonfuls
+tablespoon tablespoons teaspoon teaspoons pound pounds ounce ounces lb lbs oz kg g gram grams
+litre litres liter liters ml dl slice slices piece pieces bunch bouquet sprig sprigs thickening
+good best fresh ripe large small medium big whole raw pure
+beaten boiling cold warm lukewarm dissolved rasped grated chopped minced sifted melted softened
+coarse fine
 """.split())
-_PART_OF_RE = re.compile(r"^(?:the\s+)?(?:(?:beaten|whole|raw)\s+)?(?:yolks?|whites?|juice|zest|peel|rind|pulp)\s+of\s+(.+)$")
+_TRAIL_STRIP = frozenset("""
+optional beaten melted softened sifted chopped minced grated sliced diced peeled stiffly separately
+finely roughly divided slices pieces grams gram kg g ml ounces pounds cups tablespoons teaspoons
+""".split())
+_CLAUSE_MARKERS = (
+    " the size of ", " size of ", " as large as ", " weighing ", " dissolved in ", " for ", " plus ",
+    " per ", " to taste", " about ", " cut into ", " cut in ", " mixed with ",
+)
+_PART_KINDS = "yolks?|whites?|juice|zest|peel|rind|pulp"
+_PART_OF_RE = re.compile(
+    r"^(?:the\s+)?(?:(?:beaten|whole|raw)\s+)?(?P<kinds>(?:%s)(?:\s+and\s+(?:%s))*)\s+of\s+(?P<rest>.+)$"
+    % (_PART_KINDS, _PART_KINDS)
+)
+_SHARED_TAIL_WORDS = frozenset("peel zest rind juice leaves powder sauce stock broth oil seeds".split())
+_SPLIT_COMPOUND_RE = re.compile(r"\s*(?:,|;|&|/|\band\b)\s*")
+_SPLIT_ALT_RE = re.compile(r"\s+or\s+")
+
+
+class Component(NamedTuple):
+    item: dict
+    status: str
+    part: str            # the (normalized) text this component was resolved from
+    note: Optional[str]  # audit note for alternatives / compounds
 
 
 def _number_token(token: str) -> bool:
@@ -429,34 +462,178 @@ def _plural_variants(key: str) -> List[str]:
     return variants
 
 
+_COUNT_WORDS = frozenset("""
+one two three four five six seven eight nine ten twelve half quarter couple few dozen
+""".split())
+
+
+def _is_count(token: str) -> bool:
+    return token in _COUNT_WORDS or _number_token(token)
+
+
+def _strip_leading(tokens: List[str]) -> List[str]:
+    """Successive forms with leading counts/measure/state words removed (least stripped first).
+
+    "or" is only dropped inside a count range ("one or two lemons"), never otherwise, so
+    alternatives like "butter or lard" are untouched here.
+    """
+    out: List[str] = []
+    t = list(tokens)
+    previous = ""
+    while len(t) > 1 and (
+        t[0] in _LEAD_STRIP or _number_token(t[0]) or (t[0] == "or" and _is_count(previous))
+    ):
+        previous = t[0]
+        t = t[1:]
+        out.append(" ".join(t))
+    return out
+
+
+def _strip_trailing(tokens: List[str]) -> str:
+    t = list(tokens)
+    while len(t) > 1 and t[-1] in _TRAIL_STRIP:
+        t = t[:-1]
+    return " ".join(t)
+
+
+def _clause_cut(name: str) -> str:
+    cut = len(name)
+    for marker in _CLAUSE_MARKERS:
+        i = name.find(marker)
+        if 0 < i < cut:
+            cut = i
+    return name[:cut].strip()
+
+
+def _variant_keys(norm_name: str) -> List[str]:
+    """Ordered lookup keys for tier 2: plainest (least stripped) first."""
+    keys: List[str] = []
+    seen = set()
+
+    def push(key: str) -> None:
+        if key and key not in seen:
+            seen.add(key)
+            keys.append(key)
+
+    bases = [norm_name]
+    for candidate in (_clause_cut(norm_name),):
+        if candidate and candidate not in bases:
+            bases.append(candidate)
+    for base in list(bases):
+        trailing = _strip_trailing(base.split())
+        if trailing not in bases:
+            bases.append(trailing)
+
+    for base in bases:
+        push(base)
+        for stripped in _strip_leading(base.split()):
+            push(stripped)
+
+    for base in bases:
+        part = _PART_OF_RE.match(base)
+        if not part:
+            continue
+        kinds = re.findall(_PART_KINDS, part.group("kinds"))
+        rest_tokens = part.group("rest").split()
+        rests = [" ".join(rest_tokens)] + _strip_leading(rest_tokens)
+        rest_has_egg = any(tok in ("egg", "eggs") for tok in rest_tokens)
+        if len(kinds) == 1:
+            kind = kinds[0].rstrip("s") if kinds[0] in ("yolks", "whites") else kinds[0]
+            if kind in ("yolk", "white") and rest_has_egg:
+                push("egg " + kind)
+                push("egg " + kind + "s")
+            else:
+                for rest in rests:
+                    for variant in _plural_variants(rest):
+                        push(variant + " " + kind)
+        elif kinds and all(k.rstrip("s") in ("yolk", "white") for k in kinds) and rest_has_egg:
+            push("eggs")
+            push("egg")
+        for rest in rests:
+            push(rest)
+
+    tokens = norm_name.split()
+    has_egg = "egg" in tokens or "eggs" in tokens
+    yolk = "yolk" in tokens or "yolks" in tokens
+    white = "white" in tokens or "whites" in tokens
+    trimmed = _strip_trailing(tokens).split()
+    if has_egg or trimmed in (["yolk"], ["yolks"], ["whites"], ["white"]):
+        if yolk and not white:
+            push("egg yolk")
+            push("egg yolks")
+        elif white and not yolk:
+            push("egg white")
+            push("egg whites")
+        elif yolk and white:
+            push("eggs")
+            push("egg")
+    return keys
+
+
 def resolve_ingredient_name(norm_name: str, lookup: Dict[str, dict]) -> Tuple[Optional[dict], str]:
-    """Return (catalogue item or None, status). Deterministic; never guesses between candidates."""
+    """Single-ingredient resolution (tiers 1-2). Returns (catalogue item or None, status)."""
     if not norm_name:
         return None, "unmatched"
     exact = lookup.get(norm_name)
     if exact:
         return exact, "mapped_exact_alias"
-
-    queue = [norm_name]
-    part = _PART_OF_RE.match(norm_name)
-    if part:
-        queue.append(part.group(1))
-    for start in list(queue):
-        tokens = start.split()
-        while len(tokens) > 1 and (tokens[0] in _FALLBACK_STRIP or _number_token(tokens[0])):
-            tokens = tokens[1:]
-            queue.append(" ".join(tokens))
-    for candidate in queue:
-        stripped = candidate.split()
-        # also drop leading strip-words/counts inside a "juice of a lemon" remainder
-        while len(stripped) > 1 and (stripped[0] in _FALLBACK_STRIP or _number_token(stripped[0])):
-            stripped = stripped[1:]
-        for key in (candidate, " ".join(stripped)):
-            for variant in _plural_variants(key):
-                hit = lookup.get(variant)
-                if hit:
-                    return hit, "mapped_normalized_variant"
+    for key in _variant_keys(norm_name):
+        for variant in _plural_variants(key):
+            hit = lookup.get(variant)
+            if hit:
+                return hit, "mapped_normalized_variant"
     return None, "unmatched"
+
+
+def resolve_ingredient_phrase(
+    raw_name: str, lookup: Dict[str, dict], cache: Optional[Dict[str, List[Component]]] = None,
+) -> List[Component]:
+    """Resolve a parsed ingredient name into 0, 1 or several catalogue components.
+
+    [] = unmatched; one component = normal/alternative; several = compound line to be
+    emitted as separate rows. Pass a dict as `cache` to memoise repeated names.
+    """
+    text = str(raw_name or "").casefold().strip()
+    if cache is not None and text in cache:
+        return cache[text]
+    result: List[Component] = []
+    norm = normalize_text(text)
+    if norm:
+        item, status = resolve_ingredient_name(norm, lookup)
+        if item:
+            result = [Component(item, status, norm, None)]
+        else:
+            alts = [p for p in _SPLIT_ALT_RE.split(text) if p.strip()]
+            if 2 <= len(alts) <= 4:
+                # Only the FIRST alternative counts: if it does not resolve, the line stays
+                # unmatched rather than silently promoting a later option to the main ingredient.
+                alt_norm = normalize_text(alts[0])
+                alt_item, _ = resolve_ingredient_name(alt_norm, lookup)
+                if alt_item:
+                    result = [Component(alt_item, "mapped_first_alternative", alt_norm,
+                                        "alternatives: " + " | ".join(a.strip() for a in alts))]
+            if not result:
+                parts = [p for p in _SPLIT_COMPOUND_RE.split(text) if p.strip()]
+                if 2 <= len(parts) <= 6:
+                    comps: List[Component] = []
+                    # "orange and lemon peel": a trailing noun that only the last part carries is
+                    # shared by all parts, so splitting would invent "orange" for "orange peel".
+                    last_word = normalize_text(parts[-1]).split()[-1:] or [""]
+                    shared = last_word[0] in _SHARED_TAIL_WORDS and any(
+                        (normalize_text(p).split()[-1:] or [""])[0] != last_word[0] for p in parts[:-1]
+                    )
+                    for part in ([] if shared else parts):
+                        part_norm = normalize_text(part)
+                        part_item, _ = resolve_ingredient_name(part_norm, lookup)
+                        if not part_item:
+                            comps = []
+                            break
+                        comps.append(Component(part_item, "mapped_compound_part", part_norm,
+                                               "compound line: " + text))
+                    result = comps
+    if cache is not None:
+        cache[text] = result
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1786,20 +1963,36 @@ def run_v3_pipeline(
     mapped_count = 0
     qualitative_count = 0
     status_counts: Counter = Counter()
+    phrase_cache: Dict[str, List[Component]] = {}
     for idx, recipe in enumerate(staged_recipes, 1):
         rec_mapped = 0
-        for ing_idx, ing in enumerate(recipe["ingredients"], 1):
+        expanded_ingredients: List[Dict[str, Any]] = []
+        for ing in recipe["ingredients"]:
             if ing["qualitative_amount"] is not None:
                 qualitative_count += 1
-            norm_name = normalize_text(ing["ingredient_name"])
-            match, match_status = resolve_ingredient_name(norm_name, lookup)
-            if match:
-                ing["ingredient_id"] = match.get("id")
-                ing["catalogue_match"] = match.get("canonical_name") or match.get("name_en") or norm_name
-                ing["mapping_status"] = match_status
-                status_counts[match_status] += 1
-                mapped_count += 1
-                rec_mapped += 1
+            components = resolve_ingredient_phrase(ing["ingredient_name"], lookup, phrase_cache)
+            ing["mapping_note"] = ""
+            if components:
+                lines = [ing]
+                if len(components) > 1:
+                    # Compound line ("salt and pepper"): one row per component. The line's numeric
+                    # quantity cannot be split honestly, so it is cleared and the source text is kept.
+                    lines = [dict(ing) for _ in components]
+                for line, comp in zip(lines, components):
+                    line["ingredient_id"] = comp.item.get("id")
+                    line["catalogue_match"] = (
+                        comp.item.get("canonical_name") or comp.item.get("name_en") or comp.part
+                    )
+                    line["mapping_status"] = comp.status
+                    line["mapping_note"] = comp.note or ""
+                    if len(components) > 1:
+                        line["ingredient_name"] = comp.part
+                        line["quantity"] = None
+                        line["unit"] = None
+                    status_counts[comp.status] += 1
+                    mapped_count += 1
+                    rec_mapped += 1
+                    expanded_ingredients.append(line)
             else:
                 ing["ingredient_id"] = None
                 ing["catalogue_match"] = None
@@ -1808,6 +2001,7 @@ def run_v3_pipeline(
                     if ing["parsing_confidence"] == "low"
                     else "unmatched_catalogue_gap"
                 )
+                expanded_ingredients.append(ing)
                 unmatched_rows.append({
                     "recipe_id": recipe["id"],
                     "recipe_title": recipe["title_original"],
@@ -1823,7 +2017,8 @@ def run_v3_pipeline(
                     "mapping_status": ing["mapping_status"],
                     "parsing_confidence": ing["parsing_confidence"],
                 })
-
+        recipe["ingredients"] = expanded_ingredients
+        for ing_idx, ing in enumerate(expanded_ingredients, 1):
             ingredient_rows.append({
                 "recipe_id": recipe["id"],
                 "recipe_title": recipe["title_original"],
@@ -1839,6 +2034,7 @@ def run_v3_pipeline(
                 "ingredient_id": ing["ingredient_id"],
                 "catalogue_match": ing["catalogue_match"],
                 "mapping_status": ing["mapping_status"],
+                "mapping_note": ing["mapping_note"],
                 "parsing_confidence": ing["parsing_confidence"],
                 "review_status": ing["review_status"],
             })
@@ -1969,7 +2165,7 @@ def run_v3_pipeline(
         [
             "recipe_id", "recipe_title", "collection", "line_number", "original_text",
             "ingredient_name", "quantity", "unit", "qualitative_amount", "quantity_note", "preparation_note",
-            "ingredient_id", "catalogue_match", "mapping_status", "parsing_confidence",
+            "ingredient_id", "catalogue_match", "mapping_status", "mapping_note", "parsing_confidence",
             "review_status",
         ],
         progress=bar,

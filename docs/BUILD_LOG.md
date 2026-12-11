@@ -312,3 +312,16 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 **Measured** on the 581-row sample of the unmatched report (one collection, `australian-table`, A–B only, so biased): 53.7% of previously unmatched rows map with the expanded catalogue alone, 62.1% with the fallback (49 variant hits, all reviewed by hand, none wrong). If the original run used the 20-entry default at ~10% overall, that implies roughly 60–66% overall. **Not verified on the full 54,843-recipe run**: re-run and read `mapping_by_status`.
 
 **Still unmatched in the sample:** sauces and prepared items (white/brown sauce, gravy), period ingredients (dripping, calf's foot, isinglass), "pepper and salt" style compounds (need row splitting). 184 of 204 catalogue entries are still `draft_unreviewed`.
+
+### Follow-up (same day): resolver v2, driven by the real audit of the full run
+
+Audit of the old run's unmatched CSV (347,507 rows, 69,418 distinct names): top 100 names = 46.5% of rows, top 1,000 = 65.1%, 10.5% compound/alternative lines, 5.5% long noise lines.
+
+- Resolver tiers now: exact alias → normalized variant → `mapped_first_alternative` ("butter or margarine" → butter, first option only, else stays unmatched) → `mapped_compound_part` ("salt and pepper" → two rows; the line's numeric quantity is cleared, the source text is kept in `original_text`, audit note in the new `mapping_note` column of `archive_ingredients_v3.csv`).
+- Clause cutting ("butter the size of an egg", "pike weighing 1 1 2 kg"), "yolks/whites/juice/zest of X" → `egg yolk`/`lemon juice` when the catalogue has them, count ranges ("one or two lemons").
+- Precision rules found by auditing matches by hand: only non-identity words are stripped (never white/red/sweet/sour/hot/dried/ground); a trailing noun shared by a compound ("orange and lemon peel") blocks splitting; alternatives never promote the second option.
+- Catalogue: +4 draft entries (`ing_fat`, `ing_mixed_spices`, `ing_fine_herbs`, `ing_fish`), the top real misses. No new alias-collision issues (validator reports the same 6 pre-existing ones).
+- `scripts/remap_unmatched_csv.py`: re-resolves an existing unmatched CSV in seconds (progress bar + ETA), prints before/after rate (exact with `--total-rows`), residual top names, and the top fallback matches for eyeballing; writes `remap_report.txt` and `remap_residual_names.csv`.
+- `tests/fixtures/archive_real_unmatched_names.tsv` + weighted regression in `test_ntaybo_importer_resolution.py`: real top-120 names resolve 100% (167,048 rows), real compounds 96.2%, real long names 83.9%.
+
+**Guaranteed floor from real data:** the top 120 names alone are 167,048 rows. Overall mapped >= (total rows - 347,507) + 167,048. With the earlier ~10% (total about 386k) that is >= 53%, before counting anything in the tail. **Not yet measured on the full tail:** run `remap_unmatched_csv.py` on the real CSV, or re-run the importer.

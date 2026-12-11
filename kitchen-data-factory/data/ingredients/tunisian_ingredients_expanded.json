@@ -3047,5 +3047,75 @@
     "allergens": [],
     "aliases": [],
     "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fat",
+    "canonical_name": "fat",
+    "name_ar": "دهن",
+    "name_fr": "Matière grasse",
+    "category": "pantry",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "fats",
+      "cooking fat",
+      "dripping",
+      "beef dripping",
+      "drippings"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_mixed_spices",
+    "canonical_name": "mixed spices",
+    "name_ar": "بهارات",
+    "name_fr": "Épices",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": true,
+    "allergens": [],
+    "aliases": [
+      "spices",
+      "spice",
+      "mixed spice",
+      "spice mix"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fine_herbs",
+    "canonical_name": "fine herbs",
+    "name_ar": "أعشاب مشكلة",
+    "name_fr": "Fines herbes",
+    "category": "spices",
+    "default_unit": "tsp",
+    "is_pantry_staple": false,
+    "allergens": [],
+    "aliases": [
+      "fines herbes",
+      "sweet herbs",
+      "mixed herbs",
+      "herbs"
+    ],
+    "review_status": "draft_unreviewed"
+  },
+  {
+    "id": "ing_fish",
+    "canonical_name": "fish",
+    "name_ar": "حوت",
+    "name_fr": "Poisson",
+    "category": "fish",
+    "default_unit": "g",
+    "is_pantry_staple": false,
+    "allergens": [
+      "fish"
+    ],
+    "aliases": [
+      "fishes",
+      "white fish",
+      "fresh fish"
+    ],
+    "review_status": "draft_unreviewed"
   }
 ]
