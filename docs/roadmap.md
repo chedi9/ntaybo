@@ -500,3 +500,15 @@ Acceptance conditions:
 - No claim of allergen safety or recipe quality is inferred from translation.
 
 This workstream is research-only and does not authorize app integration, production database changes, Cloudflare writes, deployment, or full-archive translation.
+
+
+### R9 benchmark update — 2026-12-11
+
+- [x] Run first 18-segment English → French Argos benchmark.
+- [x] Run first 18-segment English → Arabic Argos benchmark.
+- [x] Review outputs and reject the Argos Arabic package for recipe translation.
+- [x] Retain Argos French as a research baseline, not publication-ready.
+- [ ] Test `ahmadsy/en-ar-distil-opus-mt` (CTranslate2 INT8) on the same 18 segments.
+- [ ] Separate model-load time, first-call latency, and warm inference time; record memory snapshots and failures.
+- [ ] Compare semantic fidelity for chickpeas, spices, quantities, units, negation, timings, and cooking actions.
+- [ ] Expand the sample only if the Arabic candidate passes manual review.
