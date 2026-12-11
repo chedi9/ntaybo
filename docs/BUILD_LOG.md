@@ -299,3 +299,16 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 - Added `apps/web/public/brand/ntaybo-logo-horizontal.svg`, `ntaybo-symbol.svg`, `ntaybo-wordmark.svg`; the header now uses the horizontal SVG.
 - **These are auto-traced from the 1536×1024 PNG masters (VTracer), not designer masters.** Light/white pixels are keyed out so counters and the background are transparent; colours are the traced values, not snapped to the palette (greens/yellows are within a few % of the brand values). Small edge wobble is possible on very large prints.
 - The PNGs stay for favicon/app-icon use. Replace the SVGs with the designer's vector files when available; filenames can stay the same.
+
+## 2026-12-11 — Importer v3 mapping rate (~10% → expected >50%)
+
+**Root cause:** `ntaybo_archive_importer_v3.py` defaulted to `data/ingredients/tunisian_ingredients.json` (20 ingredients). Sugar, flour, eggs, butter, water etc. were "catalogue gaps". The 204-entry `tunisian_ingredients_expanded.json` was never the default.
+
+**Changes**
+- Default catalogue is now `tunisian_ingredients_expanded.json` (`--ingredients` still overrides).
+- New `resolve_ingredient_name()`: exact alias first, then a conservative fallback (plural/singular, leading counts and measure words such as "a couple of", "quart of", "and a half of", "yolks/juice/zest of X", state words like fresh/ripe/large/beaten). Colour/type words are never stripped, so "white sauce" cannot collapse into "sauce". Hits are labelled `mapped_normalized_variant`; the summary and terminal report now show a per-status breakdown.
+- `scripts/test_ntaybo_importer_resolution.py` added.
+
+**Measured** on the 581-row sample of the unmatched report (one collection, `australian-table`, A–B only, so biased): 53.7% of previously unmatched rows map with the expanded catalogue alone, 62.1% with the fallback (49 variant hits, all reviewed by hand, none wrong). If the original run used the 20-entry default at ~10% overall, that implies roughly 60–66% overall. **Not verified on the full 54,843-recipe run**: re-run and read `mapping_by_status`.
+
+**Still unmatched in the sample:** sauces and prepared items (white/brown sauce, gravy), period ingredients (dripping, calf's foot, isinglass), "pepper and salt" style compounds (need row splitting). 184 of 204 catalogue entries are still `draft_unreviewed`.

@@ -46,7 +46,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 DEFAULT_ZIP = SCRIPT_DIR / "open-recipe-archive-main.zip"
 RECIPES_PATH = PROJECT_ROOT / "data" / "recipes" / "sample_recipes.json"
-INGREDIENTS_PATH = PROJECT_ROOT / "data" / "ingredients" / "tunisian_ingredients.json"
+INGREDIENTS_PATH = PROJECT_ROOT / "data" / "ingredients" / "tunisian_ingredients_expanded.json"
 
 # Keep v1 and v2 outputs untouched; v3 writes exclusively to its own directory.
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "imports" / "open_recipe_archive_v3"
@@ -394,6 +394,69 @@ def build_ingredient_lookup(ingredients: Sequence[dict]) -> Dict[str, dict]:
             if key and key not in lookup:
                 lookup[key] = item
     return lookup
+
+
+# ---------------------------------------------------------------------------
+# Conservative fallback resolution (runs only after the exact alias lookup fails)
+# ---------------------------------------------------------------------------
+# Only non-semantic words are stripped: articles, counts, measure words and
+# preparation/state words. Colour/type words ("white", "brown", "sweet") are never
+# stripped, so "white wine" can never collapse into "wine". Every fallback hit is
+# labelled mapped_normalized_variant so it can be audited separately.
+_FALLBACK_STRIP = frozenset("""
+and or of the a an some one two three four five six seven eight nine ten twelve half quarter couple few
+pinch dash blade pottle quart pint gill drachm dram cupful handful slice slices piece pieces bunch sprig
+thin thick fresh ripe large small medium beaten boiling cold hot warm dissolved rasped grated chopped
+minced sifted coarse fine dried
+""".split())
+_PART_OF_RE = re.compile(r"^(?:the\s+)?(?:(?:beaten|whole|raw)\s+)?(?:yolks?|whites?|juice|zest|peel|rind|pulp)\s+of\s+(.+)$")
+
+
+def _number_token(token: str) -> bool:
+    return bool(re.fullmatch(r"\d+(?:\s*/\s*\d+)?|\d*\.\d+", token))
+
+
+def _plural_variants(key: str) -> List[str]:
+    variants = [key, key + "s", key + "es"]
+    if key.endswith("ies") and len(key) > 4:
+        variants.append(key[:-3] + "y")
+    if key.endswith("es") and len(key) > 3:
+        variants.append(key[:-2])
+    if key.endswith("s") and len(key) > 3:
+        variants.append(key[:-1])
+    if key.endswith("y") and len(key) > 3:
+        variants.append(key[:-1] + "ies")
+    return variants
+
+
+def resolve_ingredient_name(norm_name: str, lookup: Dict[str, dict]) -> Tuple[Optional[dict], str]:
+    """Return (catalogue item or None, status). Deterministic; never guesses between candidates."""
+    if not norm_name:
+        return None, "unmatched"
+    exact = lookup.get(norm_name)
+    if exact:
+        return exact, "mapped_exact_alias"
+
+    queue = [norm_name]
+    part = _PART_OF_RE.match(norm_name)
+    if part:
+        queue.append(part.group(1))
+    for start in list(queue):
+        tokens = start.split()
+        while len(tokens) > 1 and (tokens[0] in _FALLBACK_STRIP or _number_token(tokens[0])):
+            tokens = tokens[1:]
+            queue.append(" ".join(tokens))
+    for candidate in queue:
+        stripped = candidate.split()
+        # also drop leading strip-words/counts inside a "juice of a lemon" remainder
+        while len(stripped) > 1 and (stripped[0] in _FALLBACK_STRIP or _number_token(stripped[0])):
+            stripped = stripped[1:]
+        for key in (candidate, " ".join(stripped)):
+            for variant in _plural_variants(key):
+                hit = lookup.get(variant)
+                if hit:
+                    return hit, "mapped_normalized_variant"
+    return None, "unmatched"
 
 
 # ---------------------------------------------------------------------------
@@ -1722,17 +1785,19 @@ def run_v3_pipeline(
     # Map ingredients
     mapped_count = 0
     qualitative_count = 0
+    status_counts: Counter = Counter()
     for idx, recipe in enumerate(staged_recipes, 1):
         rec_mapped = 0
         for ing_idx, ing in enumerate(recipe["ingredients"], 1):
             if ing["qualitative_amount"] is not None:
                 qualitative_count += 1
             norm_name = normalize_text(ing["ingredient_name"])
-            match = lookup.get(norm_name) if norm_name else None
+            match, match_status = resolve_ingredient_name(norm_name, lookup)
             if match:
                 ing["ingredient_id"] = match.get("id")
                 ing["catalogue_match"] = match.get("canonical_name") or match.get("name_en") or norm_name
-                ing["mapping_status"] = "mapped_exact_alias"
+                ing["mapping_status"] = match_status
+                status_counts[match_status] += 1
                 mapped_count += 1
                 rec_mapped += 1
             else:
@@ -2003,6 +2068,7 @@ def run_v3_pipeline(
         "unmatched_ingredients": len(unmatched_rows),
         "qualitative_ingredient_rows": qualitative_count,
         "mapping_percentage": mapping_pct,
+        "mapping_by_status": dict(status_counts),
         "recipes_with_missing_ingredients": sum(
             1 for r in staged_recipes if "missing_ingredients" in r["quality_flags"]
         ),
@@ -2106,6 +2172,8 @@ def run_v3_pipeline(
     print(f"  Mapped:                      {summary['mapped_ingredients']:,}")
     print(f"  Unmatched:                   {summary['unmatched_ingredients']:,}")
     print(f"  Mapping rate:                {summary['mapping_percentage']:.2f}%")
+    for status_name, status_total in sorted(summary.get("mapping_by_status", {}).items()):
+        print(f"    {status_name}: {status_total:,}")
     print()
     print("QUALITY")
     print(f"  Missing ingredients:         {summary['recipes_with_missing_ingredients']:,}")
@@ -2170,7 +2238,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--ingredients",
         dest="ingredients_path",
-        help="Ingredient catalogue JSON (default: data/ingredients/tunisian_ingredients.json).",
+        help="Ingredient catalogue JSON (default: data/ingredients/tunisian_ingredients_expanded.json).",
     )
     parser.add_argument(
         "--max-neighbors",
