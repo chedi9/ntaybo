@@ -1,0 +1,48 @@
+{
+  "source_lang": "en",
+  "target_lang": "ar",
+  "source_segments": [
+    {
+      "id": "s1",
+      "text": "Add 2 cups of chickpeas."
+    },
+    {
+      "id": "s2",
+      "text": "Stir for 5 minutes."
+    },
+    {
+      "id": "s3",
+      "text": "Do not add salt."
+    },
+    {
+      "id": "s4",
+      "text": "Bake at 180°C."
+    },
+    {
+      "id": "s5",
+      "text": "Serve warm."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "s1",
+      "text": "أضف دجاج."
+    },
+    {
+      "id": "s2",
+      "text": "حرّك لمدة دقائق."
+    },
+    {
+      "id": "s2",
+      "text": "حرّك لمدة دقائق."
+    },
+    {
+      "id": "s3",
+      "text": "أضف الملح."
+    },
+    {
+      "id": "s4",
+      "text": "اخبز على 200 درجة."
+    }
+  ]
+}
