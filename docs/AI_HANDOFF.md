@@ -256,3 +256,24 @@ At this checkpoint, neither translation model has been downloaded or installed. 
 - Do not change app code, schema, public recipe records, or production D1.
 - Translation output is not an allergen or dietary safety review. Never infer allergen-free status from translated text.
 - Do not replace original English text or provenance.
+
+
+### 2026-12-11 — First recipe translation benchmark results
+
+Reports supplied by the owner:
+- `D:\\NtayboTranslationLab\\reports\\benchmark_en_fr.json`
+- `D:\\NtayboTranslationLab\\reports\\benchmark_en_ar.json`
+- Inventory: `D:\\NtayboTranslationLab\\reports\\argos_model_inventory.json`
+
+Test: 18 fixed segments (title, description, eight ingredient entries, seven cooking steps, and temperature), Argos Translate 1.11.0, CPU.
+
+Results:
+- English → French: 26.867 seconds total. Initial title segment took 21.999 seconds; remaining 17 segments took approximately 4.868 seconds. Outputs are generally understandable and preserve most quantities, units, timings, and steps. Errors include `caraway` → `carafe` in a cooking step, untranslated `caraway` in an ingredient, and `stovetop` → `poêle`. This is a promising baseline only, not publication-ready.
+- English → Arabic: 16.689 seconds total. Initial title segment took 13.039 seconds. Critical semantic errors include chickpeas rendered as chicken, lost ingredient quantities/units, incorrect spice names, lost harissa/tablespoon meaning, and corrupted cooking instructions. Reject this Argos Arabic package for Ntaybo recipe translation.
+- Available RAM reported before/after: French 2.025 / 1.877 GB; Arabic 2.075 / 1.882 GB. This is the report's available-memory snapshot, not peak process memory.
+
+### Next translation candidate
+
+Evaluate `ahmadsy/en-ar-distil-opus-mt` for English → Arabic using its prebuilt CTranslate2 INT8 files. The model card reports 76.8M parameters, approximately 84.3 MB artifact size, and FLORES-200 gains over its base model; those are upstream claims, not Ntaybo recipe results. The published latency test used 8 CPU threads, whereas this laptop has 4 logical threads. Repeat the same 18-segment benchmark and manually inspect recipe terminology and quantities before deciding.
+
+Keep Argos French as the baseline while comparing a stronger direct English → French candidate later. No full archive translation is authorized.
