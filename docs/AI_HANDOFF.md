@@ -277,3 +277,36 @@ Results:
 Evaluate `ahmadsy/en-ar-distil-opus-mt` for English → Arabic using its prebuilt CTranslate2 INT8 files. The model card reports 76.8M parameters, approximately 84.3 MB artifact size, and FLORES-200 gains over its base model; those are upstream claims, not Ntaybo recipe results. The published latency test used 8 CPU threads, whereas this laptop has 4 logical threads. Repeat the same 18-segment benchmark and manually inspect recipe terminology and quantities before deciding.
 
 Keep Argos French as the baseline while comparing a stronger direct English → French candidate later. No full archive translation is authorized.
+
+## 2026-12-11 — Distilled Arabic benchmark: second candidate rejected
+
+Owner-supplied report: `D:\\NtayboTranslationLab\\reports\\benchmark_en_ar_distilled.json`.
+
+Candidate: `ahmadsy/en-ar-distil-opus-mt`, CTranslate2 4.9.2, INT8, CPU, four threads. Fixed 18-segment recipe sample.
+
+Measured:
+- Model load: 0.49 s.
+- First call: 0.123 s.
+- All 18 segments: 2.944 s.
+- Available RAM snapshot: 1.998 GB before / 1.977 GB after. This is not peak process memory.
+
+Decision: REJECT for recipe translation. Critical errors include chickpeas translated as chicken/garbled words; missing quantity information (e.g. tablespoons); coriander translated as an unrelated word; corrupted garlic and harissa ingredient lines; corrupted stir instruction; and tender rendered as thin. The model is fast but semantically unsafe. Do not repair with automatic word substitutions and do not publish or batch its output.
+
+This is the second rejected English → Arabic candidate (after Argos). It does not prove all offline Arabic models fail. It does prove that neither tested candidate meets Ntaybo's current acceptance bar.
+
+### Immediate engineering task for Claude
+
+Do not spend another session only browsing model cards or editing documentation. Implement a real, isolated, testable translation-evaluation tool in the repository:
+1. Inspect existing data-factory scripts, test conventions, and JSON recipe formats before designing anything.
+2. Add a reusable benchmark/evaluation command that consumes a fixed JSONL/JSON fixture of source segments and candidate translations; it must not require network access or a translation API.
+3. Add deterministic checks for preservation of numeric values, units, time/temperature expressions, negation, and source segment coverage/order. These checks are warning/critical signals, not claims of semantic understanding.
+4. Produce a machine-readable report and concise terminal summary with per-segment findings, timing fields when supplied, and an explicit PASS/REJECT decision.
+5. Add regression tests covering the observed Arabic failures (chickpeas/chicken substitution, missing tablespoons, missing quantities, negation, timing, temperature, missing/reordered segments) and clean control cases.
+6. Include the two benchmark reports as external lab evidence only if their contents are copied into a small, appropriately licensed/owned test fixture; otherwise add a minimal synthetic fixture reflecting the failure patterns and document report paths without committing large reports.
+7. Keep the tool offline, standard-library-first where practical, CPU-only, free, and independent of production app/runtime.
+8. Run the focused tests and the existing relevant test suite; report exact commands and results.
+
+Do not implement a production translation engine, automatically rewrite recipes, add translations to public data, modify app code/schema, install dependencies, or change D1. Do not alter v3 importer or its outputs. Do not stage unrelated files. Do not merge or deploy.
+
+Acceptance: code + tests + reproducible command + generated sample report; all critical fixture cases are rejected and safe controls pass. If repository inspection shows a better existing home or existing harness, extend it rather than duplicating it. If any ambiguity blocks safe implementation, stop and ask one precise question.
+
