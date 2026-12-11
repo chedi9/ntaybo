@@ -472,3 +472,31 @@ The data-factory workstream is tracked separately from the web pilot milestones.
 - [ ] Add rights, quality, allergen, localization, and publication gates.
 
 Production boundary: live D1 still contains 5 recipes; the archive has not been imported. Mapping coverage is not publication readiness.
+
+
+## R9 — Local recipe translation research (parallel, non-production)
+
+**Status:** In progress — environment and model inventory verified; model download and benchmark pending.
+
+**Objective:** Evaluate a free, local/offline translation workflow for English recipe content into French and Arabic before considering any larger localization effort.
+
+Tasks:
+- [x] Create an isolated Windows research workspace and Python 3.11 virtual environment.
+- [x] Install and verify Argos Translate 1.11.0 and CTranslate2 4.9.2.
+- [x] Inspect the official Argos package index for direct English → French and English → Arabic packages.
+- [x] Confirm CPU-only execution for the current NVIDIA 820M hardware.
+- [ ] Download and install `translate-en_fr` 1.9 and `translate-en_ar` 1.0 in the isolated lab.
+- [ ] Build a fixed, representative recipe benchmark set.
+- [ ] Run French and Arabic tests sequentially and record runtime/memory.
+- [ ] Manually review terminology, quantities, units, negation, cooking actions, temperatures, and completeness.
+- [ ] Decide whether to continue with Argos or compare a second local model/tool.
+- [ ] Approve or reject a larger offline batch experiment based on measured quality.
+
+Acceptance conditions:
+- No spending or hosted translation API.
+- Source English and provenance remain unchanged.
+- Outputs are stored as drafts, not published translations.
+- Results include reproducible package versions, source/output pairs, timing, errors, and review notes.
+- No claim of allergen safety or recipe quality is inferred from translation.
+
+This workstream is research-only and does not authorize app integration, production database changes, Cloudflare writes, deployment, or full-archive translation.
