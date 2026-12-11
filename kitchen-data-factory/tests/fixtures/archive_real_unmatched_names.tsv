@@ -1,0 +1,173 @@
+# Real unmatched ingredient names from the full Open Recipe Archive v3 run (347,507 unmatched rows, old 20-entry catalogue).
+# Source: PowerShell audit of archive_unmatched_ingredients_v3.csv, 2026-12-11. Columns: group<TAB>rows<TAB>normalized_name
+# Used by scripts/test_ntaybo_importer_resolution.py as a weighted regression on real data.
+top	18091	butter
+top	12256	sugar
+top	11625	flour
+top	9808	water
+top	9006	pepper
+top	6993	eggs
+top	5072	milk
+top	4772	egg yolks
+top	4275	vinegar
+top	2799	cinnamon
+top	2648	nutmeg
+top	2623	lemon juice
+top	2418	cloves
+top	2407	lard
+top	2317	onions
+top	2166	cream
+top	1918	oil
+top	1661	egg whites
+top	1545	bread crumbs
+top	1504	powdered sugar
+top	1450	cold water
+top	1441	broth
+top	1434	salt and pepper
+top	1363	almonds
+top	1330	white pepper
+top	1305	white wine
+top	1203	thyme
+top	1194	bay leaf
+top	1191	boiling water
+top	1178	potatoes
+top	1131	lemon
+top	1099	carrots
+top	1092	breadcrumbs
+top	1072	raisins
+top	1064	baking powder
+top	1004	clove
+top	985	mushrooms
+top	903	wheat flour
+top	902	wine
+top	877	rice
+top	867	soda
+top	857	bay leaves
+top	838	vanilla
+top	822	capers
+top	814	ginger
+top	813	tomatoes
+top	787	fat
+top	785	ham
+top	772	white sugar
+top	752	bacon
+top	748	brown sugar
+top	722	bread
+top	714	celery
+top	699	egg yolk
+top	693	lemon peel
+top	680	fresh butter
+top	659	carrot
+top	644	hard boiled eggs
+top	644	lemon zest
+top	631	currants
+top	613	sour cream
+top	604	mustard
+top	575	hot water
+top	575	mace
+top	561	olives
+top	556	whole eggs
+top	547	granulated sugar
+top	544	bouillon
+top	513	brandy
+top	513	cayenne
+top	505	spices
+top	503	sweet milk
+top	490	chives
+top	484	black pepper
+top	477	apples
+top	471	molasses
+top	458	allspice
+top	445	butter or margarine
+top	438	coarse pepper
+top	421	marjoram
+top	415	thick cream
+top	413	yeast
+top	405	pepper and salt
+top	381	shallots
+top	378	truffles
+top	377	oregano
+top	374	egg white
+top	373	sweet almonds
+top	370	beef broth
+top	356	saffron
+top	354	cornstarch
+top	352	oysters
+top	351	turnips
+top	342	peppercorns
+top	340	lemons
+top	330	fine herbs
+top	326	red wine
+top	313	beef
+top	311	anchovies
+top	309	parmesan cheese
+top	305	meat broth
+top	302	chocolate
+top	302	syrup
+top	298	peas
+top	297	cayenne pepper
+top	293	loaf sugar
+top	292	rusks
+top	286	cabbage
+top	281	fish
+top	269	bitter almonds
+top	266	paprika
+top	264	pepper powder
+top	263	salt water
+top	262	green parsley
+top	260	whipped cream
+top	259	salted water
+top	258	veal
+top	255	sour milk
+top	255	stock
+top	255	suet
+compound	1434	salt and pepper
+compound	445	butter or margarine
+compound	405	pepper and salt
+compound	242	butter or lard
+compound	195	cream or milk
+compound	179	broth or water
+compound	154	milk or cream
+compound	133	lard or butter
+compound	110	salt white pepper
+compound	75	milk or water
+compound	70	salt and cayenne
+compound	65	water or broth
+compound	62	butter or fat
+compound	60	lemon juice or vinegar
+compound	54	salt and water
+compound	52	bouillon or water
+compound	52	water or milk
+compound	51	oil or butter
+compound	50	butter or oil
+compound	48	oil or lard
+compound	47	salt sugar white pepper
+compound	45	egg whites stiffly beaten
+compound	43	vinegar or lemon juice
+compound	41	thickening of butter and flour
+compound	40	sherry or madeira
+long	87	butter the size of an egg
+long	31	butter the size of a walnut
+long	24	butter the size of half an egg
+long	22	eggs whites and yolks beaten separately
+long	20	the juice of half a lemon
+long	16	a bouquet of parsley and chives
+long	16	the juice of 1 2 lemon
+long	16	yeast cake dissolved in 1 4 cup lukewarm water
+long	15	zest and juice of 1 lemon
+long	14	pike weighing 1 1 2 kg
+long	14	yolks of two hard boiled eggs
+long	14	yolks of two or three eggs
+long	14	zest and juice of 1 2 lemon
+long	13	juice of one or two lemons
+long	12	the rind of 1 2 lemon
+long	11	boter of margarine butter or margarine
+long	11	box gelatine or 1 tablespoon granulated gelatine
+long	11	each of thyme and bay leaf
+long	11	each of thyme parsley and bay leaf
+long	10	a wine glass of rose water
+long	10	box gelatine or 2 tablespoons granulated gelatine
+long	10	water per 0 5 kg fruit juice
+long	9	and a half pounds of sugar
+long	9	butter as large as an egg
+long	9	juice and rind of 1 lemon

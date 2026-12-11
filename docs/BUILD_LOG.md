@@ -299,3 +299,37 @@ The validator is expected to exit with code 2 while known collisions remain. Tha
 - Added `apps/web/public/brand/ntaybo-logo-horizontal.svg`, `ntaybo-symbol.svg`, `ntaybo-wordmark.svg`; the header now uses the horizontal SVG.
 - **These are auto-traced from the 1536×1024 PNG masters (VTracer), not designer masters.** Light/white pixels are keyed out so counters and the background are transparent; colours are the traced values, not snapped to the palette (greens/yellows are within a few % of the brand values). Small edge wobble is possible on very large prints.
 - The PNGs stay for favicon/app-icon use. Replace the SVGs with the designer's vector files when available; filenames can stay the same.
+
+## 2026-12-11 — Importer v3 mapping rate (~10% → expected >50%)
+
+**Root cause:** `ntaybo_archive_importer_v3.py` defaulted to `data/ingredients/tunisian_ingredients.json` (20 ingredients). Sugar, flour, eggs, butter, water etc. were "catalogue gaps". The 204-entry `tunisian_ingredients_expanded.json` was never the default.
+
+**Changes**
+- Default catalogue is now `tunisian_ingredients_expanded.json` (`--ingredients` still overrides).
+- New `resolve_ingredient_name()`: exact alias first, then a conservative fallback (plural/singular, leading counts and measure words such as "a couple of", "quart of", "and a half of", "yolks/juice/zest of X", state words like fresh/ripe/large/beaten). Colour/type words are never stripped, so "white sauce" cannot collapse into "sauce". Hits are labelled `mapped_normalized_variant`; the summary and terminal report now show a per-status breakdown.
+- `scripts/test_ntaybo_importer_resolution.py` added.
+
+**Measured** on the 581-row sample of the unmatched report (one collection, `australian-table`, A–B only, so biased): 53.7% of previously unmatched rows map with the expanded catalogue alone, 62.1% with the fallback (49 variant hits, all reviewed by hand, none wrong). If the original run used the 20-entry default at ~10% overall, that implies roughly 60–66% overall. **Not verified on the full 54,843-recipe run**: re-run and read `mapping_by_status`.
+
+**Still unmatched in the sample:** sauces and prepared items (white/brown sauce, gravy), period ingredients (dripping, calf's foot, isinglass), "pepper and salt" style compounds (need row splitting). 184 of 204 catalogue entries are still `draft_unreviewed`.
+
+### Follow-up (same day): resolver v2, driven by the real audit of the full run
+
+Audit of the old run's unmatched CSV (347,507 rows, 69,418 distinct names): top 100 names = 46.5% of rows, top 1,000 = 65.1%, 10.5% compound/alternative lines, 5.5% long noise lines.
+
+- Resolver tiers now: exact alias → normalized variant → `mapped_first_alternative` ("butter or margarine" → butter, first option only, else stays unmatched) → `mapped_compound_part` ("salt and pepper" → two rows; the line's numeric quantity is cleared, the source text is kept in `original_text`, audit note in the new `mapping_note` column of `archive_ingredients_v3.csv`).
+- Clause cutting ("butter the size of an egg", "pike weighing 1 1 2 kg"), "yolks/whites/juice/zest of X" → `egg yolk`/`lemon juice` when the catalogue has them, count ranges ("one or two lemons").
+- Precision rules found by auditing matches by hand: only non-identity words are stripped (never white/red/sweet/sour/hot/dried/ground); a trailing noun shared by a compound ("orange and lemon peel") blocks splitting; alternatives never promote the second option.
+- Catalogue: +4 draft entries (`ing_fat`, `ing_mixed_spices`, `ing_fine_herbs`, `ing_fish`), the top real misses. No new alias-collision issues (validator reports the same 6 pre-existing ones).
+- `scripts/remap_unmatched_csv.py`: re-resolves an existing unmatched CSV in seconds (progress bar + ETA), prints before/after rate (exact with `--total-rows`), residual top names, and the top fallback matches for eyeballing; writes `remap_report.txt` and `remap_residual_names.csv`.
+- `tests/fixtures/archive_real_unmatched_names.tsv` + weighted regression in `test_ntaybo_importer_resolution.py`: real top-120 names resolve 100% (167,048 rows), real compounds 96.2%, real long names 83.9%.
+
+**Guaranteed floor from real data:** the top 120 names alone are 167,048 rows. Overall mapped >= (total rows - 347,507) + 167,048. With the earlier ~10% (total about 386k) that is >= 53%, before counting anything in the tail. **Not yet measured on the full tail:** run `remap_unmatched_csv.py` on the real CSV, or re-run the importer.
+
+## Importer resolver v3 (fixes from the real remap report)
+- Leading unit words stripped: tsk, msk, krm, hg, loth, cuartillo(s), part(s), grain(s), sheet(s), head(s).
+- Lone "white" no longer maps to egg white (fixed "white or red wine").
+- Shared-noun handling: peel/zest/rind for compounds and alternatives; colour words take the last part's noun.
+- Compounds with a quantity-fragment part ("garlic, one clove") stay unmatched.
+- Aliases added to existing ids: ing_pepper (peppers, bell peppers, sweet peppers), ing_fat (hot/pork/beef fat), ing_allspice (allspice berries).
+- Known gap: Arabic names are not matched (normalize_text keeps a-z0-9 only); archive is English.
