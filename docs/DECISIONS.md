@@ -70,3 +70,14 @@ Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account
 - Do not translate the complete archive until a representative benchmark is reviewed.
 - No paid APIs, subscriptions, hosted services, billing activation, app changes, D1 writes, or deployment.
 - Translation is not ingredient identity validation, allergen review, or dietary safety verification.
+
+
+## D-014 — First Argos recipe benchmark outcome (2026-12-11)
+
+**French:** Retain Argos `translate-en_fr` 1.9 as a research baseline only. On the 18-segment sample, most quantities and cooking steps remained understandable, but culinary terminology errors (including caraway/carafe and stovetop/poêle) prevent automatic publication.
+
+**Arabic:** Reject Argos `translate-en_ar` 1.0 for recipe translation. The 18-segment sample contains critical meaning errors, including chickpeas translated as chicken, missing quantities/units, corrupted spice and harissa terminology, and incorrect cooking instructions.
+
+**Next candidate:** Benchmark `ahmadsy/en-ar-distil-opus-mt`, using the prebuilt CTranslate2 INT8 artifact, against the same fixed sample. Upstream model-card figures (84.3 MB and FLORES-200 metrics) are reference claims only; Ntaybo must measure its own CPU runtime and recipe quality.
+
+**Boundary:** These decisions apply only to the research benchmark. No production translation or automatic publication is approved.
