@@ -432,3 +432,18 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 ### Next action
 
 Download and install the two direct Argos packages in the isolated lab, then run a small fixed recipe benchmark in English → French and English → Arabic separately. Record outputs, elapsed time, and memory observations; manually review quantities, units, terminology, cooking actions, and completeness. Keep all translations as drafts and do not process the full archive until the benchmark is accepted.
+
+
+## 2026-12-11 — First Argos recipe benchmark
+
+Owner supplied `benchmark_en_fr.json`, `benchmark_en_ar.json`, and `argos_model_inventory.json`.
+
+- Benchmark set: 18 segments per language (recipe title, description, 8 ingredient entries, 7 steps, temperature).
+- Argos 1.11.0 CPU, English → French: 26.867 s total. Most quantities, units, timings and instructions are retained. Errors include `caraway` translated as `carafe` in a step and left untranslated in an ingredient, plus `stovetop` translated as `poêle`. Keep as a baseline; not publishable without review.
+- Argos 1.11.0 CPU, English → Arabic: 16.689 s total. Major semantic failures: chickpeas translated as chicken, quantities/units omitted, spice and harissa terms corrupted, and cooking instructions rendered nonsensically. Reject this package for recipe translation.
+- Reported available RAM before/after: French 2.025 / 1.877 GB; Arabic 2.075 / 1.882 GB. These are snapshots, not peak RAM measurements.
+- The first segment dominated elapsed time (French 21.999 s; Arabic 13.039 s), likely reflecting model initialization/first-call overhead; do not treat total time as steady-state per-segment speed without a warm-up run.
+
+### Next action
+
+Test `ahmadsy/en-ar-distil-opus-mt` using its prebuilt CTranslate2 INT8 package (model-card artifact size approximately 84.3 MB) against the exact same 18 English segments. Its upstream FLORES-200 benchmark is not a recipe-domain guarantee. Use CPU, cap threads at 4, and record load time separately from warm translation time. Keep the failed Argos Arabic model only as a comparison baseline. Do not run a full archive job.
