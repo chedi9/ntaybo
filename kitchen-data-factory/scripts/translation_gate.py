@@ -198,7 +198,14 @@ def evaluate(payload: dict[str, Any], catalogue_items: list[dict[str, Any]] | No
         for unit, (pattern, translations) in UNITS.items():
             if pattern.search(original):
                 equivalents = translations.get(target_lang, ())
-                if not any(norm(x) in norm(translated) for x in equivalents):
+                def unit_present(form: str) -> bool:
+                    # Degree signs are punctuation and norm() removes them;
+                    # preserve the literal symbol check rather than matching "".
+                    if form == "°":
+                        return "°" in translated
+                    normalized_form = norm(form)
+                    return bool(normalized_form) and normalized_form in norm(translated)
+                if not any(unit_present(x) for x in equivalents):
                     findings.append(finding(sid, "unit_missing", "critical", f"Unit {unit!r} has no {target_lang} equivalent in candidate."))
         if NEG_SRC.search(original) and not NEG_TGT[target_lang].search(translated):
             findings.append(finding(sid, "negation_missing", "critical", "Source contains negation; no target-language negation marker found (heuristic)."))
