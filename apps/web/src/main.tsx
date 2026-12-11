@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { api, Candidate, RecipeDetail, RecipeMatch } from "./lib/api";
 import { Planner } from "./Planner";
 import { Shopping } from "./Shopping";
+import { ArchiveView } from "./Archive";
 import { Alt, Icon, IconName, Lang, Num, otherLang } from "./ui";
 import "./styles.css";
 
@@ -16,6 +17,7 @@ const COPY = {
     tabRecipes: "Recettes",
     tabPlanner: "Planificateur",
     tabShopping: "Courses",
+    tabArchive: "Archives historiques",
     langSwitch: "عربي",
     langSwitchLabel: "Passer en arabe",
     signIn: "Se connecter",
@@ -93,6 +95,7 @@ const COPY = {
     tabRecipes: "الوصفات",
     tabPlanner: "المخطّط",
     tabShopping: "المشتريات",
+    tabArchive: "الأرشيف التاريخي",
     langSwitch: "FR",
     langSwitchLabel: "التبديل إلى الفرنسية",
     signIn: "تسجيل الدخول",
@@ -203,7 +206,7 @@ function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }
   );
 }
 
-type View = "recipes" | "planner" | "shopping";
+type View = "recipes" | "planner" | "shopping" | "archive";
 
 function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (view: View) => void }) {
   const t = COPY[lang];
@@ -211,6 +214,7 @@ function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (vie
     { id: "recipes", label: t.tabRecipes, icon: "search" },
     { id: "planner", label: t.tabPlanner, icon: "calendar" },
     { id: "shopping", label: t.tabShopping, icon: "list" },
+    { id: "archive", label: t.tabArchive, icon: "book" },
   ];
   return (
     <nav className="tabs" aria-label={t.navLabel}>
@@ -722,7 +726,9 @@ function App() {
       <TopBar lang={lang} onToggleLang={toggleLang} />
       <Tabs lang={lang} view={view} onChange={setView} />
       <div id="content">
-        {view === "planner" ? (
+        {view === "archive" ? (
+          <ArchiveView lang={lang} />
+        ) : view === "planner" ? (
           <Planner lang={lang} />
         ) : view === "shopping" ? (
           <Shopping lang={lang} onNavigate={setView} />
