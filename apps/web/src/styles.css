@@ -498,3 +498,36 @@ dialog.sheet::backdrop { background: rgb(38 53 45 / 0.55); }
 .shop-have > summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
 .shop-have .shop-name { flex: 1; }
 .shop-list li > .btn-xs { flex: none; }
+
+
+/* ---------- Public historical recipe archive ---------- */
+.archive-view { padding-block: var(--s-5); }
+.archive-intro { color: var(--ink-muted); margin-block-start: var(--s-2); max-width: 48rem; }
+.archive-count { font-size: 1.5rem; font-weight: 900; color: var(--olive); white-space: nowrap; }
+.archive-warning {
+  margin-block: var(--s-4); padding: var(--s-4); border: 1.5px solid #b98236;
+  border-inline-start-width: 5px; border-radius: var(--r-md); background: #fff6e8; color: #553711;
+}
+.archive-warning p { margin-block-start: var(--s-2); }
+.archive-search { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-4); }
+.archive-search input {
+  flex: 1 1 240px; min-width: 0; min-height: var(--tap); padding-inline: var(--s-3);
+  border: 1.5px solid var(--line-strong); border-radius: var(--r-md); font: inherit; background: var(--white);
+}
+.archive-grid { display: grid; grid-template-columns: 1fr; gap: var(--s-3); }
+.archive-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); padding: var(--s-4); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-lg); }
+.archive-card h2 { font-size: 1.125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.archive-card .btn { margin-block-start: auto; }
+.archive-meta, .archive-status { color: var(--ink-muted); font-size: .9rem; }
+.archive-detail { margin-block-start: var(--s-4); }
+.archive-detail h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin-block: var(--s-3); }
+.archive-detail h3 { margin-block: var(--s-5) var(--s-2); }
+.archive-lines { padding-inline-start: 1.5rem; }
+.archive-lines li { padding-block: var(--s-2); border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.archive-steps li { padding-inline-start: var(--s-2); }
+.archive-source { margin-block-start: var(--s-5); color: var(--ink-muted); overflow-wrap: anywhere; }
+.archive-source a { color: var(--olive); text-underline-offset: 3px; font-weight: 800; }
+.archive-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); margin-block: var(--s-5); }
+.archive-pagination span { font-weight: 700; color: var(--ink-muted); }
+@media (min-width: 600px) { .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
