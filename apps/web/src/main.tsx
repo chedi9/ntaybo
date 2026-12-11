@@ -1,13 +1,23 @@
-import { FormEvent, StrictMode, useEffect, useState } from "react";
+import "@fontsource-variable/nunito-sans/wght.css";
+import "@fontsource-variable/noto-sans-arabic/wght.css";
+import { FormEvent, ReactNode, StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, Candidate, RecipeDetail, RecipeMatch } from "./lib/api";
+import { Planner } from "./Planner";
+import { Shopping } from "./Shopping";
+import { Alt, Icon, IconName, Lang, Num, otherLang } from "./ui";
 import "./styles.css";
-
-type Lang = "fr" | "ar";
 
 const COPY = {
   fr: {
+    skip: "Aller au contenu",
+    min: "min",
+    navLabel: "Navigation principale",
+    tabRecipes: "Recettes",
+    tabPlanner: "Planificateur",
+    tabShopping: "Courses",
     langSwitch: "عربي",
+    langSwitchLabel: "Passer en arabe",
     signIn: "Se connecter",
     eyebrow: "Ton assistant cuisine, version tunisienne",
     heroTitle1: "Qu'est-ce qu'on",
@@ -15,45 +25,49 @@ const COPY = {
     heroTitle2: "aujourd'hui ?",
     heroText:
       "Écris ce que tu as dans ta cuisine, en français ou en arabe. On vérifie ensemble les ingrédients avant de chercher.",
+    howSteps: ["Écris ce que tu as", "Confirme les ingrédients", "Choisis une recette"],
     ingredientsLabel: "Mes ingrédients",
     placeholder: "Ex. J'ai des pommes de terre, des œufs et un peu de harissa…",
     analyzing: "Analyse…",
-    findRecipes: "Trouver mes recettes →",
+    findRecipes: "Trouver mes recettes",
     apiError: "Impossible de contacter l'API. Réessaie dans un instant.",
     matchError: "La recherche de recettes a échoué. Réessaie dans un instant.",
     recipeError: "Impossible de charger cette recette.",
-    step2: "Étape 2",
+    stepWord: "Étape",
     confirmTitle: "On a bien compris ?",
     selectedCount: (n: number) => `${n} sélectionné${n > 1 ? "s" : ""}`,
     confirmIntro: "Décoche ce qui ne correspond pas, puis lance la recherche.",
     searching: "Recherche…",
-    seeRecipes: "Voir les recettes →",
+    seeRecipes: "Voir les recettes",
     resultsEyebrow: "Résultats",
     resultsTitle: "Ce que tu peux cuisiner",
     editIngredients: "Modifier mes ingrédients",
     emptyTitle: "Pas encore de recette",
     emptyText: "Essaie d'ajouter un ingrédient ou d'écrire une description différente.",
+    cookNow: "Tu peux cuisiner maintenant",
     almostReady: "Presque prêt",
+    coverage: (pct: number) => `${pct} % des ingrédients`,
     discoverEyebrow: "À découvrir",
     discoverTitle: "Selon ton envie",
     categories: ["Rapide", "Tunisien", "Petit budget", "Desserts"],
     categorySlugs: ["quick_meals", "traditional", "budget_friendly", "desserts"],
-    allergenLabel: "Exclure des allergènes :",
+    allergenLabel: "Exclure des allergènes",
     allergens: [
       { id: "eggs", label: "Œufs" },
       { id: "fish", label: "Poisson" },
       { id: "dairy", label: "Lait" },
       { id: "gluten", label: "Gluten" },
     ],
-    addIngredientPlaceholder: "Ajouter un ingrédient (ex. poivron)…",
+    addIngredientLabel: "Ajouter un ingrédient",
+    addIngredientPlaceholder: "Ex. poivron",
     addIngredientBtn: "Ajouter",
     easy: "Facile",
     medium: "Moyen",
     hard: "Difficile",
     toAdd: "À ajouter :",
     servings: "portions",
-    viewRecipe: "Voir la recette →",
-    backResults: "← Retour aux résultats",
+    viewRecipe: "Voir la recette",
+    backResults: "Retour aux résultats",
     verifiedRecipe: "Recette vérifiée",
     ingredientsHeading: "Ingrédients",
     prepHeading: "Préparation",
@@ -62,17 +76,25 @@ const COPY = {
     cookModeEyebrow: "Mode cuisine",
     cookModeTitle: "On cuisine ensemble, étape par étape.",
     cookModeText: "Garde l'écran ouvert et avance à ton rythme.",
-    startCooking: "Commencer à cuisiner →",
+    startCooking: "Commencer à cuisiner",
     videoAvailable: "Vidéo disponible :",
     watchVideo: "Voir la vidéo",
-    exitCooking: "← Quitter le mode cuisine",
-    timerHint: (m: number) => `⏱ Environ ${m} minutes`,
-    prevStep: "← Précédente",
-    nextStep: "Étape suivante →",
-    finishRecipe: "Terminer la recette ✓",
+    exitCooking: "Quitter le mode cuisine",
+    timerHint: (m: number) => `Environ ${m} minutes`,
+    prevStep: "Précédente",
+    nextStep: "Étape suivante",
+    finishRecipe: "Terminer la recette",
+    footerNote: "Prix estimés, à titre indicatif.",
   },
   ar: {
+    skip: "انتقل إلى المحتوى",
+    min: "دق",
+    navLabel: "التنقّل الرئيسي",
+    tabRecipes: "الوصفات",
+    tabPlanner: "المخطّط",
+    tabShopping: "المشتريات",
     langSwitch: "FR",
+    langSwitchLabel: "التبديل إلى الفرنسية",
     signIn: "تسجيل الدخول",
     eyebrow: "مساعدك في المطبخ، على الطريقة التونسية",
     heroTitle1: "شنوّة باش",
@@ -80,45 +102,49 @@ const COPY = {
     heroTitle2: "اليوم؟",
     heroText:
       "اكتب المكوّنات اللي عندك في الكوجينة بالعربي ولا بالفرنسي، ونثبّتو مع بعضنا قبل ما نطلّعو الوصفات.",
+    howSteps: ["اكتب شنوّة عندك", "ثبّت المكوّنات", "اختار وصفة"],
     ingredientsLabel: "مكوّناتي",
     placeholder: "مثال: عندي بطاطا وعظم وشوية هريسة…",
     analyzing: "جاري التحليل…",
-    findRecipes: "ابحث عن الوصفات ←",
+    findRecipes: "ابحث عن الوصفات",
     apiError: "تعذّر الاتصال بالخادم. حاول مرة أخرى بعد لحظة.",
     matchError: "تعذّر البحث عن الوصفات. حاول مرة أخرى.",
     recipeError: "تعذّر تحميل هذه الوصفة.",
-    step2: "المرحلة 2",
+    stepWord: "المرحلة",
     confirmTitle: "فهمناك بالصحيح؟",
     selectedCount: (n: number) => `${n} مختار`,
     confirmIntro: "انحي اللي ما عندكش، وبعدها ابدأ البحث.",
     searching: "جاري البحث…",
-    seeRecipes: "عرض الوصفات ←",
+    seeRecipes: "عرض الوصفات",
     resultsEyebrow: "النتائج",
     resultsTitle: "شنوّة تنجم تطيّب",
     editIngredients: "تعديل المكوّنات",
     emptyTitle: "ما فمّاش وصفة حالياً",
     emptyText: "جرّب تزيد مكوّن ولا تكتب وصف مختلف.",
+    cookNow: "تنجم تطيّب توّا",
     almostReady: "قريب برشا",
+    coverage: (pct: number) => `${pct}% من المكوّنات`,
     discoverEyebrow: "اكتشف",
     discoverTitle: "حسب ذوقك",
     categories: ["سريع", "تونسي", "اقتصادي", "حلويات"],
     categorySlugs: ["quick_meals", "traditional", "budget_friendly", "desserts"],
-    allergenLabel: "استبعاد الحساسية:",
+    allergenLabel: "استبعاد الحساسية",
     allergens: [
       { id: "eggs", label: "عظم / بيض" },
       { id: "fish", label: "حوت / سمك" },
       { id: "dairy", label: "حليب / أجبان" },
       { id: "gluten", label: "غلوتين" },
     ],
-    addIngredientPlaceholder: "زيد مكوّن (مثال: فلفل)…",
+    addIngredientLabel: "زيد مكوّن",
+    addIngredientPlaceholder: "مثال: فلفل",
     addIngredientBtn: "إضافة",
     easy: "سهل",
     medium: "متوسط",
     hard: "صعب",
     toAdd: "ناقصك:",
     servings: "حصص",
-    viewRecipe: "شوف الوصفة ←",
-    backResults: "→ الرجوع للنتائج",
+    viewRecipe: "شوف الوصفة",
+    backResults: "الرجوع للنتائج",
     verifiedRecipe: "وصفة مراجعة",
     ingredientsHeading: "المكوّنات",
     prepHeading: "طريقة التحضير",
@@ -127,16 +153,19 @@ const COPY = {
     cookModeEyebrow: "وضع الطبخ",
     cookModeTitle: "نطيبو مع بعضنا، خطوة بخطوة.",
     cookModeText: "خلّي الشاشة محلولة وامشي على راحتك.",
-    startCooking: "ابدأ الطبخ ←",
+    startCooking: "ابدأ الطبخ",
     videoAvailable: "فيديو متوفّر:",
     watchVideo: "مشاهدة الفيديو",
-    exitCooking: "→ الخروج من وضع الطبخ",
-    timerHint: (m: number) => `⏱ حوالي ${m} دقائق`,
-    prevStep: "→ السابقة",
-    nextStep: "الخطوة التالية ←",
-    finishRecipe: "إتمام الوصفة ✓",
+    exitCooking: "الخروج من وضع الطبخ",
+    timerHint: (m: number) => `حوالي ${m} دقائق`,
+    prevStep: "السابقة",
+    nextStep: "الخطوة التالية",
+    finishRecipe: "إتمام الوصفة",
+    footerNote: "الأسعار تقديرية، للإرشاد فقط.",
   },
 } as const;
+
+const CATEGORY_ICONS: IconName[] = ["bolt", "pin", "wallet", "cupcake"];
 
 function formatDifficulty(difficulty: string, lang: Lang): string {
   const t = COPY[lang];
@@ -146,51 +175,154 @@ function formatDifficulty(difficulty: string, lang: Lang): string {
   return difficulty;
 }
 
+
+function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }) {
+  const t = COPY[lang];
+  return (
+    <header className="topbar">
+      <a className="brand" href="/" aria-label="Ntaybo">
+        {/* Approved horizontal lockup, derived from "ntaybo logo/Primary Logo.png" (crop + transparent backdrop only) */}
+        <img src="/brand/ntaybo-logo-horizontal.svg" alt="Ntaybo" width={900} height={367} />
+      </a>
+      <div className="nav-actions">
+        <button
+          type="button"
+          className="btn btn-text"
+          onClick={onToggleLang}
+          aria-label={t.langSwitchLabel}
+          lang={otherLang(lang)}
+        >
+          <Icon name="globe" />
+          {t.langSwitch}
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm">
+          {t.signIn}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+type View = "recipes" | "planner" | "shopping";
+
+function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (view: View) => void }) {
+  const t = COPY[lang];
+  const items: Array<{ id: View; label: string; icon: IconName }> = [
+    { id: "recipes", label: t.tabRecipes, icon: "search" },
+    { id: "planner", label: t.tabPlanner, icon: "calendar" },
+    { id: "shopping", label: t.tabShopping, icon: "list" },
+  ];
+  return (
+    <nav className="tabs" aria-label={t.navLabel}>
+      {items.map((item) => (
+        <button
+          type="button"
+          key={item.id}
+          className="tab"
+          aria-current={view === item.id ? "page" : undefined}
+          onClick={() => onChange(item.id)}
+        >
+          <Icon name={item.icon} />
+          {item.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <span lang="en" dir="ltr">
+        <strong>Ntaybo</strong> — Make every meal count.
+      </span>
+    </footer>
+  );
+}
+
 function RecipeCard({
   recipe,
   lang,
+  showCoverage,
   onOpen,
 }: {
   recipe: RecipeMatch;
   lang: Lang;
+  showCoverage: boolean;
   onOpen: (id: string) => void;
 }) {
   const t = COPY[lang];
   const primaryTitle = lang === "ar" ? recipe.title_ar : recipe.title_fr;
   const secondaryTitle = lang === "ar" ? recipe.title_fr : recipe.title_ar;
-  const missingNames = recipe.missing_ingredients
-    .map((item) => (lang === "ar" ? item.name_ar : item.name_fr))
-    .join("، ");
+  const pct = Math.round(recipe.coverage * 100);
 
   return (
     <article className="recipe-card">
-      <div className="recipe-icon">🍲</div>
-      <div className="recipe-content">
-        <p className="recipe-kicker">
-          {recipe.total_minutes} min · {formatDifficulty(recipe.difficulty, lang)}
-        </p>
-        <h3>{primaryTitle}</h3>
-        <p className="recipe-ar" dir={lang === "ar" ? "ltr" : "rtl"}>
-          {secondaryTitle}
-        </p>
-        <p className="recipe-explanation">{recipe.explanation}</p>
-        {recipe.missing_ingredients.length > 0 && (
-          <p className="missing">
-            {t.toAdd} {missingNames}
-          </p>
-        )}
-        <div className="recipe-meta">
-          <span>
-            {recipe.default_servings} {t.servings}
+      <div className="meta-row">
+        <span className="meta-chip">
+          <Icon name="clock" />
+          <Num>
+            {recipe.total_minutes} {t.min}
+          </Num>
+        </span>
+        <span className="meta-chip">
+          <Icon name="level" />
+          {formatDifficulty(recipe.difficulty, lang)}
+        </span>
+        <span className="meta-chip">
+          <Icon name="users" />
+          {recipe.default_servings} {t.servings}
+        </span>
+        {recipe.estimated_cost_tnd != null && (
+          <span className="meta-chip">
+            <Icon name="wallet" />
+            <Num>≈ {recipe.estimated_cost_tnd.toFixed(1)} TND</Num>
           </span>
-          {recipe.estimated_cost_tnd != null && (
-            <span>≈ {recipe.estimated_cost_tnd.toFixed(1)} TND</span>
-          )}
-        </div>
-        <button className="recipe-link" onClick={() => onOpen(recipe.recipe_id)}>
-          {t.viewRecipe}
-        </button>
+        )}
       </div>
+      <div>
+        <h3>{primaryTitle}</h3>
+        <p className="recipe-sub">
+          <Alt lang={lang}>{secondaryTitle}</Alt>
+        </p>
+      </div>
+      {recipe.explanation && (
+        <p className="recipe-explanation" dir="auto">
+          {recipe.explanation}
+        </p>
+      )}
+      {showCoverage && (
+        <div className="coverage">
+          <div className="coverage-label">
+            <span>{t.coverage(pct)}</span>
+          </div>
+          <div
+            className="meter"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-label={t.coverage(pct)}
+          >
+            <span style={{ inlineSize: `${pct}%` }} />
+          </div>
+        </div>
+      )}
+      {recipe.missing_ingredients.length > 0 && (
+        <div className="missing">
+          <span>{t.toAdd}</span>
+          {recipe.missing_ingredients.map((item) => (
+            <span className="chip-missing" key={item.ingredient_id}>
+              <Icon name="plus" />
+              {lang === "ar" ? item.name_ar : item.name_fr}
+            </span>
+          ))}
+        </div>
+      )}
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpen(recipe.recipe_id)}>
+        {t.viewRecipe}
+        <Icon name="arrow" />
+      </button>
     </article>
   );
 }
@@ -210,51 +342,71 @@ function RecipeDetailView({
   const primaryTitle = lang === "ar" ? recipe.title_ar : recipe.title_fr;
   const secondaryTitle = lang === "ar" ? recipe.title_fr : recipe.title_ar;
   const description = lang === "ar" ? recipe.description_ar : recipe.description_fr;
+  const video = recipe.videos?.[0];
+  const videoUrl = video?.youtube_url ?? video?.url;
 
   return (
     <section className="detail-page">
-      <button className="back-link" onClick={onBack}>
+      <button type="button" className="btn btn-text" onClick={onBack}>
+        <Icon name="chevron" />
         {t.backResults}
       </button>
       <div className="detail-hero">
-        <div>
-          <p className="eyebrow">
-            {t.verifiedRecipe} · {recipe.source_name ?? "Ntaybo"}
-          </p>
-          <h2>{primaryTitle}</h2>
-          <p className="recipe-ar" dir={lang === "ar" ? "ltr" : "rtl"}>
-            {secondaryTitle}
-          </p>
-          <p className="detail-description">{description}</p>
-          <div className="detail-stats">
-            <span>⏱ {recipe.prep_minutes + recipe.cook_minutes} min</span>
-            <span>
-              👥 {recipe.default_servings} {t.servings}
+        <p className="verified">
+          <Icon name="checkCircle" />
+          {t.verifiedRecipe} · {recipe.source_name ?? "Ntaybo"}
+        </p>
+        <h2>{primaryTitle}</h2>
+        <p className="recipe-sub">
+          <Alt lang={lang}>{secondaryTitle}</Alt>
+        </p>
+        <p className="detail-description">{description}</p>
+        <div className="detail-stats">
+          <span className="meta-chip">
+            <Icon name="clock" />
+            <Num>
+              {recipe.prep_minutes + recipe.cook_minutes} {t.min}
+            </Num>
+          </span>
+          <span className="meta-chip">
+            <Icon name="users" />
+            {recipe.default_servings} {t.servings}
+          </span>
+          <span className="meta-chip">
+            <Icon name="level" />
+            {formatDifficulty(recipe.difficulty, lang)}
+          </span>
+          {recipe.estimated_cost_tnd != null && (
+            <span className="meta-chip">
+              <Icon name="wallet" />
+              <Num>≈ {recipe.estimated_cost_tnd.toFixed(1)} TND</Num>
             </span>
-            <span>◎ {formatDifficulty(recipe.difficulty, lang)}</span>
-            {recipe.estimated_cost_tnd != null && (
-              <span>≈ {recipe.estimated_cost_tnd.toFixed(1)} TND</span>
-            )}
-          </div>
+          )}
         </div>
-        <div className="detail-bowl">🍲</div>
+        {recipe.estimated_cost_tnd != null && recipe.cost_note && (
+          <p className="cost-note" dir="auto">
+            {recipe.cost_note}
+          </p>
+        )}
       </div>
       <div className="detail-columns">
-        <div>
+        <div className="card">
           <h3>{t.ingredientsHeading}</h3>
           <ul className="ingredient-list">
             {recipe.ingredients.map((item) => (
               <li key={`${item.ingredient_id}-${item.quantity}`}>
-                <span>
-                  {item.quantity} {item.unit}
+                <span className="qty">
+                  <Num>
+                    {item.quantity} {item.unit}
+                  </Num>
                 </span>
                 <strong>{item.ingredient_id.replace("ing_", "").replaceAll("_", " ")}</strong>
-                {item.is_optional && <small>{t.optional}</small>}
+                {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
               </li>
             ))}
           </ul>
         </div>
-        <div>
+        <div className="card">
           <h3>{t.prepHeading}</h3>
           <ol className="step-list">
             {recipe.steps.map((step) => (
@@ -262,26 +414,40 @@ function RecipeDetailView({
                 <span className="step-number">{step.step_number}</span>
                 <div>
                   <p>{lang === "ar" ? step.instruction_ar : step.instruction_fr}</p>
-                  {step.duration_minutes != null && <small>{t.approxMin(step.duration_minutes)}</small>}
+                  {step.duration_minutes != null && (
+                    <small>
+                      <Icon name="clock" />
+                      {t.approxMin(step.duration_minutes)}
+                    </small>
+                  )}
                 </div>
               </li>
             ))}
           </ol>
         </div>
       </div>
-      <div className="cook-callout">
+      <div className="cook-callout on-dark">
         <div>
           <p className="eyebrow">{t.cookModeEyebrow}</p>
           <h3>{t.cookModeTitle}</h3>
           <p>{t.cookModeText}</p>
         </div>
-        <button className="primary-button" onClick={onCook}>
+        <button type="button" className="btn btn-primary btn-lg" onClick={onCook}>
           {t.startCooking}
+          <Icon name="arrow" />
         </button>
       </div>
-      {recipe.videos && recipe.videos.length > 0 && (
+      {video && (
         <div className="video-note">
-          🎥 {t.videoAvailable} {recipe.videos[0].title ?? t.watchVideo}
+          <Icon name="play" />
+          <span>
+            {t.videoAvailable} {video.title ?? t.watchVideo}
+          </span>
+          {videoUrl && (
+            <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+              {t.watchVideo}
+            </a>
+          )}
         </div>
       )}
     </section>
@@ -300,47 +466,74 @@ function CookingMode({
   const t = COPY[lang];
   const [step, setStep] = useState(0);
   const current = recipe.steps[step];
+
+  if (!current) {
+    return (
+      <section className="cooking-mode">
+        <button type="button" className="btn btn-text" onClick={onExit}>
+          <Icon name="chevron" />
+          {t.exitCooking}
+        </button>
+      </section>
+    );
+  }
+
   const primaryInstruction = lang === "ar" ? current.instruction_ar : current.instruction_fr;
   const secondaryInstruction = lang === "ar" ? current.instruction_fr : current.instruction_ar;
 
   return (
     <section className="cooking-mode">
       <div className="cooking-top">
-        <button className="back-link" onClick={onExit}>
+        <button type="button" className="btn btn-text" onClick={onExit}>
+          <Icon name="chevron" />
           {t.exitCooking}
         </button>
-        <span>
+        <span className="cooking-count" aria-live="polite">
           {step + 1} / {recipe.steps.length}
         </span>
       </div>
-      <div className="progress-track">
-        <span style={{ width: `${((step + 1) / recipe.steps.length) * 100}%` }} />
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={recipe.steps.length}
+        aria-valuenow={step + 1}
+        aria-label={lang === "ar" ? recipe.title_ar : recipe.title_fr}
+      >
+        <span style={{ inlineSize: `${((step + 1) / recipe.steps.length) * 100}%` }} />
       </div>
       <div className="cooking-card">
         <p className="eyebrow">{lang === "ar" ? recipe.title_ar : recipe.title_fr}</p>
         <div className="cooking-step-number">{current.step_number}</div>
         <h2>{primaryInstruction}</h2>
-        <p className="recipe-ar cooking-ar" dir={lang === "ar" ? "ltr" : "rtl"}>
-          {secondaryInstruction}
+        <p className="cooking-ar">
+          <Alt lang={lang}>{secondaryInstruction}</Alt>
         </p>
         {current.duration_minutes != null && (
-          <div className="timer-hint">{t.timerHint(current.duration_minutes)}</div>
+          <div className="timer-hint">
+            <Icon name="clock" />
+            {t.timerHint(current.duration_minutes)}
+          </div>
         )}
         <div className="cooking-actions">
           <button
-            className="secondary-button"
+            type="button"
+            className="btn btn-secondary btn-lg"
             onClick={() => setStep((value) => Math.max(0, value - 1))}
             disabled={step === 0}
           >
+            <Icon name="chevron" />
             {t.prevStep}
           </button>
           {step < recipe.steps.length - 1 ? (
-            <button className="primary-button" onClick={() => setStep((value) => value + 1)}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => setStep((value) => value + 1)}>
               {t.nextStep}
+              <Icon name="arrow" />
             </button>
           ) : (
-            <button className="primary-button" onClick={onExit}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={onExit}>
               {t.finishRecipe}
+              <Icon name="check" />
             </button>
           )}
         </div>
@@ -351,12 +544,14 @@ function CookingMode({
 
 function App() {
   const [lang, setLang] = useState<Lang>("fr");
+  const [view, setView] = useState<View>("recipes");
   const [text, setText] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [excludedAllergens, setExcludedAllergens] = useState<string[]>([]);
   const [manualQuery, setManualQuery] = useState("");
   const [results, setResults] = useState<{ now: RecipeMatch[]; soon: RecipeMatch[] } | null>(null);
+  const [resultsMode, setResultsMode] = useState<"match" | "browse">("match");
   const [detail, setDetail] = useState<RecipeDetail | null>(null);
   const [cooking, setCooking] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -396,6 +591,7 @@ function App() {
     setError("");
     try {
       const data = await api.matchRecipes(selected, excludedAllergens);
+      setResultsMode("match");
       setResults({ now: data.you_can_cook_now, soon: data.almost_ready });
     } catch {
       setError(t.matchError);
@@ -422,6 +618,7 @@ function App() {
         missing_ingredients: [],
         explanation: "",
       }));
+      setResultsMode("browse");
       setResults({ now: mapped, soon: [] });
     } catch {
       setError(t.matchError);
@@ -485,25 +682,11 @@ function App() {
     );
   }
 
-  const topbar = (
-    <nav className="topbar">
-      <div className="brand">
-        <span className="brand-mark">✦</span> ntaybo
-      </div>
-      <div className="nav-actions">
-        <button type="button" className="language" onClick={toggleLang}>
-          {t.langSwitch}
-        </button>
-        <button type="button" className="ghost-button">
-          {t.signIn}
-        </button>
-      </div>
-    </nav>
-  );
+  const dir = lang === "ar" ? "rtl" : "ltr";
 
   if (cooking && detail) {
     return (
-      <main className="page-shell" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <main className="page-shell" id="main" dir={dir} tabIndex={-1}>
         <CookingMode recipe={detail} lang={lang} onExit={() => setCooking(false)} />
       </main>
     );
@@ -511,188 +694,283 @@ function App() {
 
   if (detail) {
     return (
-      <main className="page-shell" dir={lang === "ar" ? "rtl" : "ltr"}>
-        {topbar}
-        <RecipeDetailView
-          recipe={detail}
-          lang={lang}
-          onBack={() => setDetail(null)}
-          onCook={() => setCooking(true)}
-        />
+      <main className="page-shell" id="main" dir={dir} tabIndex={-1}>
+        <a className="skip-link" href="#content">
+          {t.skip}
+        </a>
+        <TopBar lang={lang} onToggleLang={toggleLang} />
+        <div id="content">
+          <RecipeDetailView
+            recipe={detail}
+            lang={lang}
+            onBack={() => setDetail(null)}
+            onCook={() => setCooking(true)}
+          />
+        </div>
+        <Footer />
       </main>
     );
   }
 
+  const showGroupHeadings = resultsMode === "match";
+
   return (
-    <main className="page-shell" dir={lang === "ar" ? "rtl" : "ltr"}>
-      {topbar}
-      <section className="hero compact-hero">
-        <div className="hero-copy">
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1>
-            {t.heroTitle1}
-            <br />
-            <em>{t.heroTitleEm}</em> {t.heroTitle2}
-          </h1>
-          <p className="hero-text">{t.heroText}</p>
+    <main className="page-shell" id="main" dir={dir} tabIndex={-1}>
+      <a className="skip-link" href="#content">
+        {t.skip}
+      </a>
+      <TopBar lang={lang} onToggleLang={toggleLang} />
+      <Tabs lang={lang} view={view} onChange={setView} />
+      <div id="content">
+        {view === "planner" ? (
+          <Planner lang={lang} />
+        ) : view === "shopping" ? (
+          <Shopping lang={lang} onNavigate={setView} />
+        ) : (
+        <>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="eyebrow">{t.eyebrow}</p>
+            <h1 id="hero-title">
+              {t.heroTitle1} <em>{t.heroTitleEm}</em> {t.heroTitle2}
+            </h1>
+            <p className="hero-text">{t.heroText}</p>
+          </div>
           <form className="ingredient-form" onSubmit={parseIngredients}>
-            <label htmlFor="ingredients">{t.ingredientsLabel}</label>
+            <label className="field-label" htmlFor="ingredients">
+              {t.ingredientsLabel}
+            </label>
             <textarea
               id="ingredients"
+              className="textarea"
               value={text}
               onChange={(event) => setText(event.target.value)}
               placeholder={t.placeholder}
-              rows={3}
+              rows={4}
             />
-            <button className="primary-button" disabled={loading || !text.trim()}>
+            <button className="btn btn-primary btn-lg btn-block" disabled={loading || !text.trim()}>
               {loading ? t.analyzing : t.findRecipes}
+              {!loading && <Icon name="arrow" />}
             </button>
           </form>
-        </div>
-        <div className="hero-orbit" aria-hidden="true">
-          <div className="dish">🍲</div>
-          <span className="floating-card card-one">🍅 {lang === "ar" ? "طماطم" : "tomate"}</span>
-          <span className="floating-card card-two">🌶️ {lang === "ar" ? "هريسة" : "harissa"}</span>
-          <span className="floating-card card-three">🥚 {lang === "ar" ? "عظم" : "œuf"}</span>
-        </div>
-      </section>
-      {error && (
-        <div className="error-banner" role="alert">
-          {error}
-        </div>
-      )}
-      {candidates.length > 0 && (
-        <section className="confirmation panel">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t.step2}</p>
-              <h2>{t.confirmTitle}</h2>
-            </div>
-            <span className="count-badge">{t.selectedCount(selected.length)}</span>
+          <ol className="steps" aria-hidden="false">
+            {t.howSteps.map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ol>
+        </section>
+
+        {error && (
+          <div className="error-banner" role="alert">
+            <Icon name="alert" />
+            <span>{error}</span>
           </div>
-          <p className="panel-intro">{t.confirmIntro}</p>
-          <div className="candidate-grid">
-            {candidates.map((candidate) => (
+        )}
+
+        {candidates.length > 0 && (
+          <section className="panel" aria-labelledby="confirm-title">
+            <div className="panel-head">
+              <div>
+                <p className="step-tag">
+                  <b>2</b>
+                  {t.stepWord}
+                </p>
+                <h2 id="confirm-title">{t.confirmTitle}</h2>
+              </div>
+              <span className="count-badge" aria-live="polite">
+                <Icon name="check" />
+                {t.selectedCount(selected.length)}
+              </span>
+            </div>
+            <p className="panel-intro">{t.confirmIntro}</p>
+            <div className="chip-grid">
+              {candidates.map((candidate) => {
+                const isSelected = selected.includes(candidate.ingredient_id);
+                return (
+                  <button
+                    type="button"
+                    className={`candidate${isSelected ? " selected" : ""}`}
+                    key={candidate.ingredient_id}
+                    aria-pressed={isSelected}
+                    onClick={() => toggleCandidate(candidate.ingredient_id)}
+                  >
+                    <span className="tick">
+                      <Icon name="check" />
+                    </span>
+                    <span>
+                      <strong>{lang === "ar" ? candidate.name_ar : candidate.name_fr}</strong>
+                      <small>
+                        <Alt lang={lang}>{lang === "ar" ? candidate.name_fr : candidate.name_ar}</Alt>
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="add-row">
+              <div className="field">
+                <label className="field-label" htmlFor="manual-ingredient">
+                  {t.addIngredientLabel}
+                </label>
+                <input
+                  id="manual-ingredient"
+                  className="input"
+                  type="text"
+                  value={manualQuery}
+                  onChange={(e) => setManualQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addManualIngredient();
+                    }
+                  }}
+                  placeholder={t.addIngredientPlaceholder}
+                />
+              </div>
               <button
                 type="button"
-                className={`candidate ${selected.includes(candidate.ingredient_id) ? "selected" : ""}`}
-                key={candidate.ingredient_id}
-                onClick={() => toggleCandidate(candidate.ingredient_id)}
+                className="btn btn-secondary"
+                onClick={addManualIngredient}
+                disabled={loading || !manualQuery.trim()}
               >
-                <span className="check">
-                  {selected.includes(candidate.ingredient_id) ? "✓" : ""}
-                </span>
-                <span>
-                  <strong>{lang === "ar" ? candidate.name_ar : candidate.name_fr}</strong>
-                  <small dir={lang === "ar" ? "ltr" : "rtl"}>
-                    {lang === "ar" ? candidate.name_fr : candidate.name_ar}
-                  </small>
-                </span>
+                <Icon name="plus" />
+                {t.addIngredientBtn}
               </button>
-            ))}
-          </div>
-          <div className="candidate-grid" style={{ marginTop: "0.75rem" }}>
-            <input
-              type="text"
-              value={manualQuery}
-              onChange={(e) => setManualQuery(e.target.value)}
-              placeholder={t.addIngredientPlaceholder}
-              style={{ flex: 1, minWidth: "180px", padding: "0.5rem 0.75rem", borderRadius: "8px", border: "1px solid #d7d0c3" }}
-            />
-            <button type="button" className="secondary-button" onClick={addManualIngredient} disabled={loading || !manualQuery.trim()}>
-              {t.addIngredientBtn}
+            </div>
+            <fieldset className="allergens">
+              <legend>{t.allergenLabel}</legend>
+              <div className="pill-row">
+                {t.allergens.map((a) => {
+                  const on = excludedAllergens.includes(a.id);
+                  return (
+                    <button
+                      type="button"
+                      key={a.id}
+                      className="pill"
+                      aria-pressed={on}
+                      onClick={() => toggleAllergen(a.id)}
+                    >
+                      {on && <Icon name="check" />}
+                      {a.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              onClick={findRecipes}
+              disabled={loading || !selected.length}
+            >
+              {loading ? t.searching : t.seeRecipes}
+              {!loading && <Icon name="arrow" />}
             </button>
-          </div>
-          <div style={{ margin: "0.9rem 0" }}>
-            <p className="panel-intro" style={{ marginBottom: "0.4rem" }}>{t.allergenLabel}</p>
-            <div className="category-row">
-              {t.allergens.map((a) => (
+          </section>
+        )}
+
+        {results && (
+          <section className="section" aria-labelledby="results-title">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">{t.resultsEyebrow}</p>
+                <h2 id="results-title">{t.resultsTitle}</h2>
+              </div>
+              <button type="button" className="btn btn-text" onClick={() => setResults(null)}>
+                <Icon name="chevron" />
+                {t.editIngredients}
+              </button>
+            </div>
+            {results.now.length === 0 && results.soon.length === 0 ? (
+              <div className="empty-state">
+                <span className="badge-icon">
+                  <Icon name="search" />
+                </span>
+                <h3>{t.emptyTitle}</h3>
+                <p>{t.emptyText}</p>
+              </div>
+            ) : (
+              <>
+                {results.now.length > 0 && (
+                  <div className="result-group">
+                    {showGroupHeadings && (
+                      <h3 className="group-title">
+                        <span className="status-pill status-ready">
+                          <Icon name="checkCircle" />
+                          {t.cookNow}
+                        </span>
+                        <span className="visually-hidden">({results.now.length})</span>
+                      </h3>
+                    )}
+                    <div className="recipe-grid">
+                      {results.now.map((recipe) => (
+                        <RecipeCard
+                          recipe={recipe}
+                          lang={lang}
+                          key={recipe.recipe_id}
+                          showCoverage={showGroupHeadings}
+                          onOpen={openRecipe}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {results.soon.length > 0 && (
+                  <div className="result-group">
+                    <h3 className="group-title">
+                      <span className="status-pill status-almost">
+                        <Icon name="clock" />
+                        {t.almostReady}
+                      </span>
+                      <span className="visually-hidden">({results.soon.length})</span>
+                    </h3>
+                    <div className="recipe-grid">
+                      {results.soon.map((recipe) => (
+                        <RecipeCard
+                          recipe={recipe}
+                          lang={lang}
+                          key={recipe.recipe_id}
+                          showCoverage
+                          onOpen={openRecipe}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+
+        {!candidates.length && !results && (
+          <section className="section" aria-labelledby="discover-title">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">{t.discoverEyebrow}</p>
+                <h2 id="discover-title">{t.discoverTitle}</h2>
+              </div>
+            </div>
+            <div className="category-grid">
+              {t.categories.map((category, idx) => (
                 <button
                   type="button"
-                  key={a.id}
-                  className={`category-chip ${excludedAllergens.includes(a.id) ? "selected" : ""}`}
-                  style={excludedAllergens.includes(a.id) ? { background: "#1f4d3a", color: "#fff" } : undefined}
-                  onClick={() => toggleAllergen(a.id)}
+                  className="category-card"
+                  key={category}
+                  onClick={() => browseCategory(t.categorySlugs[idx])}
                 >
-                  {excludedAllergens.includes(a.id) ? "✓ " : ""}{a.label}
+                  <span className="badge-icon">
+                    <Icon name={CATEGORY_ICONS[idx]} />
+                  </span>
+                  {category}
                 </button>
               ))}
             </div>
-          </div>
-          <button
-            className="primary-button"
-            onClick={findRecipes}
-            disabled={loading || !selected.length}
-          >
-            {loading ? t.searching : t.seeRecipes}
-          </button>
-        </section>
-      )}
-      {results && (
-        <section className="results">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t.resultsEyebrow}</p>
-              <h2>{t.resultsTitle}</h2>
-            </div>
-            <button className="see-all" onClick={() => setResults(null)}>
-              {t.editIngredients}
-            </button>
-          </div>
-          {results.now.length === 0 && results.soon.length === 0 ? (
-            <div className="empty-state">
-              <span>🥣</span>
-              <h3>{t.emptyTitle}</h3>
-              <p>{t.emptyText}</p>
-            </div>
-          ) : (
-            <>
-              <div className="recipe-grid">
-                {results.now.map((recipe) => (
-                  <RecipeCard recipe={recipe} lang={lang} key={recipe.recipe_id} onOpen={openRecipe} />
-                ))}
-              </div>
-              {results.soon.length > 0 && (
-                <>
-                  <h3 className="subheading">{t.almostReady}</h3>
-                  <div className="recipe-grid">
-                    {results.soon.map((recipe) => (
-                      <RecipeCard
-                        recipe={recipe}
-                        lang={lang}
-                        key={recipe.recipe_id}
-                        onOpen={openRecipe}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </section>
-      )}
-      {!candidates.length && !results && (
-        <section className="discovery">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t.discoverEyebrow}</p>
-              <h2>{t.discoverTitle}</h2>
-            </div>
-          </div>
-          <div className="category-row">
-            {t.categories.map((category, idx) => (
-              <button
-                type="button"
-                className="category-chip"
-                key={category}
-                onClick={() => browseCategory(t.categorySlugs[idx])}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+        </>
+        )}
+      </div>
+      <Footer />
     </main>
   );
 }

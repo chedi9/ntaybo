@@ -211,3 +211,91 @@ python kitchen-data-factory/scripts/validate_ingredient_catalogue.py kitchen-dat
 ```
 
 The validator is expected to exit with code 2 while known collisions remain. That is intentional: the catalogue must not be enabled for automatic resolution until those collisions are reviewed and scoped.
+
+## 2026-12-10 — Web visual redesign (art direction v1.0)
+
+### Completed
+
+- Rebuilt `apps/web/src/styles.css` as a token-based design system from `ntaybo logo/NTAYBO_Moodboard_and_Art_Direction.txt`: palette (#F5C542 / #26352D / #FFF9E9 / #E89B32 / #6C956D / #FFFFFF), one radius scale, one spacing scale, visible focus states, reduced-motion support, and CSS logical properties so Arabic RTL is a true mirror.
+- Self-hosted fonts via `@fontsource-variable/nunito-sans` and `@fontsource-variable/noto-sans-arabic` (no third-party font requests; unicode-range subsets load on demand).
+- Restyled every screen in `apps/web/src/main.tsx` (home, ingredient confirmation, results, recipe detail, cooking mode) without changing state logic or API calls. Emoji icons replaced by one outline icon family; directional arrows are SVG and mirror in RTL; inputs now have visible labels; chips use `aria-pressed` and a check mark so state is not colour-only; results are grouped "cook now" vs "almost ready" with an ingredient-coverage meter; recipe cost shows `cost_note` when the API provides it.
+- Added web-ready logo assets in `apps/web/public/brand/`, derived from the approved PNGs in `ntaybo logo/` by cropping and removing the white backdrop only (no redraw, recolour or reshape). The source folder is unchanged.
+- Added favicon / apple-touch icons from the approved App Icon artwork.
+
+### Verification
+
+- `vite build` passes. With `@types/react` temporarily installed and `vite/client` types, `tsc --noEmit` reports 0 errors (the repo itself has no `@types/*`, so plain `tsc` already failed before this change).
+- Playwright (mocked API) rendered all screens in FR and AR at 390px and 1280px: no horizontal overflow, no console errors, both fonts load.
+- All text/background token pairs checked at WCAG AA (lowest: placeholder text 4.52:1).
+
+### Known gaps / follow-ups
+
+- Logo masters are raster only. The art direction asks for SVG masters (horizontal, stacked, symbol, wordmark, mono dark/white, reversed). Supply the original vector files; do not auto-trace.
+- No food photography exists in the repo, so recipe cards have no image slot yet. Add approved, rights-cleared photos before introducing one.
+- New copy (how-it-works steps, group headings, coverage label, footer note, labels) needs a native review in Arabic and French.
+- Recipe detail still derives ingredient names from `ingredient_id`; the API should return localized names.
+- Sign-in button is still a visual placeholder.
+
+## 2026-12-10 — Web meal planner screen (guest mode)
+
+### Completed
+
+- New `apps/web/src/Planner.tsx`: weekly calendar (Monday to Sunday) with breakfast, lunch and dinner per day; household presets (1 / 2 / 4 servings per meal); optional weekly budget target; cost summary; per-day cost; add, replace and remove one meal without touching the rest of the plan; "clear week" needs a second click to confirm.
+- Recipe picker is a native modal `<dialog>` (focus trap, Esc to close, focus returns to the slot), with search over French and Arabic titles. Recipes come from the existing `GET /api/v1/recipes`.
+- Cost = recipe estimate x household servings / recipe servings. The assumptions are shown on the screen, and the total is labelled partial (with a count) when some planned recipes have no estimate. Over-budget state uses an icon and text, not colour alone.
+- Plan persists in `localStorage` (`ntaybo.mealplan.v1`, versioned, validated on load) as the SDD allows for guests. Nothing is sent to a server.
+- Two tabs under the header (Recipes / Planner). Core recipe flow untouched.
+- Icons and bidi helpers moved to a shared `apps/web/src/ui.tsx`; added calendar, sun, moon, coffee, swap, x icons.
+
+### Verification
+
+- `vite build` passes; `tsc --noEmit` 0 errors (types installed temporarily, see previous entry).
+- 84 Playwright behaviour checks pass (FR/AR x phone/desktop, mocked API): fill / replace / remove, re-pricing on household change, over and remaining budget, partial-total warning, picker search, Esc + focus return, persistence across reload, two-step clear, no overflow, no console errors.
+
+### Open items
+
+- **Decision still open** in `docs/DECISIONS.md`: whether the meal planner ships in the pilot or the first post-pilot update. This screen is isolated (`Planner.tsx` plus the tab bar) so it can be hidden by removing the `Tabs` entry.
+- No backend: `/meal-plans` is not implemented, so plans are per-browser only and not migrated to accounts yet.
+- Not built yet from SDD 8.1 to 8.3: optional snacks, monthly view, cooking-time and dietary/allergen filters, pantry subtraction, auto-suggested plans, and the shopping list (needs localized ingredient names from the API).
+- New Arabic and French strings need native review.
+
+## 2026-12-10 — Web shopping list (guest mode)
+
+**Done**
+- Third tab "Courses / المشتريات" (`apps/web/src/Shopping.tsx`), reading the weekly plan from the shared `planStore.ts` (extracted from the planner so both screens use one storage key).
+- Aggregation in `shopping.ts` (pure, no UI): recipe quantities scaled to the household (qty × servings ÷ recipe servings), a recipe planned twice counts twice, optional ingredients hidden unless toggled.
+- Units: only exact conversions are merged (g/kg, ml/cl/dl/l). Other units are never guessed: an ingredient in two incompatible units shows both ("30 ml + 2 pcs"). Countable units round up.
+- Grouped by ingredient category, FR/AR names with the other language as a secondary line, pantry-staple and optional tags.
+- Check-off with progress, manual items, "uncheck all", copy list (unchecked items only), native share where the browser supports it. State persists in `localStorage` (`ntaybo.shopping.v1`).
+- No total is shown: the API has no per-ingredient price, and SDD §8.3 says to show a total only when price data is sufficient. The screen says so.
+
+**Verification**
+- `vite build` OK; `tsc` 0 errors (with temporary React/Vite types, as before).
+- Behaviour suite: 61 checks pass (aggregation maths, optional toggle, unavailable-recipe note, persistence after reload, clipboard content, empty state, FR/AR × mobile/desktop, no overflow, no console errors). Planner suite still 84/84.
+
+**Open**
+- `GET /recipes/{id}` is called once per distinct planned recipe; a batch endpoint would be better if plans get large.
+- Recipe detail still derives ingredient names from ids; the shopping list uses the ingredients endpoint, so it has proper FR/AR names.
+- Native-speaker review of the new FR/AR copy; no pantry subtraction yet (SDD "could").
+
+## 2026-12-10 — Shopping list follow-ups
+
+**Done**
+- `GET /api/v1/recipes/batch?ids=` (worker): one request instead of one per planned recipe. Verified against a local D1 with the real seed: unknown id dropped, empty ids → empty list, bad characters and >50 ids → 400, `GET /recipes/{id}` unchanged.
+- "Je l'ai / عندي" per ingredient: persistent in `ntaybo.shopping.v1` (`have`), moves the item to a collapsed "already at home" section, excluded from progress and from the copied text, reversible. Kept by ingredient id, so it carries across weeks.
+- `docs/COPY_REVIEW.md`: 178 FR/AR strings generated from source (screens, planner, shopping, units, categories) with a verdict column, for the native-speaker review. Generated, so regenerate it rather than editing it by hand.
+- Shopping-list Arabic moved from formal MSA to the same light Tunisian register as the planner and main screens; fixed 1-item plural in the "could not load" notice (FR and AR). The register choice is flagged in the review file for the reviewer to confirm.
+
+**Verification**
+- `vite build` OK, `tsc` 0 errors (with temporary types, as before).
+- Shopping suite 89/89 (adds: single batch request per load, have-it remove/persist/restore/copy exclusion); planner suite 84/84.
+
+**Open**
+- The native-speaker review itself still needs a person.
+- Have-it is per ingredient, not per quantity ("I have 2 of 4 eggs" is not modelled). Pantry-staple items are not auto-marked as "have".
+
+## 2026-12-10 — SVG logo files (traced)
+
+- Added `apps/web/public/brand/ntaybo-logo-horizontal.svg`, `ntaybo-symbol.svg`, `ntaybo-wordmark.svg`; the header now uses the horizontal SVG.
+- **These are auto-traced from the 1536×1024 PNG masters (VTracer), not designer masters.** Light/white pixels are keyed out so counters and the background are transparent; colours are the traced values, not snapped to the palette (greens/yellows are within a few % of the brand values). Small edge wobble is possible on very large prints.
+- The PNGs stay for favicon/app-icon use. Replace the SVGs with the designer's vector files when available; filenames can stay the same.

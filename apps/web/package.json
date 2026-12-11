@@ -12,14 +12,15 @@
     "d1:migrate:local": "wrangler d1 migrations apply ntaybo-db --local"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "typescript": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "typescript": "latest",
+    "vite": "latest",
     "wrangler": "latest"
   },
-  "devDependencies": {},
   "allowScripts": {
     "esbuild": true,
     "workerd": true

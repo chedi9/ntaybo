@@ -29,5 +29,7 @@ export const api = {
     const qs = category ? `?category=${encodeURIComponent(category)}` : "";
     return request<{ count: number; items: RecipeDetail[] }>(`/api/v1/recipes${qs}`);
   },
+  getRecipesBatch: (ids: string[]) =>
+    request<{ count: number; items: RecipeDetail[] }>(`/api/v1/recipes/batch?ids=${ids.map(encodeURIComponent).join(",")}`),
   getRecipe: (id: string) => request<RecipeDetail>(`/api/v1/recipes/${encodeURIComponent(id)}`),
 };
