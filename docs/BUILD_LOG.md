@@ -402,3 +402,33 @@ Known follow-up: public ingredient list/parser paths have been observed returnin
 ### Build-log interpretation
 
 The full v3 run generated local staging/report files only. No remote D1 rows were written, no migration was applied for the archive, and no production deploy was performed. Preserve the v3 report directory and do not overwrite it; future full runs should use a new versioned output directory or a timestamped backup.
+
+
+## 2026-12-11 — Local translation lab setup and model inventory
+
+### Completed
+
+- Created an isolated research workspace at `D:\\NtayboTranslationLab`.
+- Installed Python 3.11.9 (64-bit) in a dedicated virtual environment at `D:\\NtayboTranslationLab\\python-env`.
+- Installed and verified Argos Translate 1.11.0 and CTranslate2 4.9.2 in that environment.
+- Refreshed the official Argos package index and inspected direct English-to-French and English-to-Arabic package metadata.
+- Confirmed package candidates: `translate-en_fr` 1.9 (Argos 1.9.0) and `translate-en_ar` 1.0.
+- Saved the inventory to `D:\\NtayboTranslationLab\\reports\\argos_model_inventory.json`.
+
+### Hardware and execution decision
+
+- Test machine: Intel Core i7-4510U, 2 cores / 4 threads, 7.44 GB RAM; last reported available memory approximately 1.46 GB.
+- NVIDIA GeForce 820M has Compute Capability 2.1; current CTranslate2 prebuilt GPU backend requires 3.5 or newer. Benchmark on CPU only. Do not spend time configuring CUDA.
+- Run one language model at a time to limit memory pressure.
+
+### Verification and current status
+
+- Python 3.11.9, Argos 1.11.0, and CTranslate2 4.9.2 import/version checks passed.
+- Package index refresh and package inventory completed successfully (approximately 0.63 seconds).
+- No translation model package has been downloaded or installed yet.
+- No translation benchmark has been run.
+- No Ntaybo repository application code, dependencies, Cloudflare D1 data, or deployment was changed.
+
+### Next action
+
+Download and install the two direct Argos packages in the isolated lab, then run a small fixed recipe benchmark in English → French and English → Arabic separately. Record outputs, elapsed time, and memory observations; manually review quantities, units, terminology, cooking actions, and completeness. Keep all translations as drafts and do not process the full archive until the benchmark is accepted.
