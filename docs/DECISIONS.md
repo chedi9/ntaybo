@@ -53,3 +53,20 @@ Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account
 
  
 **Authoritative full-run report:** C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json. Companion files in the same directory: archive_recipes_staging_v3.csv, archive_unmatched_ingredients_v3.csv, and archive_collection_coverage_v3.csv. The headline report records the measured 70.16% mapping result.
+
+
+## D-013 — Local offline translation research (2026-12-11)
+
+**Decision:** Use Argos Translate with CTranslate2 as the first local/offline translation candidate for an isolated English → French and English → Arabic benchmark. Use CPU execution only on the current Windows test machine.
+
+**Rationale:** The isolated Python 3.11.9 environment has Argos Translate 1.11.0 and CTranslate2 4.9.2 installed. The official Argos package index exposes direct packages `translate-en_fr` 1.9 (Argos 1.9.0) and `translate-en_ar` 1.0. The NVIDIA GeForce 820M is Compute Capability 2.1, below the current CTranslate2 prebuilt GPU backend requirement, so GPU setup is not a viable use of time on this machine.
+
+**Scope/status:** Research and benchmarking only. Package index metadata has been inspected, but model files have not yet been downloaded or installed. No production implementation is approved by this decision.
+
+**Execution rules:**
+- Keep the lab isolated at `D:\\NtayboTranslationLab`; use its Python 3.11 virtual environment.
+- Test French and Arabic sequentially, not concurrently, because available RAM is limited.
+- Preserve source English and provenance; translations remain draft candidates pending review.
+- Do not translate the complete archive until a representative benchmark is reviewed.
+- No paid APIs, subscriptions, hosted services, billing activation, app changes, D1 writes, or deployment.
+- Translation is not ingredient identity validation, allergen review, or dietary safety verification.
