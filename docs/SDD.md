@@ -1001,3 +1001,16 @@ An 18-segment recipe sample was translated with Argos Translate 1.11.0 on CPU.
 ### 22.6 Next Arabic candidate
 
 Evaluate `ahmadsy/en-ar-distil-opus-mt` with its prebuilt CTranslate2 INT8 model files. Its model card reports 76.8M parameters, an approximately 84.3 MB artifact, and improved FLORES-200 scores over the base model. These upstream metrics do not prove recipe-domain quality. Re-run the same 18 segments, cap CPU threads to the available logical cores, and review all quantities, ingredient identities, negation, temperatures, and cooking verbs. Do not translate the full archive until this candidate passes a larger human-reviewed sample.
+
+## Translation quality gate — research-only requirement (2026-12-11)
+
+Machine translation is not an authoritative recipe source. Original English text and source provenance must remain immutable. Candidate French/Arabic outputs are drafts until reviewed; translation must never imply allergen or dietary safety.
+
+Two Arabic candidates have failed the same 18-segment recipe benchmark:
+- Argos English → Arabic: critical ingredient identity, quantity/unit, spice, and instruction errors.
+- `ahmadsy/en-ar-distil-opus-mt` (CTranslate2 INT8): chickpeas rendered as chicken/garbled terms, quantity/unit loss, corrupted ingredient names and cooking actions.
+
+A fast model is not acceptable if semantic fidelity fails. No bulk Arabic translation or production integration is allowed until a candidate passes a fixed benchmark and human review.
+
+The next implementation is a standalone offline evaluator that checks source/output coverage and preservation of numeric values, quantities/units, timings, temperatures, and negation, and emits auditable findings. Such deterministic checks are a safety gate, not a semantic translator or proof of correctness. It must remain isolated from public recipe serving and production storage.
+
