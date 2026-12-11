@@ -569,6 +569,81 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
   });
 }
 
+
+interface ArchiveRecipeRow {
+  id: string;
+  original_title: string;
+  source_name: string;
+  source_url: string | null;
+  source_license: string;
+  original_language: string | null;
+  mapped_ingredient_count: number;
+  ingredients_json: string;
+  steps_json: string;
+  visibility_status: string;
+}
+
+function parseArchiveJson(value: string): unknown[] {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function handleListArchiveRecipes(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const rawLimit = Number(url.searchParams.get("limit") ?? "24");
+  const rawOffset = Number(url.searchParams.get("offset") ?? "0");
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(50, Math.trunc(rawLimit))) : 24;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(100000, Math.trunc(rawOffset))) : 0;
+  const query = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
+  const where = "visibility_status = 'public' AND source_license = 'public-domain'";
+  const searchClause = query ? " AND original_title LIKE ?" : "";
+  const countStmt = env.DB.prepare(
+    `SELECT COUNT(*) AS total FROM archive_recipes WHERE ${where}${searchClause}`,
+  );
+  const listStmt = env.DB.prepare(
+    "SELECT id, original_title, source_name, source_url, source_license, original_language, mapped_ingredient_count " +
+      `FROM archive_recipes WHERE ${where}${searchClause} ORDER BY original_title COLLATE NOCASE ASC LIMIT ? OFFSET ?`,
+  );
+  const [countRow, rows] = await Promise.all([
+    (query ? countStmt.bind(`%${query}%`) : countStmt).first<{ total: number }>(),
+    (query ? listStmt.bind(`%${query}%`, limit, offset) : listStmt.bind(limit, offset)).all<ArchiveRecipeRow>(),
+  ]);
+  return jsonResponse({
+    total: countRow?.total ?? 0,
+    limit,
+    offset,
+    items: rows.results,
+  });
+}
+
+async function handleGetArchiveRecipe(recipeId: string, env: Env): Promise<Response> {
+  const id = recipeId.trim();
+  if (!id || id.length > 160 || !/^[a-z0-9_-]+$/i.test(id)) {
+    return jsonResponse({ error: "Invalid archive recipe ID." }, 400);
+  }
+  const row = await env.DB.prepare(
+    "SELECT id, original_title, source_name, source_url, source_license, original_language, " +
+      "mapped_ingredient_count, ingredients_json, steps_json " +
+      "FROM archive_recipes WHERE id = ? AND visibility_status = 'public' AND source_license = 'public-domain'",
+  ).bind(id).first<ArchiveRecipeRow>();
+  if (!row) return jsonResponse({ error: "Archive recipe not found." }, 404);
+  return jsonResponse({
+    id: row.id,
+    original_title: row.original_title,
+    source_name: row.source_name,
+    source_url: row.source_url,
+    source_license: row.source_license,
+    original_language: row.original_language,
+    mapped_ingredient_count: row.mapped_ingredient_count,
+    ingredients: parseArchiveJson(row.ingredients_json),
+    steps: parseArchiveJson(row.steps_json),
+  });
+}
+
 async function handleRecipeCategories(env: Env): Promise<Response> {
   const { results } = await env.DB.prepare(
     "SELECT DISTINCT category_id FROM recipe_category_links ORDER BY category_id ASC",
@@ -597,6 +672,13 @@ export default {
       }
       if (url.pathname === "/api/v1/ingredients/parse-text" && request.method === "POST") {
         return handleParseText(request, env);
+      }
+      if (url.pathname === "/api/v1/archive/recipes" && request.method === "GET") {
+        return handleListArchiveRecipes(request, env);
+      }
+      if (url.pathname.startsWith("/api/v1/archive/recipes/") && request.method === "GET") {
+        const recipeId = decodeURIComponent(url.pathname.slice("/api/v1/archive/recipes/".length));
+        return handleGetArchiveRecipe(recipeId, env);
       }
       if (url.pathname === "/api/v1/recipes/match" && request.method === "POST") {
         return handleMatchRecipes(request, env);
