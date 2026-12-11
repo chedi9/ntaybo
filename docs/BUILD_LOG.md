@@ -447,3 +447,22 @@ Owner supplied `benchmark_en_fr.json`, `benchmark_en_ar.json`, and `argos_model_
 ### Next action
 
 Test `ahmadsy/en-ar-distil-opus-mt` using its prebuilt CTranslate2 INT8 package (model-card artifact size approximately 84.3 MB) against the exact same 18 English segments. Its upstream FLORES-200 benchmark is not a recipe-domain guarantee. Use CPU, cap threads at 4, and record load time separately from warm translation time. Keep the failed Argos Arabic model only as a comparison baseline. Do not run a full archive job.
+
+## 2026-12-11 — Second Arabic translation candidate benchmark
+
+### Completed research result
+
+- Tested `ahmadsy/en-ar-distil-opus-mt` using CTranslate2 4.9.2, INT8, CPU, four threads, on the same fixed 18 recipe segments.
+- Report: `D:\\NtayboTranslationLab\\reports\\benchmark_en_ar_distilled.json`.
+- Model load 0.49 s; first call 0.123 s; all 18 segments 2.944 s.
+- Available RAM snapshots: 1.998 GB before / 1.977 GB after (not peak memory).
+- Rejected for recipe translation: chickpeas become chicken/garbled words; quantities and units disappear; coriander, garlic, and harissa are corrupted; cooking action and texture meaning are wrong.
+- This is the second rejected Arabic candidate after Argos. Speed is acceptable; semantic quality is not.
+- No repository application code, dependency, schema, D1, or deployment changes were made by the benchmark.
+
+### Decision and next implementation
+
+Do not run another large translation batch. Next engineering task is a local, offline translation benchmark evaluator with deterministic structural checks and regression tests for the observed failure modes. See `docs/CLAUDE_NEXT_TASK.md` for the scoped implementation brief.
+
+Required deliverable is actual code + tests + sample report, not another documentation-only pass. The evaluator must not claim to prove semantic correctness; it detects critical structural risks and provides an auditable rejection gate before human review.
+
