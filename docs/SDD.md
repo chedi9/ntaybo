@@ -987,3 +987,17 @@ Manual review must check meaning preservation, quantities and units, negation, c
 - Do not run a full-archive translation until the benchmark is reviewed and the owner approves the next scope.
 - Translation does not validate ingredient identity, allergen content, dietary claims, source rights, or recipe quality.
 - This research does not authorize app integration, database schema changes, production D1 writes, deployment, or paid services.
+
+
+### 22.5 Initial benchmark outcome (2026-12-11)
+
+An 18-segment recipe sample was translated with Argos Translate 1.11.0 on CPU.
+
+- French completed in 26.867 seconds. Most ingredient quantities, units, timings, and steps were understandable, but terminology errors (for example, caraway rendered as `carafe`, and stovetop rendered as `poêle`) require correction and review. Keep as a research baseline only.
+- Arabic completed in 16.689 seconds but failed semantic review. Chickpeas were rendered as chicken; quantities and units were dropped; spice, harissa, and cooking-step translations were unreliable. Do not use this package for Ntaybo recipe content.
+- Reported available RAM before and after each run was approximately 2.0 GB and 1.9 GB. These are snapshots, not peak usage.
+- First-segment latency was much higher than subsequent segment latency; future tests must separate model-load/first-call time from warm inference time.
+
+### 22.6 Next Arabic candidate
+
+Evaluate `ahmadsy/en-ar-distil-opus-mt` with its prebuilt CTranslate2 INT8 model files. Its model card reports 76.8M parameters, an approximately 84.3 MB artifact, and improved FLORES-200 scores over the base model. These upstream metrics do not prove recipe-domain quality. Re-run the same 18 segments, cap CPU threads to the available logical cores, and review all quantities, ingredient identities, negation, temperatures, and cooking verbs. Do not translate the full archive until this candidate passes a larger human-reviewed sample.
