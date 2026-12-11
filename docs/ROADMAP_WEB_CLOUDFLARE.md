@@ -134,3 +134,12 @@ Before any remote import:
 8. Obtain the owner's explicit decision on full archive staging versus a curated subset.
 
 No migration, remote write, deployment, or paid-plan change is authorized by this roadmap entry.
+
+
+## Parallel workstream — Local translation benchmark (2026-12-11)
+
+**Status:** Research-only. An isolated Python 3.11.9 environment at `D:\\NtayboTranslationLab` has Argos Translate 1.11.0 and CTranslate2 4.9.2 installed. The Argos package index exposes direct English → French package `translate-en_fr` 1.9 and English → Arabic package `translate-en_ar` 1.0. Model packages have not yet been downloaded or installed.
+
+The current test PC should run CPU-only: its NVIDIA GeForce 820M is Compute Capability 2.1, below the current CTranslate2 prebuilt GPU backend requirement. Test one language at a time due to limited available RAM.
+
+Next: install the two packages in the isolated lab, run a small fixed recipe benchmark separately for French and Arabic, and manually assess terminology, quantities/units, cooking actions, temperatures, negation, and completeness. Keep original English and provenance; machine translations remain drafts. Do not translate the full archive, change app code/schema, write to D1, or deploy as part of this workstream.
