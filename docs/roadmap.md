@@ -512,3 +512,20 @@ This workstream is research-only and does not authorize app integration, product
 - [ ] Separate model-load time, first-call latency, and warm inference time; record memory snapshots and failures.
 - [ ] Compare semantic fidelity for chickpeas, spices, quantities, units, negation, timings, and cooking actions.
 - [ ] Expand the sample only if the Arabic candidate passes manual review.
+
+## R9 — Local recipe translation research: benchmark gate update (2026-12-11)
+
+**Status:** Arabic candidates rejected; evaluation-tool implementation next.
+
+- [x] Argos English → French benchmark; retain as research baseline only.
+- [x] Argos English → Arabic benchmark; reject.
+- [x] Distilled OPUS English → Arabic benchmark (`ahmadsy/en-ar-distil-opus-mt`, CTranslate2 INT8); reject.
+- [ ] Implement offline translation evaluation harness with deterministic structural checks and regression fixtures.
+- [ ] Run the harness against both existing Arabic reports (from the local lab) and confirm critical patterns are flagged.
+- [ ] Evaluate a genuinely different Arabic candidate only after the evaluator exists; use the same fixed sample and human review.
+- [ ] Consider a larger sample only after all critical errors are absent in the benchmark and reviewers accept quality.
+
+Second Arabic result: 18 segments, 2.944 seconds total, 0.49 seconds model load, 0.123 seconds first call; output has critical chickpea identity, quantity/unit, spice, ingredient, and cooking-action errors. Report is at `D:\\NtayboTranslationLab\\reports\\benchmark_en_ar_distilled.json`.
+
+No full archive translation, app integration, public-data changes, schema changes, D1 writes, deployment, or paid services are authorized.
+
