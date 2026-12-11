@@ -148,7 +148,11 @@
       "فلفل اخضر",
       "poivron",
       "poivrons",
-      "piment"
+      "piment",
+      "peppers",
+      "bell peppers",
+      "sweet peppers",
+      "bell pepper"
     ]
   },
   {
@@ -1099,7 +1103,8 @@
     "is_pantry_staple": false,
     "allergens": [],
     "aliases": [
-      "فلفل إفرنجي"
+      "فلفل إفرنجي",
+      "allspice berries"
     ],
     "review_status": "draft_unreviewed"
   },
@@ -3062,7 +3067,10 @@
       "cooking fat",
       "dripping",
       "beef dripping",
-      "drippings"
+      "drippings",
+      "hot fat",
+      "pork fat",
+      "beef fat"
     ],
     "review_status": "draft_unreviewed"
   },

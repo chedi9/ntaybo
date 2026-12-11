@@ -325,3 +325,11 @@ Audit of the old run's unmatched CSV (347,507 rows, 69,418 distinct names): top 
 - `tests/fixtures/archive_real_unmatched_names.tsv` + weighted regression in `test_ntaybo_importer_resolution.py`: real top-120 names resolve 100% (167,048 rows), real compounds 96.2%, real long names 83.9%.
 
 **Guaranteed floor from real data:** the top 120 names alone are 167,048 rows. Overall mapped >= (total rows - 347,507) + 167,048. With the earlier ~10% (total about 386k) that is >= 53%, before counting anything in the tail. **Not yet measured on the full tail:** run `remap_unmatched_csv.py` on the real CSV, or re-run the importer.
+
+## Importer resolver v3 (fixes from the real remap report)
+- Leading unit words stripped: tsk, msk, krm, hg, loth, cuartillo(s), part(s), grain(s), sheet(s), head(s).
+- Lone "white" no longer maps to egg white (fixed "white or red wine").
+- Shared-noun handling: peel/zest/rind for compounds and alternatives; colour words take the last part's noun.
+- Compounds with a quantity-fragment part ("garlic, one clove") stay unmatched.
+- Aliases added to existing ids: ing_pepper (peppers, bell peppers, sweet peppers), ing_fat (hot/pork/beef fat), ing_allspice (allspice berries).
+- Known gap: Arabic names are not matched (normalize_text keeps a-z0-9 only); archive is English.

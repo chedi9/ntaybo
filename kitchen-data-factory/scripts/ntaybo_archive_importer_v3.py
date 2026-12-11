@@ -416,6 +416,7 @@ one two three four five six seven eight nine ten twelve half quarter couple few 
 pinch dash blade pottle quart pint gill drachm dram cupful cup cups handful glass spoonful spoonfuls
 tablespoon tablespoons teaspoon teaspoons pound pounds ounce ounces lb lbs oz kg g gram grams
 litre litres liter liters ml dl slice slices piece pieces bunch bouquet sprig sprigs thickening
+tsk msk krm hg loth lot cuartillo cuartillos part parts grain grains sheet sheets head heads
 good best fresh ripe large small medium big whole raw pure
 beaten boiling cold warm lukewarm dissolved rasped grated chopped minced sifted melted softened
 coarse fine
@@ -433,7 +434,10 @@ _PART_OF_RE = re.compile(
     r"^(?:the\s+)?(?:(?:beaten|whole|raw)\s+)?(?P<kinds>(?:%s)(?:\s+and\s+(?:%s))*)\s+of\s+(?P<rest>.+)$"
     % (_PART_KINDS, _PART_KINDS)
 )
-_SHARED_TAIL_WORDS = frozenset("peel zest rind juice leaves powder sauce stock broth oil seeds".split())
+# "orange and lemon peel" / "lemon or orange peel": the last part's noun belongs to every part.
+_SHARED_TAIL_WORDS = frozenset("peel zest rind".split())
+# "white or red wine": a lone colour/quality word takes the noun of the last part.
+_ADJ_WORDS = frozenset("white red green black brown yellow rose sweet dry light dark".split())
 _SPLIT_COMPOUND_RE = re.compile(r"\s*(?:,|;|&|/|\band\b)\s*")
 _SPLIT_ALT_RE = re.compile(r"\s+or\s+")
 
@@ -557,7 +561,7 @@ def _variant_keys(norm_name: str) -> List[str]:
     yolk = "yolk" in tokens or "yolks" in tokens
     white = "white" in tokens or "whites" in tokens
     trimmed = _strip_trailing(tokens).split()
-    if has_egg or trimmed in (["yolk"], ["yolks"], ["whites"], ["white"]):
+    if has_egg or trimmed in (["yolk"], ["yolks"], ["whites"]):
         if yolk and not white:
             push("egg yolk")
             push("egg yolks")
@@ -585,6 +589,25 @@ def resolve_ingredient_name(norm_name: str, lookup: Dict[str, dict]) -> Tuple[Op
     return None, "unmatched"
 
 
+def _share_noun(parts: List[str]) -> Optional[List[str]]:
+    """Give every part the shared noun of the last part ('orange','lemon peel' -> 'orange peel',
+    'lemon peel'; 'white','red wine' -> 'white wine','red wine'). None if nothing is shared."""
+    norms = [normalize_text(p) for p in parts]
+    if any(not n for n in norms):
+        return None
+    tail = norms[-1].split()[-1]
+    expanded: List[str] = []
+    for n in norms:
+        toks = n.split()
+        if toks[-1] == tail:
+            expanded.append(n)
+        elif tail in _SHARED_TAIL_WORDS or (len(toks) == 1 and toks[0] in _ADJ_WORDS and len(norms[-1].split()) > 1):
+            expanded.append(n + " " + tail)
+        else:
+            expanded.append(n)
+    return expanded if expanded != norms else None
+
+
 def resolve_ingredient_phrase(
     raw_name: str, lookup: Dict[str, dict], cache: Optional[Dict[str, List[Component]]] = None,
 ) -> List[Component]:
@@ -608,6 +631,9 @@ def resolve_ingredient_phrase(
                 # Only the FIRST alternative counts: if it does not resolve, the line stays
                 # unmatched rather than silently promoting a later option to the main ingredient.
                 alt_norm = normalize_text(alts[0])
+                shared = _share_noun(alts)
+                if shared is not None:
+                    alt_norm = shared[0]  # shared noun is part of the first option, resolve that or nothing
                 alt_item, _ = resolve_ingredient_name(alt_norm, lookup)
                 if alt_item:
                     result = [Component(alt_item, "mapped_first_alternative", alt_norm,
@@ -616,13 +642,16 @@ def resolve_ingredient_phrase(
                 parts = [p for p in _SPLIT_COMPOUND_RE.split(text) if p.strip()]
                 if 2 <= len(parts) <= 6:
                     comps: List[Component] = []
-                    # "orange and lemon peel": a trailing noun that only the last part carries is
-                    # shared by all parts, so splitting would invent "orange" for "orange peel".
-                    last_word = normalize_text(parts[-1]).split()[-1:] or [""]
-                    shared = last_word[0] in _SHARED_TAIL_WORDS and any(
-                        (normalize_text(p).split()[-1:] or [""])[0] != last_word[0] for p in parts[:-1]
+                    # A part that starts with a count ("garlic, one clove") is a quantity fragment,
+                    # not an ingredient: do not split such lines.
+                    fragment = any(
+                        (normalize_text(p).split()[:1] or [""])[0] in _COUNT_WORDS
+                        or _number_token((normalize_text(p).split()[:1] or [""])[0])
+                        for p in parts
                     )
-                    for part in ([] if shared else parts):
+                    shared_parts = _share_noun(parts)
+                    texts = shared_parts if shared_parts is not None else parts
+                    for part in ([] if fragment else texts):
                         part_norm = normalize_text(part)
                         part_item, _ = resolve_ingredient_name(part_norm, lookup)
                         if not part_item:

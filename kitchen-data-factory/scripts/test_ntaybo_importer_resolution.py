@@ -68,6 +68,18 @@ assert phrase("a bouquet of parsley and chives") == [("ing_parsley", PART), ("in
 assert phrase("thickening of butter and flour") == [("ing_butter", PART), ("ing_flour", PART)]
 assert phrase("orange and lemon peel") == []             # "peel" is shared: never invent "orange"
 
+# --- real names from the full remap report (v2 audit fixes)
+for text, want in (("tsk salt","ing_salt"),("hg lard","ing_lard"),("loth sugar","ing_sugar"),
+                   ("cuartillos of milk","ing_milk"),("parts water","ing_water"),
+                   ("grains cayenne","ing_cayenne"),("sheets gelatin","ing_gelatine"),
+                   ("head of celery","ing_celery"),("peppers","ing_pepper"),
+                   ("white or red wine","ing_white_wine"),("hot fat","ing_fat"),
+                   ("allspice berries","ing_allspice")):
+    assert [c[0] for c in phrase(text)] == [want], (text, phrase(text))
+assert phrase("lemon or orange peel")[0][0] == "ing_lemon_zest"
+assert phrase("garlic, one clove") == []                 # quantity fragment, not a clove-spice part
+assert phrase("white") == []                             # lone "white" is never egg white
+
 # --- safety: identity-changing words are never stripped
 for text in ("sweet potatoes", "hot pepper", "white sauce", "brown sauce", "gravy beef"):
     assert phrase(text) == [], (text, phrase(text))
