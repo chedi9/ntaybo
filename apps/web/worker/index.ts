@@ -519,8 +519,13 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate && job.status !== "paused" && job.status !== "accepted") {
       if (job.status !== "exhausted") await discoverCommonsCandidates(recipeId, env);
-      await discoverOpenverseCandidates(recipeId, env);
-      await discoverLocCandidates(recipeId, env);
+      const providerSearchDone = await env.DB.prepare("SELECT id FROM recipe_image_review_events WHERE recipe_id = ? AND action = 'candidate_discovered' AND details_json LIKE '%provider_search_complete%' LIMIT 1")
+        .bind(recipeId).first<{ id: number }>();
+      if (!providerSearchDone) {
+        const openverseSaved = await discoverOpenverseCandidates(recipeId, env);
+        const locSaved = await discoverLocCandidates(recipeId, env);
+        await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider_search_complete: true, openverse_saved: openverseSaved, library_of_congress_saved: locSaved });
+      }
       job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
         .bind(recipeId).first<{ status: string; last_error: string | null }>();
       candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
@@ -531,8 +536,8 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
     const [history, count] = await Promise.all([
       env.DB.prepare("SELECT id, candidate_id, action, details_json, created_at FROM recipe_image_review_events WHERE recipe_id = ? ORDER BY id DESC LIMIT 50")
         .bind(recipeId).all<Record<string, unknown>>(),
-      env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected FROM recipe_image_review_candidates WHERE recipe_id = ?")
-        .bind(recipeId).first<{ total: number; rejected: number | null }>(),
+      env.DB.prepare("SELECT (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ?) + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ?) AS total, (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'rejected') + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'rejected') AS rejected")
+        .bind(recipeId, recipeId, recipeId, recipeId).first<{ total: number; rejected: number | null }>(),
     ]);
     return adminJsonResponse({ job, candidate, history: history.results, candidate_stats: count ?? { total: 0, rejected: 0 } });
   } catch (error) {
@@ -554,12 +559,13 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
   if (decision !== "accept" && decision !== "reject") return adminJsonResponse({ error: "Decision must be accept or reject." }, 400);
   const status = decision === "accept" ? "accepted" : "rejected";
   const provider = String(body.provider ?? "wikimedia_commons");
-  if (!["wikimedia_commons", "openverse", "library_of_congress"].includes(provider)) return adminJsonResponse({ error: "Unsupported provider." }, 400);
+  if (!["wikimedia_commons", "openverse", "library_of_congress", "pinterest"].includes(provider)) return adminJsonResponse({ error: "Unsupported provider." }, 400);
   let candidate: { id: number } | null = null;
   if (provider === "wikimedia_commons") {
     candidate = await env.DB.prepare("UPDATE recipe_image_review_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND review_status = 'pending' RETURNING id")
       .bind(status, Number(candidateId), recipeId).first<{ id: number }>();
   } else {
+    if (provider === "pinterest" && decision === "accept") return adminJsonResponse({ error: "Pinterest is reference-only. Find the original source and verify its license before acceptance." }, 409);
     candidate = await env.DB.prepare("UPDATE recipe_image_review_external_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND provider = ? AND review_status = 'pending' AND (? = 'reject' OR (license_name IS NOT NULL AND license_url IS NOT NULL)) RETURNING id")
       .bind(status, Number(candidateId), recipeId, provider, decision).first<{ id: number }>();
   }
