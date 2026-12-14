@@ -594,7 +594,7 @@ function safeProviderImageUrl(provider: string, value: unknown): string | null {
   if (!safe) return null;
   const host = new URL(safe).hostname.toLowerCase();
   const allowed: Record<string, (h: string) => boolean> = {
-    pixabay: h => h === "images.pixabay.com" || h === "cdn.pixabay.com",
+    pixabay: h => h === "images.pixabay.com" || h === "cdn.pixabay.com" || h === "pixabay.com",
     pexels: h => h === "images.pexels.com",
     flickr: h => h === "live.staticflickr.com" || /^farm[0-9]+\.staticflickr\.com$/.test(h),
   };

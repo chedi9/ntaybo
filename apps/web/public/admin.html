@@ -412,11 +412,14 @@
       const q=document.getElementById("manual-source-query").value.trim();
       if(!q){document.getElementById("openverse-status").textContent="Saisis d’abord le nom du plat à rechercher.";return;}
       const searches=[
+        ["Pixabay","https://pixabay.com/images/search/"+encodeURIComponent(q)+"/"],
+        ["Pexels","https://www.pexels.com/search/"+encodeURIComponent(q)+"/"],
+        ["Flickr CC","https://www.flickr.com/search/?text="+encodeURIComponent(q)+"&license=4%2C5%2C9%2C10%2C11%2C12"],
         ["Unsplash","https://unsplash.com/s/photos/"+encodeURIComponent(q)],
         ["Foodiesfeed","https://www.foodiesfeed.com/?s="+encodeURIComponent(q)],
         ["Scatter Jar","https://scatterjar.com/?s="+encodeURIComponent(q)],
         ["Free Food Photos","https://www.freefoodphotos.com/?s="+encodeURIComponent(q)],
-        ["Kaboompics","https://kaboompics.com/gallery?search="+encodeURIComponent(q)]
+        ["Kaboompics","https://kaboompics.com/"]
       ];
       const grid=document.getElementById("manual-source-grid");grid.replaceChildren();
       for(const [name,url] of searches){

@@ -34,7 +34,7 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MIMES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 HOSTS = {
-    "pixabay": {"images.pixabay.com", "cdn.pixabay.com"},
+    "pixabay": {"images.pixabay.com", "cdn.pixabay.com", "pixabay.com"},
     "pexels": {"images.pexels.com"},
     "flickr": {"live.staticflickr.com"},
 }
@@ -137,6 +137,8 @@ def safe_image_url(provider: str, value: str) -> str:
     parsed = urllib.parse.urlparse(value)
     if parsed.scheme != "https" or not host_allowed(provider, parsed.hostname):
         raise ValueError("Image URL is not on the approved HTTPS host for " + provider + ".")
+    if provider == "pixabay" and parsed.hostname == "pixabay.com" and not parsed.path.startswith("/get/"):
+        raise ValueError("Pixabay image URL must use its official /get/ image path.")
     return value
 
 
