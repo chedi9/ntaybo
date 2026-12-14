@@ -98,3 +98,30 @@ npx wrangler dev --local
 ```
 
 Then sign in, open `/admin`, select one or more missing-image recipes, start review, inspect candidates, reject one and confirm the next appears, accept one and confirm the recipe image remains unchanged, pause/resume a job, and inspect the event history. Do not use `--remote`. Do not deploy or apply this migration to production without separate approval.
+
+
+## Owner local verification — Wikimedia review workflow (2026-12-14)
+
+The owner confirmed that the local review interface works after rebuilding the Vite static assets and applying migration 0011 to local D1.
+
+Observed local Wrangler requests returned HTTP 200 for:
+- `GET /api/v1/admin/session`
+- `GET /api/v1/admin/recipes/image-queue`
+- `GET /api/v1/admin/image-review/jobs`
+- `POST /api/v1/admin/image-review/start`
+- `GET /api/v1/admin/image-review/:recipeId/current` for `rec_chicken_omelette_cheese` and `rec_shakshouka_potato`
+
+This confirms local routing and the basic job/candidate retrieval path only. It does not independently verify that every candidate is visually suitable or that its license metadata is correct. No production D1 operation or deployment occurred.
+
+## Next phase — asset ingestion and final image linking (not implemented)
+
+The existing `kitchen-data-factory/scripts/source_recipe_photos.py` is a useful reference for WebP sizing and attribution manifest structure, but its current `pick` command is not yet safe to call directly from the dashboard: it accepts a file title, downloads the selected file, writes image variants, and updates `credits.json` in one operation.
+
+Required safeguards before reuse:
+1. Accept only an existing, explicitly accepted candidate ID from the admin review ledger—not a client-supplied arbitrary URL.
+2. Re-fetch Commons metadata and verify the exact file title/page, license, license URL, creator/credit, MIME, and dimensions still match the reviewed candidate.
+3. Validate HTTPS, redirect chain and final host, HTTP status, declared content type, file signature, decoded image format, dimensions, and strict maximum bytes.
+4. Write temporary files first; generate bounded 480px and 960px WebP variants; preserve exact attribution and transformation metadata.
+5. Present a local preview and attribution summary before any recipe row is changed.
+6. Keep acceptance and image linkage separate. Only a distinct explicit owner action may update `recipes.image_reference`, `image_source`, and `image_license`.
+7. Keep all commands local-only. Do not use `--remote` or deploy without separate approval.
