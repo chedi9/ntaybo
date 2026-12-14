@@ -670,3 +670,8 @@ Not yet locally verified after this change. Apply migration 0013 locally and run
 ## 2026-12-14 — Five bilingual recipes for local testing
 
 Added migration `apps/web/migrations/0014_add_five_test_recipes.sql` with five original Tunisian recipes: lablabi, slata mechouia, vegetable couscous, lentil chorba, and Tunisian tajine. Each includes Arabic/French titles and descriptions, structured ingredient rows, and three bilingual cooking steps. Ingredient IDs were checked against the expanded catalogue migration. No images or unverified cost estimates were assigned. The records are marked approved so local recipe search and the admin image-review workflow can test them. Migration has been committed but has not been applied locally or remotely; no deployment or production write occurred.
+
+
+### Migration 0014 SQL correction
+
+The first local application attempt exposed a SQLite `too many terms in compound SELECT` error in the ingredient inserts. The migration was corrected to use one multi-row `VALUES` insert instead of compound SELECTs. The corrected migration is committed; the owner should pull and retry locally. The failed attempt did not establish that the recipes were inserted. No remote database was touched.
