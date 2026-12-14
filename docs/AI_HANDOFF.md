@@ -1,3 +1,52 @@
+# LATEST OWNER HANDOFF — 2026-12-14 — Wikimedia review locally verified
+
+This checkpoint is authoritative for the admin image-review workflow. Preserve older entries below as historical context.
+
+## Current repository and local state
+
+- Repository: `chedi9/ntaybo`, branch: `main`.
+- Owner synchronized local `main` to `origin/main` at commit `942dd20`; the local `.gitignore` change for `apps/web/.wrangler/` is preserved and remains uncommitted.
+- The local Wrangler runtime directory is ignored. Do not delete it; it contains local D1 state.
+- Local D1 already had migrations 0001–0010 applied and five curated `recipes` rows. Owner applied `0011_recipe_image_review.sql` locally. No remote migration was run.
+- Owner started `npx wrangler dev --local` and confirmed dashboard/API operation. Logs show HTTP 200 for admin session, recipe image queue, review-job listing, review-job creation, and current-candidate retrieval for `rec_chicken_omelette_cheese` and `rec_shakshouka_potato`.
+- The dashboard initially appeared to omit the review section because Wrangler serves `apps/web/dist`; rebuilding with `npm run build` refreshed the generated static assets. Owner then confirmed the workflow is good.
+- This is owner-reported local verification. Do not claim automated tests, candidate visual/license correctness, or production readiness unless separately checked.
+
+## Current admin image-review capability
+
+- Protected admin dashboard at `/admin`; local signed-session authentication is working.
+- Read-only curated recipe queue covers `recipes` only (not `archive_recipes`).
+- Migration `0011_recipe_image_review.sql` creates persistent job, candidate, and append-only event tables.
+- Protected Worker endpoints support starting bounded review jobs, listing jobs/counts, loading the current candidate/history, explicit accept/reject decisions, and pause/resume.
+- Candidate discovery uses Wikimedia Commons metadata and a conservative license allowlist. A returned candidate still requires human inspection for exact recipe relevance, source page, creator/credit, and license.
+- Acceptance records a review decision only. It does not download, optimize, attach, publish, or change `recipes.image_reference`, `image_source`, or `image_license`.
+- All changes and migration 0011 remain local-only. No production D1 migration/write or deployment was performed for this workflow.
+
+## Next phase — accepted-image ingestion and explicit linking
+
+Before coding, inspect the current image asset path and existing tooling. Reuse `kitchen-data-factory/scripts/source_recipe_photos.py` only after auditing and hardening it: its current `pick` command downloads and writes WebP assets plus `credits.json` directly after a file title is supplied, so it must not be invoked automatically from an accepted candidate without a separate preview/confirmation boundary and stricter redirect/final-host/content-type validation.
+
+Required sequence:
+1. Read-only audit the current candidate API response, review ledger, `credits.json` shape, static asset path, and existing recipe image columns.
+2. Design a local-only ingestion command that takes the exact accepted candidate ID and re-fetches its Commons metadata; verify the candidate still matches the recorded source/file identity and supported license.
+3. Validate HTTPS source and every redirect/final host, response status, declared MIME, file signature, decoded image format, dimensions, and strict byte limits. Do not accept arbitrary URLs from browser/client input.
+4. Download to a temporary location, inspect the image, create bounded 480px/960px WebP variants, and write a complete attribution record with exact source page, file title, author/credit, license name/URL, and transformations.
+5. Show a local preview and attribution summary. Do not change recipe fields automatically.
+6. Add a separate explicit link operation that updates only the selected recipe's existing image fields after the owner confirms the preview. Prefer a generated SQL file or a clearly scoped local command; never run against remote D1.
+7. Verify local Worker asset delivery and recipe detail display. Test failure/retry, duplicate processing, changed source metadata, rejected candidates, and absent/malformed attribution.
+8. Update docs and run build/tests. Production migration, D1 writes, asset deployment, and Worker deployment each require separate explicit approval.
+
+## Non-negotiable constraints
+
+- Strict $0. No paid storage, API, subscriptions, billing activation, or overage exposure.
+- No AI-generated food photos, arbitrary URLs, hotlinking, or unverified licensing.
+- No automatic download or image linkage merely because a candidate was accepted.
+- Never write image binaries to D1.
+- Work on `main`; preserve local changes and Wrangler state; never use `git add .`.
+- Do not use `--remote`, deploy, or write production D1 without separate explicit owner approval.
+
+---
+
 # LATEST OWNER HANDOFF — 2026-12-14 (authoritative)
 
 This checkpoint supersedes older recipe-photo pilot status and deployment statements below. Older sections remain historical; do not follow their obsolete pending-action lists.
