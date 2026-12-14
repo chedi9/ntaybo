@@ -18,6 +18,18 @@
     .review-card{min-height:430px}.review-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.candidate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f5f7f2;color:#667263;font-size:13px;line-height:1.5}.candidate-preview{display:block;width:100%;height:230px;object-fit:contain;background:#f4f5f1;border-radius:12px;margin:14px 0}.candidate-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;color:#596658;font-size:12px}.candidate-meta div{padding:9px 10px;border:1px solid #edf0eb;border-radius:9px;overflow-wrap:anywhere}.candidate-meta a{grid-column:1/-1;color:#315d3e;font-weight:700}.candidate-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.candidate-actions button{flex:1}.accept{background:#294b35;color:#fff}.reject{background:#f7e9e5;color:#873e2f}.secondary-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary-actions button{font-size:12px;padding:8px 11px}
     details{border-top:1px solid #edf0eb;margin-top:16px;padding-top:12px}summary{cursor:pointer;color:#526451;font-size:13px;font-weight:750}details .job-list{display:grid;gap:8px;margin-top:12px;max-height:240px;overflow:auto}.job{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #e8ebe5;border-radius:10px}.job strong{font-size:13px}.job small{display:block;color:#899287;margin-top:3px;font-size:11px}.job button{padding:8px 11px;font-size:12px}.history{max-height:180px;overflow:auto;color:#748071;font-size:11px;line-height:1.6;margin-top:10px}.history div{padding:5px 0;border-bottom:1px solid #f0f2ed}
     .notice{margin-top:12px;padding:10px 12px;background:#fbf6ed;border-radius:10px;color:#6f604b;font-size:12px;line-height:1.5}
+    .openverse-gallery{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}
+    .openverse-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .openverse-gallery h3{font-size:15px;margin:0 0 5px}
+    .openverse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+    .openverse-item{min-width:0;background:#fff;border:1px solid #e8ebe5;border-radius:12px;overflow:hidden}
+    .openverse-item img{display:block;width:100%;height:150px;object-fit:cover;background:#eef1eb}
+    .openverse-item-body{padding:10px}
+    .openverse-item strong{display:block;font-size:12px;line-height:1.4;min-height:34px;overflow-wrap:anywhere}
+    .openverse-item small{display:block;color:#748071;font-size:11px;margin:5px 0 9px}
+    .openverse-item button{width:100%;padding:8px;font-size:12px}
+    .openverse-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+    .openverse-pagination button{padding:8px 12px}
     .pinterest-panel{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}.pinterest-panel h3{font-size:15px;margin:0 0 6px}.pinterest-form{display:flex;gap:8px;margin-top:10px}.pinterest-form input{flex:1;min-width:0;border:1px solid #dfe5da;border-radius:10px;padding:10px;background:#fff}.pinterest-embed{margin-top:12px;max-height:620px;overflow:auto}.pinterest-embed blockquote{margin:0 auto}.pinterest-help{font-size:12px;color:#748071;line-height:1.5;margin:8px 0 0}.access-error{max-width:560px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:27px}.access-error p{color:#6d786a;line-height:1.6}footer{margin-top:28px;padding-top:16px;border-top:1px solid #e1e5dc;color:#899287;font-size:11px}[hidden]{display:none!important}
     @media(max-width:800px){.shell{padding:17px 14px 36px}.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:16px}.review-card{min-height:0}}
     @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.header-actions{gap:7px}.status{font-size:11px}.header-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr}.toolbar input,.toolbar select,.toolbar button{grid-column:1;grid-row:auto}.candidate-meta{grid-template-columns:1fr}}
@@ -93,9 +105,22 @@
           </div>
         </div>
         <div class="secondary-actions">
-          <button id="pinterest-research" type="button" disabled>Voir des idées sur Pinterest</button>
+          <button class="primary" id="openverse-search" type="button" disabled>Voir des idées</button>
+          <button id="pinterest-research" type="button" disabled>Recherche Pinterest</button>
           <button id="job-pause" type="button" disabled>Mettre en pause</button>
         </div>
+        <section class="openverse-gallery" id="openverse-gallery" hidden aria-label="Images sous licences réutilisables">
+          <div class="openverse-gallery-head">
+            <div><h3>Images proposées par Openverse</h3><p class="pinterest-help">12 images par page. Vérifie le plat, l’auteur et la licence avant de choisir.</p></div>
+            <span class="pinterest-help" id="openverse-page-label">Page 1</span>
+          </div>
+          <p class="pinterest-help" id="openverse-status" role="status" aria-live="polite">Clique sur « Voir des idées » pour rechercher des images.</p>
+          <div class="openverse-grid" id="openverse-grid"></div>
+          <div class="openverse-pagination">
+            <button id="openverse-prev" type="button" disabled>Précédentes</button>
+            <button id="openverse-next" type="button" disabled>Photos suivantes</button>
+          </div>
+        </section>
         <section class="pinterest-panel" aria-label="Pinterest inspiration">
           <h3>Explorer un Pin dans Ntaybo</h3>
           <p class="pinterest-help">Ouvre d’abord la recherche Pinterest, puis colle ici le lien d’un Pin public pour l’afficher dans ce tableau de bord.</p>
@@ -137,6 +162,81 @@
       return data;
     }
 
+    let openversePage=1;
+    let openversePageCount=1;
+
+    function showCandidate(candidate){
+      activeCandidate=candidate;
+      document.getElementById("candidate-content").hidden=false;
+      document.getElementById("candidate-accept").disabled=
+        candidate.provider==="pinterest" || !candidate.license_url;
+      document.getElementById("candidate-accept").title=
+        candidate.provider==="pinterest" ? "Pinterest is reference-only; verify the original source and license." :
+        !candidate.license_url ? "A verified reusable license URL is required before acceptance." : "";
+      const image=document.getElementById("candidate-image");
+      image.src=candidate.thumbnail_url||candidate.original_url;
+      image.alt=candidate.file_title||"Image candidate";
+      image.hidden=!(candidate.thumbnail_url||candidate.original_url);
+      const meta=document.getElementById("candidate-meta");meta.replaceChildren();
+      let matchReasons=candidate.match_reasons||[];
+      if(typeof matchReasons==="string"){try{matchReasons=JSON.parse(matchReasons);}catch{matchReasons=[matchReasons];}}
+      const fields=[
+        ["Source",candidate.provider||"Wikimedia Commons"],
+        ["Auteur",candidate.artist||candidate.credit],
+        ["Licence",candidate.license_name||candidate.rights_statement],
+        ["Correspondance",Number.isFinite(Number(candidate.relevance_score))?String(candidate.relevance_score)+"/100":"À vérifier"]
+      ];
+      for(const [label,value] of fields){
+        const line=document.createElement("div");line.textContent=label+": "+(value||"Non renseigné");meta.append(line);
+      }
+      if(candidate.file_page_url){
+        const source=document.createElement("a");source.href=candidate.file_page_url;
+        source.target="_blank";source.rel="noopener noreferrer";source.textContent="Ouvrir la page source ("+(candidate.provider||"Openverse")+")";
+        meta.append(source);
+      }
+      if(candidate.license_url){
+        const license=document.createElement("a");license.href=candidate.license_url;
+        license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
+        meta.append(license);
+      }
+      document.getElementById("candidate-status").textContent=
+        "Photo sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
+      document.getElementById("candidate-content").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+
+    async function loadOpenverseGallery(page){
+      if(!activeReviewRecipe)return;
+      const gallery=document.getElementById("openverse-gallery");
+      const status=document.getElementById("openverse-status");
+      const grid=document.getElementById("openverse-grid");
+      const next=document.getElementById("openverse-next");
+      const prev=document.getElementById("openverse-prev");
+      gallery.hidden=false;status.textContent="Recherche d’images sous licences réutilisables…";
+      grid.replaceChildren();next.disabled=true;prev.disabled=true;
+      try{
+        const data=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+
+          "/openverse-gallery?page="+page);
+        openversePage=data.page||page;openversePageCount=data.page_count||openversePage;
+        document.getElementById("openverse-page-label").textContent="Page "+openversePage+
+          (openversePageCount?" / "+openversePageCount:"");
+        for(const item of data.items||[]){
+          const card=document.createElement("article");card.className="openverse-item";
+          const image=document.createElement("img");image.src=item.thumbnail_url||"";image.alt=item.file_title||"Openverse image";image.loading="lazy";
+          const body=document.createElement("div");body.className="openverse-item-body";
+          const title=document.createElement("strong");title.textContent=item.file_title||"Image sans titre";
+          const meta=document.createElement("small");meta.textContent=(item.artist||"Auteur non renseigné")+" · "+(item.license_name||"Licence à vérifier");
+          const choose=document.createElement("button");choose.type="button";choose.textContent="Choisir cette photo";
+          choose.addEventListener("click",()=>showCandidate({...item,provider:"openverse"}));
+          body.append(title,meta,choose);card.append(image,body);grid.append(card);
+        }
+        status.textContent=(data.items||[]).length
+          ? (data.items.length+" images affichées · requête : "+data.query+". Les licences sont déclarées par la source ; contrôle chaque image.")
+          : "Aucune image trouvée sur cette page. Essaie les pages suivantes ou la recherche Pinterest.";
+        next.disabled=!openversePageCount||openversePage>=openversePageCount;
+        prev.disabled=openversePage<=1;
+      }catch(error){status.textContent=error.message||"La recherche Openverse a échoué.";}
+    }
+
     async function loadReviewJobs(){
       try{
         const data=await adminFetch("/api/v1/admin/image-review/jobs");
@@ -163,6 +263,8 @@
       activeReviewRecipe=recipeId;activeCandidate=null;
       document.getElementById("job-pause").disabled=false;
       document.getElementById("pinterest-research").disabled=false;
+      document.getElementById("openverse-search").disabled=false;
+      document.getElementById("openverse-gallery").hidden=true;
       document.getElementById("candidate-content").hidden=true;
       document.getElementById("candidate-status").textContent="Recherche et chargement des candidats…";
       try{
@@ -180,40 +282,8 @@
           history.append(line);
         }
         if(data.candidate){
-          activeCandidate=data.candidate;
-          document.getElementById("candidate-content").hidden=false;
-          document.getElementById("candidate-accept").disabled=
-            data.candidate.provider==="pinterest" || !data.candidate.license_url;
-          document.getElementById("candidate-accept").title=
-            data.candidate.provider==="pinterest" ? "Pinterest is reference-only; verify the original source and license." :
-            !data.candidate.license_url ? "A verified reusable license URL is required before acceptance." : "";
-          const image=document.getElementById("candidate-image");
-          image.src=data.candidate.thumbnail_url||data.candidate.original_url;
-          image.alt=data.candidate.file_title||"Image candidate";
-          image.hidden=!(data.candidate.thumbnail_url||data.candidate.original_url);
-          const meta=document.getElementById("candidate-meta");meta.replaceChildren();
-          let matchReasons=data.candidate.match_reasons||[];
-          if(typeof matchReasons==="string"){try{matchReasons=JSON.parse(matchReasons);}catch{matchReasons=[matchReasons];}}
-          const fields=[
-            ["Source",data.candidate.provider||"Wikimedia Commons"],
-            ["Auteur",data.candidate.artist||data.candidate.credit],
-            ["Licence",data.candidate.license_name||data.candidate.rights_statement],
-            ["Correspondance",Number.isFinite(Number(data.candidate.relevance_score))?String(data.candidate.relevance_score)+"/100":"À vérifier"]
-          ];
-          for(const [label,value] of fields){
-            const line=document.createElement("div");line.textContent=label+": "+(value||"Non renseigné");meta.append(line);
-          }
-          const source=document.createElement("a");source.href=data.candidate.file_page_url;
-          source.target="_blank";source.rel="noopener noreferrer";source.textContent="Ouvrir la page source ("+(data.candidate.provider||"Wikimedia Commons")+")";
-          meta.append(source);
-          if(data.candidate.license_url){
-            const license=document.createElement("a");license.href=data.candidate.license_url;
-            license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
-            meta.append(license);
-          }
+          showCandidate(data.candidate);
           document.getElementById("job-pause").textContent=job.status==="paused"?"Reprendre":"Mettre en pause";
-          document.getElementById("candidate-status").textContent=
-            "Candidat à vérifier manuellement. L’acceptation ne lie ni ne télécharge l’image.";
         }else{
           document.getElementById("candidate-content").hidden=true;
           document.getElementById("job-pause").textContent=job.status==="paused"?"Reprendre":"Mettre en pause";
@@ -239,6 +309,12 @@
       }catch(error){document.getElementById("candidate-status").textContent=error.message;}
       finally{buttons.forEach(id=>document.getElementById(id).disabled=false);}
     }
+
+    document.getElementById("openverse-search").addEventListener("click",async()=>{
+      await loadOpenverseGallery(1);
+    });
+    document.getElementById("openverse-prev").addEventListener("click",()=>loadOpenverseGallery(Math.max(1,openversePage-1)));
+    document.getElementById("openverse-next").addEventListener("click",()=>loadOpenverseGallery(Math.min(openversePageCount,openversePage+1)));
 
     document.getElementById("pinterest-research").addEventListener("click",async()=>{
       if(!activeReviewRecipe){document.getElementById("candidate-status").textContent="Sélectionnez d'abord une recette.";return;}
