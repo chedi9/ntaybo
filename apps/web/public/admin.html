@@ -183,6 +183,7 @@
         document.getElementById("candidate-status").textContent=
           "Recette "+recipeId+" · statut "+job.status+
           (job.last_error?" · "+job.last_error:"");
+        document.getElementById("job-pause").disabled=job.status==="accepted"||job.status==="exhausted";
         const history=document.getElementById("candidate-history");history.replaceChildren();
         for(const event of data.history||[]){
           const line=document.createElement("div");
