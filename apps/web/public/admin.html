@@ -30,7 +30,7 @@
     .openverse-item button{width:100%;padding:8px;font-size:12px}
     .openverse-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
     .openverse-pagination button{padding:8px 12px}
-    .pinterest-panel{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}.pinterest-panel h3{font-size:15px;margin:0 0 6px}.pinterest-form{display:flex;gap:8px;margin-top:10px}.pinterest-form input{flex:1;min-width:0;border:1px solid #dfe5da;border-radius:10px;padding:10px;background:#fff}.pinterest-embed{margin-top:12px;max-height:620px;overflow:auto}.pinterest-embed blockquote{margin:0 auto}.pinterest-help{font-size:12px;color:#748071;line-height:1.5;margin:8px 0 0}.access-error{max-width:560px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:27px}.access-error p{color:#6d786a;line-height:1.6}footer{margin-top:28px;padding-top:16px;border-top:1px solid #e1e5dc;color:#899287;font-size:11px}[hidden]{display:none!important}
+    .gallery-help{font-size:12px;color:#748071;line-height:1.5;margin:8px 0 0}.access-error{max-width:560px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:27px}.access-error p{color:#6d786a;line-height:1.6}footer{margin-top:28px;padding-top:16px;border-top:1px solid #e1e5dc;color:#899287;font-size:11px}[hidden]{display:none!important}
     @media(max-width:800px){.shell{padding:17px 14px 36px}.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:16px}.review-card{min-height:0}.openverse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:420px){.openverse-grid{grid-template-columns:1fr}.openverse-item img{height:190px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.header-actions{gap:7px}.status{font-size:11px}.header-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr}.toolbar input,.toolbar select,.toolbar button{grid-column:1;grid-row:auto}.candidate-meta{grid-template-columns:1fr}}
   </style>
@@ -105,37 +105,21 @@
           </div>
         </div>
         <div class="secondary-actions">
-          <button class="primary" id="pinterest-research" type="button" disabled>1 · Trouver des idées sur Pinterest</button>
           <button id="job-pause" type="button" disabled>Mettre en pause</button>
         </div>
-        <section class="pinterest-panel" aria-label="Pinterest inspiration">
-          <h3>2 · Ajouter une idée à cette recette</h3>
-          <p class="pinterest-help">Ouvre Pinterest, choisis une photo qui correspond au plat, puis colle le lien du Pin public ici. Ntaybo l’affichera et gardera la référence avec la recette.</p>
-          <form class="pinterest-form" id="pinterest-pin-form">
-            <input id="pinterest-pin-url" type="url" inputmode="url" autocomplete="url" placeholder="https://www.pinterest.com/pin/…" aria-label="Lien Pinterest" required>
-            <button class="primary" id="pinterest-pin-submit" type="submit">Ajouter le Pin</button>
-          </form>
-          <p class="pinterest-help" id="pinterest-pin-status" role="status" aria-live="polite">La référence est enregistrée dans l’historique. Pour publier une photo, il faut retrouver l’image originale et vérifier ses droits.</p>
-          <div class="pinterest-embed" id="pinterest-embed"></div>
-        </section>
-        <details class="openverse-fallback">
-          <summary>Autres images : recherche Openverse</summary>
-          <p class="pinterest-help">Alternative si Pinterest ne donne pas de résultat adapté. Images déclarées CC0, CC BY, CC BY-SA ou domaine public ; vérifie toujours la source.</p>
-          <button id="openverse-search" type="button" disabled>Rechercher des images sous licence</button>
-        <section class="openverse-gallery" id="openverse-gallery" hidden aria-label="Images sous licences réutilisables">
+        <section class="openverse-gallery" id="openverse-gallery" aria-label="Suggestions d’images">
           <div class="openverse-gallery-head">
-            <div><h3>Images proposées par Openverse</h3><p class="pinterest-help">12 images par page. Vérifie le plat, l’auteur et la licence avant de choisir.</p></div>
-            <span class="pinterest-help" id="openverse-page-label">Page 1</span>
+            <div><h3>Suggestions d’images</h3><p class="helper">Images proposées pour cette recette. Vérifie le plat, l’auteur et la licence avant toute utilisation.</p></div>
+            <span class="gallery-help" id="openverse-page-label">Page 1</span>
           </div>
-          <p class="pinterest-help" id="openverse-status" role="status" aria-live="polite">Clique sur « Voir des idées » pour rechercher des images.</p>
+          <p class="gallery-help" id="openverse-status" role="status" aria-live="polite">Les suggestions se chargeront automatiquement après la sélection d’une recette.</p>
           <div class="openverse-grid" id="openverse-grid"></div>
           <div class="openverse-pagination">
             <button id="openverse-prev" type="button" disabled>Précédentes</button>
             <button id="openverse-next" type="button" disabled>Photos suivantes</button>
           </div>
         </section>
-        </details>
-        <p class="notice">Pinterest sert de source principale d’inspiration. Un Pin ne prouve pas les droits d’utilisation : seule une photo dont la source originale et la licence sont vérifiées peut être intégrée à Ntaybo.</p>
+        <p class="notice">Les images viennent d’un index de médias sous licences ouvertes. Les informations de licence sont déclaratives : vérifie toujours la page d’origine et la pertinence visuelle. Une suggestion n’est jamais publiée automatiquement.</p>
         <details>
           <summary>Détails techniques et historique</summary>
           <div class="history" id="candidate-history">Aucun historique chargé.</div>
@@ -172,11 +156,9 @@
     function showCandidate(candidate){
       activeCandidate=candidate;
       document.getElementById("candidate-content").hidden=false;
-      document.getElementById("candidate-accept").disabled=
-        candidate.provider==="pinterest" || !candidate.license_url;
+      document.getElementById("candidate-accept").disabled=!candidate.license_url;
       document.getElementById("candidate-accept").title=
-        candidate.provider==="pinterest" ? "Pinterest is reference-only; verify the original source and license." :
-        !candidate.license_url ? "A verified reusable license URL is required before acceptance." : "";
+        !candidate.license_url ? "Une licence réutilisable vérifiable est requise avant acceptation." : "";
       const image=document.getElementById("candidate-image");
       const previewUrl=candidate.thumbnail_url||candidate.original_url||"";
       if(previewUrl) image.src=previewUrl;
@@ -203,10 +185,7 @@
         license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
         meta.append(license);
       }
-      document.getElementById("candidate-status").textContent=
-        candidate.provider==="pinterest"
-          ? "Référence Pinterest enregistrée. Elle ne peut pas être acceptée comme fichier image : retrouve la source originale et vérifie ses droits."
-          : "Photo sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
+      document.getElementById("candidate-status").textContent="Image sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
       document.getElementById("candidate-content").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
 
@@ -237,7 +216,7 @@
         }
         status.textContent=(data.items||[]).length
           ? (data.items.length+" images affichées · requête : "+data.query+". Les licences sont déclarées par la source ; contrôle chaque image.")
-          : "Aucune image trouvée sur cette page. Essaie une autre recette ou reviens à Pinterest.";
+          : "Aucune image trouvée sur cette page. Essaie une autre recette ou consulte la page suivante.";
         next.disabled=!openversePageCount||openversePage>=openversePageCount;
         prev.disabled=openversePage<=1;
       }catch(error){status.textContent=error.message||"La recherche Openverse a échoué.";}
@@ -268,9 +247,8 @@
     async function openReviewJob(recipeId){
       activeReviewRecipe=recipeId;activeCandidate=null;
       document.getElementById("job-pause").disabled=false;
-      document.getElementById("pinterest-research").disabled=false;
-      document.getElementById("openverse-search").disabled=false;
-      document.getElementById("openverse-gallery").hidden=true;
+      document.getElementById("openverse-gallery").hidden=false;
+      document.getElementById("openverse-status").textContent="Chargement des suggestions pour cette recette…";
       document.getElementById("candidate-content").hidden=true;
       document.getElementById("candidate-status").textContent="Recherche et chargement des candidats…";
       try{
@@ -296,6 +274,7 @@
           document.getElementById("candidate-status").textContent=
             job.status==="paused"?"Recherche en pause.":job.status==="accepted"?"Image acceptée pour vérification.":job.status==="exhausted"?"Aucune autre image trouvée pour cette recette.": "Aucune image disponible pour le moment.";
         }
+        await loadOpenverseGallery(1);
         await loadReviewJobs();
       }catch(error){document.getElementById("candidate-status").textContent=error.message;}
     }
@@ -316,65 +295,8 @@
       finally{buttons.forEach(id=>document.getElementById(id).disabled=false);}
     }
 
-    document.getElementById("openverse-search").addEventListener("click",async()=>{
-      await loadOpenverseGallery(1);
-    });
     document.getElementById("openverse-prev").addEventListener("click",()=>loadOpenverseGallery(Math.max(1,openversePage-1)));
     document.getElementById("openverse-next").addEventListener("click",()=>loadOpenverseGallery(Math.min(openversePageCount,openversePage+1)));
-
-    document.getElementById("pinterest-research").addEventListener("click",async()=>{
-      if(!activeReviewRecipe){document.getElementById("candidate-status").textContent="Sélectionnez d'abord une recette.";return;}
-      const button=document.getElementById("pinterest-research");
-      const researchTab=window.open("about:blank","_blank");
-      button.disabled=true;
-      try{
-        const result=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-research",{method:"POST"});
-        if(researchTab){researchTab.opener=null;researchTab.location.href=result.search_url;}
-        else{document.getElementById("candidate-status").textContent="Le navigateur a bloqué le nouvel onglet. Ouvrez Pinterest manuellement : "+result.search_url;}
-        document.getElementById("candidate-status").textContent="Recherche Pinterest : "+result.query+". Les résultats sont des pistes visuelles ; vérifiez la source originale et sa licence.";
-        await loadReviewJobs();
-      }catch(error){if(researchTab)researchTab.close();document.getElementById("candidate-status").textContent=error.message;}
-      finally{button.disabled=false;}
-    });
-
-    let pinterestWidgetLoading=null;
-    function loadPinterestWidget(){
-      if(window.PinUtils&&typeof window.PinUtils.build==="function"){window.PinUtils.build();return Promise.resolve();}
-      if(pinterestWidgetLoading)return pinterestWidgetLoading;
-      pinterestWidgetLoading=new Promise((resolve,reject)=>{
-        const existing=document.querySelector('script[data-ntaybo-pinterest="1"]');
-        if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}
-        const script=document.createElement("script");
-        script.src="https://assets.pinterest.com/js/pinit.js";
-        script.async=true;script.defer=true;script.dataset.ntayboPinterest="1";
-        script.onload=()=>resolve();script.onerror=()=>reject(new Error("Le widget Pinterest n’a pas pu être chargé."));
-        document.head.append(script);
-      }).then(()=>{if(window.PinUtils&&typeof window.PinUtils.build==="function")window.PinUtils.build();});
-      return pinterestWidgetLoading;
-    }
-
-    document.getElementById("pinterest-pin-form").addEventListener("submit",async event=>{
-      event.preventDefault();
-      if(!activeReviewRecipe){document.getElementById("pinterest-pin-status").textContent="Sélectionnez d’abord une recette et lancez sa recherche.";return;}
-      const input=document.getElementById("pinterest-pin-url");
-      const button=document.getElementById("pinterest-pin-submit");
-      const status=document.getElementById("pinterest-pin-status");
-      const host=document.getElementById("pinterest-embed");
-      button.disabled=true;status.textContent="Ajout de la référence Pinterest…";host.replaceChildren();
-      try{
-        const result=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-reference",{
-          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin_url:input.value})
-        });
-        const quote=document.createElement("blockquote");quote.className="pinterest-pin";
-        const link=document.createElement("a");link.setAttribute("data-pin-do","embedPin");link.href=result.pin_url;
-        link.textContent="Afficher ce Pin sur Pinterest";quote.append(link);host.append(quote);
-        await loadPinterestWidget();
-        status.textContent="Pin ajouté à cette recette et affiché depuis Pinterest. Pour utiliser la photo, ouvre le Pin et retrouve le site d’origine ; la référence seule ne donne pas de droit de réutilisation.";
-        input.value="";
-        await openReviewJob(activeReviewRecipe);
-      }catch(error){status.textContent=error.message||"Impossible d’afficher ce Pin.";}
-      finally{button.disabled=false;}
-    });
 
     async function checkSession(){
       try{
