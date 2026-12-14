@@ -629,3 +629,13 @@ Not yet verified by the owner: local build, queue counts, filters/search/paginat
 - Keep recipe image fields unchanged until a separate explicit link action.
 - Test retries, duplicates, source metadata changes, invalid downloads, attribution completeness, and local asset delivery.
 - No paid storage, remote D1, production deployment, or automatic image publication.
+
+
+## 2026-12-14 — Accepted-candidate ingestion script added (not yet locally tested)
+
+- Added `kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py` with separate `prepare`, `install`, and `sql` commands.
+- `prepare` performs local-only D1 SELECTs, requires an accepted Wikimedia candidate, re-fetches Commons metadata, checks the exact reviewed file/page/URL and license/creator, restricts downloads and redirects to HTTPS `upload.wikimedia.org`, validates response type/size and decoded image properties, and writes WebP variants plus a review JSON to a non-public staging directory.
+- `install` is a separate explicit step. It rechecks candidate acceptance and recipe image state, verifies staged hashes and attribution, refuses existing output/manifest entries, then installs local static assets and updates `credits.json`. It does not write D1.
+- `sql` prints a conditional recipe UPDATE only; it does not execute it.
+- Local Python syntax, Wrangler JSON parsing, Pillow conversion, and end-to-end behavior have NOT yet been tested. Owner must run the documented checks before using a real candidate.
+- No image asset, attribution record, D1 mutation, production operation, or deployment was performed by this code change.
