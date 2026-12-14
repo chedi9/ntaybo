@@ -85,13 +85,15 @@ Launch a useful Tunisian cooking platform with a polished bilingual menu and a t
 ### Phase 3A — Visual recipe experience (selected next increment)
 
 - [ ] Audit existing approved recipe and step image references, sources, and licenses.
+- [ ] Use `kitchen-data-factory/scripts/source_recipe_photos.py` to find openly licensed real dish-photo candidates on Wikimedia Commons; manually review exact file pages before selection.
 - [ ] Reuse `recipes.image_reference`, `image_source`, `image_license`, and `recipe_steps.image_reference`; do not add schema until a concrete gap is proven.
 - [ ] Extend Worker projections and frontend API types to expose the existing media fields.
 - [ ] Resolve ingredient IDs to localized Arabic/French display names in recipe detail.
 - [ ] Build reusable recipe-image, ingredient-image, and fallback components.
-- [ ] Add real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
+- [ ] Add verified internet-sourced real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
+- [ ] Keep `apps/web/public/images/recipes/credits.json` complete for every local image; never hotlink or accept unclear/non-commercial/no-derivatives licensing.
 - [ ] Use a small reusable illustration set for cooking actions, always alongside written instructions.
-- [ ] Pilot on five approved Tunisian recipes, including Brik au thon.
+- [ ] Pilot on the currently verified four approved Tunisian recipes (Brik au thon, Ojja, Makrouna, and potato shakshouka); add a fifth only after editorial approval.
 - [ ] Validate rights/source metadata, responsive performance, lazy loading, alt text, and Arabic RTL/French LTR.
 
 **Exit:** Five approved Tunisian recipes have reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema.
@@ -131,7 +133,7 @@ Add only when the core product and user feedback justify it:
 ## 6. Immediate next actions
 
 1. Verify local Git status and synchronize `main` without discarding untracked work.
-2. Audit existing approved recipe/step image references and rights metadata (read-only).
+2. Audit existing approved recipe/step image references and rights metadata (read-only); source real online photos only from verified open licenses.
 3. Wire existing image fields through the Worker and frontend types; resolve localized ingredient names.
 4. Build the recipe-card/detail visual pilot for five approved Tunisian recipes.
 5. Validate local build, French/Arabic behavior, accessibility, performance, and image fallbacks.
