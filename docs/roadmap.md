@@ -307,3 +307,15 @@ All providers feed the same pending/accept/reject UI and activity history. The s
 **Important implementation boundary:** the current accepted-photo ingestion script still supports Wikimedia Commons only. Openverse and Library of Congress candidates have `download_allowed=0`; no external candidate is automatically imported. A provider-specific ingestion and exact rights revalidation phase is still required. No production migration, D1 write, or deployment has been performed.
 
 Local verification must apply migrations 0011 and 0012 locally, build the web app, then exercise each provider from the authenticated dashboard. Treat the current provider integration as unverified until those checks pass.
+
+### Admin image discovery accuracy and Pinterest research — 2026-12-14
+
+- [x] Add candidate relevance scores and match reasons (migration 0013).
+- [x] Rank candidates using French/Arabic title tokens, dish aliases, ingredient matches, cuisine, and Openverse tags.
+- [x] Isolate provider errors so LOC 403 or another provider outage does not abort other discovery sources.
+- [x] Add recipe-specific Pinterest search handoff generated from title and ingredients; no manual pin URL needed to start research.
+- [ ] Verify migration 0013, Worker build, local provider responses, score ordering, and Pinterest search handoff.
+- [ ] If Pinterest developer API access is later approved, evaluate official authenticated API integration. Do not scrape Pinterest or bypass restrictions.
+- [ ] Trace any Pinterest visual lead to the original publisher and verify exact reuse rights before considering ingestion.
+
+All changes remain local-development scope until separately approved for production. Candidate scores are relevance heuristics, not visual verification or license evidence.
