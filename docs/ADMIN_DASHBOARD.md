@@ -147,3 +147,18 @@ Workflow:
 The script's D1 queries explicitly pass `--local`. It does not accept a browser-supplied image URL, does not write image bytes to D1, and does not publish or deploy assets. Pillow is required for image verification and WebP conversion.
 
 **Not yet verified:** run `py_compile`, `--help`, and a controlled test using an accepted local candidate before using this on a real recipe. Do not apply the printed SQL to production or deploy assets without separate approval.
+
+
+## Multi-source image discovery (local implementation)
+
+The review workflow now has a provider-neutral candidate ledger in migration 0012 and supports:
+- Wikimedia Commons: existing source, metadata, and strict CC/public-domain allowlist.
+- Openverse: anonymous API discovery for CC0, CC BY, CC BY-SA, and Public Domain Mark candidates. Search terms include the recipe's French and Arabic titles; direct original URLs are recorded for later validation.
+- Library of Congress: public JSON API discovery. Results are references only until item-level rights and downloadable resource metadata are independently checked.
+- Pinterest: manually add a full `https://www.pinterest.com/pin/{id}` reference to a recipe's review job. It is a source-discovery lead only; Pinterest API search requires an authenticated OAuth app and the partner-pin endpoint is not generally available.
+
+All providers feed the same pending/accept/reject UI and activity history. The source provider is included in the decision request. Pinterest acceptance is blocked. Library of Congress acceptance is blocked until license metadata is available. Openverse candidates may be accepted as review decisions, but this does not download or attach them.
+
+**Important implementation boundary:** the current accepted-photo ingestion script still supports Wikimedia Commons only. Openverse and Library of Congress candidates have `download_allowed=0`; no external candidate is automatically imported. A provider-specific ingestion and exact rights revalidation phase is still required. No production migration, D1 write, or deployment has been performed.
+
+Local verification must apply migrations 0011 and 0012 locally, build the web app, then exercise each provider from the authenticated dashboard. Treat the current provider integration as unverified until those checks pass.
