@@ -178,9 +178,11 @@
         candidate.provider==="pinterest" ? "Pinterest is reference-only; verify the original source and license." :
         !candidate.license_url ? "A verified reusable license URL is required before acceptance." : "";
       const image=document.getElementById("candidate-image");
-      image.src=candidate.thumbnail_url||candidate.original_url;
+      const previewUrl=candidate.thumbnail_url||candidate.original_url||"";
+      if(previewUrl) image.src=previewUrl;
+      else image.removeAttribute("src");
       image.alt=candidate.file_title||"Image candidate";
-      image.hidden=!(candidate.thumbnail_url||candidate.original_url);
+      image.hidden=!previewUrl;
       const meta=document.getElementById("candidate-meta");meta.replaceChildren();
       const fields=[
         ["Source",candidate.provider||"Wikimedia Commons"],
