@@ -517,8 +517,8 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
-    if (!candidate && job.status !== "paused" && job.status !== "accepted" && job.status !== "exhausted") {
-      await discoverCommonsCandidates(recipeId, env);
+    if (!candidate && job.status !== "paused" && job.status !== "accepted") {
+      if (job.status !== "exhausted") await discoverCommonsCandidates(recipeId, env);
       await discoverOpenverseCandidates(recipeId, env);
       await discoverLocCandidates(recipeId, env);
       job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
@@ -575,6 +575,30 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
   return adminJsonResponse({ saved: true, decision, candidate_id: candidate.id, image_linked: false });
 }
 
+
+async function handlePinterestReference(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; } catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+  const pinUrl = typeof body.pin_url === "string" ? body.pin_url.trim() : "";
+  let parsed: URL;
+  try { parsed = new URL(pinUrl); } catch { return adminJsonResponse({ error: "Enter a valid Pinterest pin URL." }, 400); }
+  if (parsed.protocol !== "https:" || !["pinterest.com", "www.pinterest.com"].includes(parsed.hostname) || !/^\/pin\/[0-9]+\/?$/.test(parsed.pathname)) {
+    return adminJsonResponse({ error: "Only full pinterest.com/pin/{id} URLs are accepted. Short links are not resolved." }, 400);
+  }
+  const job = await env.DB.prepare("SELECT recipe_id FROM recipe_image_review_jobs WHERE recipe_id = ?").bind(recipeId).first<{ recipe_id: string }>();
+  if (!job) return adminJsonResponse({ error: "Start a review job for this recipe first." }, 404);
+  const normalized = "https://www.pinterest.com" + parsed.pathname;
+  const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, description, rights_statement, license_name, download_allowed) VALUES (?, 'pinterest', ?, 'Pinterest pin reference', ?, 'Reference only. Locate and verify the original publisher and license.', 'Pinterest does not establish image reuse rights.', 'Rights not verified', 0) RETURNING id")
+    .bind(recipeId, normalized, normalized).first<{ id: number }>();
+  if (!inserted) return adminJsonResponse({ error: "This Pinterest reference is already in the review queue." }, 409);
+  await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "pinterest", external_candidate_id: inserted.id, reference_only: true });
+  await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'reviewing', updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status <> 'paused'").bind(recipeId).first();
+  return adminJsonResponse({ saved: true, candidate_id: inserted.id, provider: "pinterest", download_allowed: false });
+}
+
 async function handleImageReviewJobControl(recipeId: string, action: "pause" | "resume", request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
@@ -629,6 +653,8 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const pinterestMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/pinterest-reference$/i);
+  if (pinterestMatch && request.method === "POST") return handlePinterestReference(pinterestMatch[1], request, env);
   const controlMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/(pause|resume)$/i);
   if (controlMatch && request.method === "POST") return handleImageReviewJobControl(controlMatch[1], controlMatch[2] as "pause" | "resume", request, env);
 
