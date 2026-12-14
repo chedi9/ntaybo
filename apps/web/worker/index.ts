@@ -980,37 +980,6 @@ async function handleMultiSourceImageGallery(recipeId: string, request: Request,
   }
 }
 
-async function handleMultiSourceImageGallery(recipeId: string, request: Request, env: Env): Promise<Response> {
-  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
-  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
-  const job = await env.DB.prepare("SELECT recipe_id FROM recipe_image_review_jobs WHERE recipe_id = ?").bind(recipeId).first<{ recipe_id: string }>();
-  if (!job) return adminJsonResponse({ error: "Start a review job for this recipe first." }, 404);
-  const url = new URL(request.url);
-  const rawOffset = Number(url.searchParams.get("offset") ?? "0");
-  const rawLimit = Number(url.searchParams.get("limit") ?? "18");
-  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(500, Math.trunc(rawOffset))) : 0;
-  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(36, Math.trunc(rawLimit))) : 18;
-  const provider = url.searchParams.get("provider") ?? "all";
-  const valid = ["all", "wikimedia_commons", "openverse", "library_of_congress", "pixabay", "pexels", "flickr"];
-  if (!valid.includes(provider)) return adminJsonResponse({ error: "Unsupported provider filter." }, 400);
-  try {
-    const [commons, external, multi] = await Promise.all([
-      provider === "all" || provider === "wikimedia_commons"
-        ? env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 100").bind(recipeId).all<Record<string, unknown>>()
-        : Promise.resolve({ results: [] as Record<string, unknown>[] }),
-      env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' AND (? = 'all' OR provider = ?) ORDER BY relevance_score DESC, id ASC LIMIT 100")
-        .bind(recipeId, provider, provider).all<Record<string, unknown>>(),
-      env.DB.prepare("SELECT * FROM recipe_image_review_multisource_candidates WHERE recipe_id = ? AND review_status = 'pending' AND (? = 'all' OR provider = ?) ORDER BY relevance_score DESC, id ASC LIMIT 100")
-        .bind(recipeId, provider, provider).all<Record<string, unknown>>(),
-    ]);
-    const items = [...commons.results, ...external.results, ...multi.results]
-      .sort((a, b) => Number(b.relevance_score ?? 0) - Number(a.relevance_score ?? 0) || Number(a.id ?? 0) - Number(b.id ?? 0));
-    return adminJsonResponse({ provider, offset, limit, total: items.length, items: items.slice(offset, offset + limit) });
-  } catch {
-    return adminJsonResponse({ error: "Unable to load the multi-source image gallery. Apply migration 0015 locally first." }, 503);
-  }
-}
-
 async function handlePinterestResearch(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
