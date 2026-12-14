@@ -73,3 +73,31 @@ The current product scope in D-013–D-016 supersedes earlier catalogue-size and
 
 
 | D-020 | 2026-12-14 | Use real dish photographs sourced online for current and future recipes, limited to individually verified openly licensed/public-domain files; keep optimized local copies and full per-file attribution. | Meets the owner's preference while preserving copyright compliance, traceability, performance, and the $0 constraint. | Active |
+---
+
+## Decision — Human-approved recipe image sourcing dashboard (2026-12-14)
+
+**Status:** Product direction approved; technical choices remain open pending Step 1 audit.
+
+The owner wants an admin dashboard that can search for recipe images after recipes have been uploaded to D1. Every candidate must be individually accepted by the owner. Rejection must lead to another candidate for the same recipe, until one is accepted or candidates are exhausted.
+
+### Requirements
+- Human approval is mandatory for every image. No automatic publication, attachment, or silent replacement.
+- Candidate preview must show exact file/source page, author/credit, license name and URL, and enough context to judge whether the image depicts the recipe.
+- Reject records the candidate and advances to another candidate; accept applies only to the exact reviewed file.
+- Jobs and review decisions must be resumable and auditable.
+- Only verified public-domain/CC0, CC BY, or CC BY-SA images suitable for local optimization and intended use; reject NC, ND, unknown, or unsupported rights.
+- Store optimized local image assets and complete attribution; do not hotlink or use AI-generated food imagery.
+- Missing images never block recipe availability.
+
+### Technical guardrails
+- Keep the existing React/Vite + Cloudflare Worker + D1 architecture.
+- Reuse `recipes.image_reference`, `image_source`, and `image_license` unless a concrete gap is established.
+- Do not put binary image data in D1. Compare current static asset delivery with a no-cost object-storage option before scaling.
+- Admin authentication is mandatory. The current Sign in button is decorative, not an authentication system. Cloudflare Access or another approach is not selected until account compatibility, free-tier terms, and billing requirements are verified.
+- Restrict source hosts and validate every URL, response type, file signature, size, and dimensions. Never accept a user-controlled arbitrary fetch URL.
+- Keep strict $0: no billing activation, paid API, paid subscription, paid domain, or storage with overage risk.
+- No schema migration, production D1 write, or deployment is authorized by this planning decision.
+
+### Implementation sequencing
+Work one step at a time. First perform a read-only audit of database coverage, schema, Worker routes, authentication options, and storage constraints. Report the result and proposed minimal design before coding. Each later phase requires its own review; production changes require separate explicit approval.
