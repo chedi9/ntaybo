@@ -566,3 +566,13 @@ Cloudflare constraints checked 2026-12-14:
 6. Keep batches bounded and resumable.
 
 Step 1 is complete. Next is Step 2: confirm Cloudflare Access account compatibility, then implement JWT verification and protected admin route scaffolding. No production Access configuration, D1 write, migration, static asset deployment, or billing change is authorized by this audit.
+
+
+## Admin image-review workflow — implementation update (2026-12-14)
+
+- Added Worker admin authentication endpoints: password login, signed 8-hour HMAC session cookie, session check, and logout.
+- Added the bilingual FR/AR sign-in dialog and connected the existing header sign-in control. The dashboard itself is not implemented yet.
+- Added `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` Worker environment types. Local `.dev.vars` files are ignored by Git.
+- Login throttling is currently per-isolate only and is defense-in-depth, not production-grade distributed rate limiting. Do not expose production login until an appropriate edge rate limit is in place and security testing is complete.
+- No secrets configured, no production deployment, and no D1 writes performed.
+- Next: local build and auth-flow tests, then implement the protected admin dashboard and candidate review workflow.
