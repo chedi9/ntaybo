@@ -991,7 +991,7 @@ Implementation should first inventory existing references and rights metadata, t
 
 ### 25.3 Asset and rights requirements
 
-- Prefer original/owner-created assets and verified public-domain or appropriately licensed media.
+- Use real internet-sourced photographs in accordance with §25.4; do not use AI-generated dish photography.
 - Record image source and license; do not assume archive image rights or scrape arbitrary search results.
 - Initially evaluate optimized static assets under `apps/web/public/images/` using the existing Vite/Worker static asset delivery path. Confirm deployment asset limits before scaling.
 - Use responsive dimensions, lazy loading where appropriate, meaningful French/Arabic alt text, and graceful placeholders/fallbacks.
@@ -999,7 +999,20 @@ Implementation should first inventory existing references and rights metadata, t
 - Images do not establish culinary authenticity, nutrition, food safety, or allergen status.
 - No paid image APIs, storage, subscriptions, or other paid dependencies under the current $0 policy.
 
-### 25.4 Acceptance criteria
+#### 25.4 Online photo sourcing policy
+
+The owner prefers real photographs sourced from the internet for current and future dishes. AI-generated food images and arbitrary search-result downloads are not substitutes.
+
+- Search openly licensed repositories, initially Wikimedia Commons; each image is reviewed individually.
+- Accept only verified public-domain/CC0 or attribution-compatible CC BY / CC BY-SA licenses that permit the intended use and local optimization. Reject non-commercial, no-derivatives, unclear, missing, or unsupported terms.
+- Verify the exact file page, depicted subject, license name and URL, author/credit, and source URL before selection. A search-result label alone is insufficient.
+- Download a local copy, validate the image bytes, optimize responsive WebP variants, and do not hotlink remote thumbnails.
+- Preserve the Commons file title, exact source page, author/credit, license and license URL, and transformation note in a version-controlled attribution manifest.
+- Keep sourcing free; no paid stock sites, APIs, subscriptions, or storage. If no suitable verified image exists, retain the fallback.
+- The sourcing utility is `kitchen-data-factory/scripts/source_recipe_photos.py`. Its search output is a review queue, not automatic approval; its SQL output is print-only and must not be executed against production without separate approval.
+- Apply the same per-file verification to future recipes. Ingredient photography must have its own canonical-ID mapping and attribution record.
+
+## 25.5 Acceptance criteria
 
 - Recipe cards and detail pages render valid images when available and a deliberate fallback when absent.
 - French LTR and Arabic RTL layouts remain correct.
