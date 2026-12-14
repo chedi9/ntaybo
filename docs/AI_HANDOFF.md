@@ -540,3 +540,29 @@ Read-only inspection of current `main` confirms:
 - Cloudflare account-specific Access/R2 availability, billing state, and current free limits have not been verified. No storage/auth product has been selected.
 
 **Next read-only check:** inspect live D1 image coverage and recipe counts using the owner's authenticated Wrangler session. This is a SELECT-only query; do not apply migrations or write data.
+
+### Step 1 completed — read-only audit and recommended design (2026-12-14)
+
+Production D1 SELECT-only result: 5 total recipes, 3 with image references, 2 missing (60% coverage).
+
+Repository findings:
+- Worker API currently has public routes and wildcard CORS; no admin authentication/authorization middleware exists.
+- The frontend Sign in control is not authentication.
+- Existing recipe fields `image_reference`, `image_source`, and `image_license` can be reused for approved images.
+- Static assets are served through the existing Worker binding; no image-search, storage, or auth dependency is installed.
+
+Cloudflare constraints checked 2026-12-14:
+- Workers Free allows 20,000 static asset files per Worker version and 25 MiB per file. This supports the pilot and approximately 1,000 recipes with two variants each, but not 54,843 recipes with two variants. Use static assets initially; keep archive-scale sourcing deferred. See official Workers limits.
+- Cloudflare Access Zero Trust Free is advertised at $0 for teams under 50 users. Cloudflare docs state Access can protect a Worker directly. Account enrollment, path behavior, and any payment-card prompt must be checked before activation. No Access app has been created.
+- R2 includes 10 GB-month and monthly operation allowances, but usage beyond those allowances is billable. It is not selected under the strict $0/no-overage rule. No bucket or billing configuration was created.
+
+### Recommended minimum design — pending owner review
+
+1. Protect only admin UI/API paths with Cloudflare Access; do not gate the public recipe site. Worker admin handlers independently validate Access JWT issuer, audience, signature, and expiry, failing closed.
+2. Add one minimal D1 review-queue table for job/candidate status and decisions. Existing recipe image fields remain the final approved-image pointer. Never store image bytes in D1.
+3. Search Wikimedia Commons initially. Display preview, exact file page, creator, license, license URL, source URL, and recipe context.
+4. Reject persists the decision and requests another eligible candidate. Accept is tied to the exact candidate/file revision reviewed.
+5. Use an owner-run local Python downloader/optimizer for accepted candidates. It validates bytes and size, writes optimized files into `apps/web/public/images/recipes/`, updates attribution, and prepares final D1 reference updates. Deploy static assets first, then apply D1 references. This avoids paid storage and broken links before deployment.
+6. Keep batches bounded and resumable.
+
+Step 1 is complete. Next is Step 2: confirm Cloudflare Access account compatibility, then implement JWT verification and protected admin route scaffolding. No production Access configuration, D1 write, migration, static asset deployment, or billing change is authorized by this audit.
