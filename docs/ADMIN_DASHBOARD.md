@@ -289,10 +289,10 @@ The new local downloader is `kitchen-data-factory/scripts/ingest_accepted_multis
 The dashboard links to Unsplash, Foodiesfeed, Scatter Jar, Free Food Photos and Kaboompics. These sites do not currently have a supported Ntaybo integration in this workflow, so the dashboard opens their websites instead of scraping their pages or pretending they have APIs.
 
 - Unsplash API is not used for local downloads: its API guidelines require API-returned hotlinked image URLs and a download-tracking request. Manual website downloads must follow the photo's Unsplash license.
-- Foodiesfeed describes its free photos as CC0-equivalent for personal/commercial projects, but does not permit repackaging the images as a competing image library or standalone downloads.
-- Scatter Jar permits commercial use and edits but prohibits redistribution as a downloadable stock-photo collection.
-- Free Food Photos: check the individual site's terms and attribution requirements before use.
-- Kaboompics: use only photos marked Standard License; exclude Editorial Use Only. Where Ntaybo's in-app use is not clearly covered by the specific photo terms, obtain written permission first.
+- Foodiesfeed describes its photos as CC0-equivalent, including app use, but prohibits repackaging the collection as a competing image library or selling standalone copies. Exclude images marked or described as AI-generated; Ntaybo uses real food photographs only. See the [Foodiesfeed license](https://www.foodiesfeed.com/license/).
+- Scatter Jar permits edits and commercial use, but prohibits redistributing its photographs. Because the boundary for embedding them in a public recipe app is not explicit, obtain written confirmation before using them in Ntaybo. See the [Scatter Jar license](https://scatterjar.com/license/).
+- Free Food Photos uses CC BY 3.0. It explicitly requires attribution with a link to the site or image page, including in software applications. Ntaybo must show a clickable source credit near the image or in an accessible credits panel; do not use images without that visible attribution. See its [image-use license](https://freefoodphotos.com/imagelicense.html).
+- Kaboompics Standard License allows app use, but its FAQ says that some user-facing app integrations may need individual negotiation. Use only photos marked Standard License, exclude Editorial Use Only, and seek confirmation for Ntaybo's app distribution before scaling. See the [license and FAQ](https://kaboompics.com/page/license-and-faq) and [terms](https://kaboompics.com/page/terms-of-use).
 
 ### Local setup and verification
 
