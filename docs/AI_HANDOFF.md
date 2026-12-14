@@ -2,6 +2,73 @@
 
 > **This section is authoritative and supersedes conflicting older launch plans below.** Older checkpoints are retained as history, not as current instructions.
 
+## Latest verified continuation checkpoint — 2026-12-14
+
+### Production recovery
+
+- The owner pulled `origin/main` on the Kali workstation; the pull fast-forwarded from `b524e60` to `74f2bcb` and contained documentation updates.
+- In `apps/web`, `npm install` completed with 0 reported vulnerabilities; `npm run build` passed.
+- Wrangler authentication was restored with `npx wrangler login`.
+- The owner ran `npm run deploy`. Worker `ntaybo-web` deployed successfully to `https://ntaybo-web.awichichedi9.workers.dev`, version `bba9c2db-e048-40cd-bb15-01c8d82bfe17`. The deploy updated Worker/static assets; it did not itself run D1 migrations.
+- Production browser requests for recipe matching and recipe details returned HTTP 500. Worker tail identified `D1_ERROR: no such column: origin_country`. The Worker code selected `recipes.origin_country`, while the live D1 schema had not yet received migration `0008_recipe_origin_country.sql`.
+- `npx wrangler d1 migrations list ntaybo-db --remote` showed migrations `0006_archive_localizations.sql`, `0007_dedupe_recipe_ingredients.sql`, `0008_recipe_origin_country.sql`, and `0009_archive_translation_provenance.sql` pending.
+- The owner explicitly authorized applying all four pending migrations. Before applying `0007`, read-only inspection identified 36 duplicate-key groups (72 rows); all pairs matched across quantity, unit, optional flag, and sort order. The duplicate-group check subsequently returned no conflicts (0).
+- The owner later confirmed that the web app was working and the affected API requests returned HTTP 200. The exact final migration-list output was not pasted into the conversation; if needed, verify with `npx wrangler d1 migrations list ntaybo-db --remote`. Do not re-run migrations blindly.
+- No further deployment is currently requested.
+
+### Interface review and selected direction
+
+- The owner supplied Gemini's UI review. Key findings: language leakage/raw ingredient labels and awkward French units; crowded recipe-card badges; slow ingredient entry; unclear planner budget/slot behavior; unclear shopping-list completion feedback; cooking-mode exit control and actionable timers.
+- The owner chose **mixed visuals** (real dish/ingredient photography plus reusable cooking-action illustrations), starting with **recipe cards and recipe detail pages**.
+- Keep the work incremental and preserve current React + TypeScript + Vite, Cloudflare Worker, and D1 architecture.
+- Code inspection on current `main`: the D1 schema already has `recipes.image_reference`, `image_source`, `image_license`, and `recipe_steps.image_reference`. Current Worker recipe-match/detail projections do not expose these fields; step detail projection omits step image reference. Frontend API types and recipe card/detail components do not render recipe images. Recipe detail currently renders raw `ingredient_id` values rather than localized ingredient names. Ingredient table has no image-reference column.
+- Therefore first inventory existing references and rights metadata, then reuse the existing columns. Do not add a migration/table unless the audit proves a concrete requirement. A static ingredient-image manifest keyed by ingredient ID is sufficient for the initial pilot.
+- Start with five approved Tunisian recipes (including Brik au thon); verify rights, performance, French/Arabic, and fallback behavior before scaling.
+
+### Immediate continuation
+
+1. Verify current Git status and pull state locally before editing; preserve untracked work and never use `git add .`.
+2. Run a read-only audit of approved recipe/step image references and their source/license metadata.
+3. Implement the image data path and localized ingredient-name resolution without changing D1 schema.
+4. Add visual cards and detail page on local development; build and manually test French and Arabic.
+5. Only after review, separately seek approval for production deployment or any live D1 write.
+
+## Visual recipe experience — current direction (2026-12-14)
+
+The owner selected a **mixed visual direction**, starting with recipe discovery and recipe detail pages:
+
+- Use real food photography for finished dishes and recognizable ingredients.
+- Use a small, reusable set of simple illustrations for cooking actions; do not generate a unique illustration for every step.
+- Images support comprehension and recognition; they never replace localized written instructions.
+- Preserve French (LTR) and Arabic (RTL), useful localized alt text, responsive behavior, and graceful image fallbacks.
+- Keep the strict $0 rule. Prefer owner-created/original assets and verified public-domain or appropriately licensed images. Record source and license; do not scrape arbitrary search results or assume archive image rights.
+- Start with a five-recipe approved Tunisian pilot, including Brik au thon, before scaling image coverage.
+
+### Existing implementation discovered on main
+
+The initial D1 schema already defines `recipes.image_reference`, `recipes.image_source`, `recipes.image_license`, and `recipe_steps.image_reference`. Do not add image tables or migrations before proving they are necessary.
+
+The current Worker recipe-match and recipe-detail projections do not return all recipe image metadata; the detail step query does not return `recipe_steps.image_reference`. The frontend `RecipeMatch` and `RecipeDetail` types do not include those image fields, and `RecipeCard` / `RecipeDetailView` do not render recipe images. The recipe detail currently displays the raw `ingredient_id` string instead of localized ingredient names. Ingredient rows do not currently have an image field.
+
+### Implementation sequence
+
+1. Read-only inventory of image references, source/license metadata, and step image references on approved recipes.
+2. Extend Worker responses and frontend types to expose existing recipe and step image references plus source/license metadata where appropriate.
+3. Resolve ingredient display names through the existing ingredient catalogue in the active language; do not display raw IDs.
+4. Add reusable `RecipeImage`, `IngredientImage`, and fallback components. Ingredient image mapping can initially be a static local manifest keyed by canonical ingredient ID; no new D1 column is required for the pilot.
+5. Add prominent recipe photography to discovery cards and recipe detail pages; simplify card metadata rather than adding more badges.
+6. Add a small reusable action-illustration set for common actions (e.g. chop, mix, boil, fry), with text retained beside every illustration.
+7. Validate French/Arabic layout, alt text, image loading/fallback, performance, and rights metadata.
+8. Pilot on five approved Tunisian recipes, then review before expanding.
+
+### Media delivery constraints
+
+- First evaluate local static assets under `apps/web/public/images/`, served by the existing Vite/Worker static asset path. Confirm actual Cloudflare asset and bundle limits before growing the collection.
+- Optimize image dimensions and file sizes; use responsive sizing and lazy loading below the fold.
+- Do not add a paid image API, paid storage, external image host, new database table, or migration for this milestone.
+- Missing images must not make a recipe unavailable or block publication.
+- Do not use an image as evidence of recipe authenticity, ingredient safety, nutrition, or allergen status.
+
 ## Current mission
 
 Build Ntaybo as a Tunisian cooking platform first: a polished, useful Arabic/French menu and a trustworthy starter catalogue of Tunisian recipes. Do not make a huge international archive or a 2,000-recipe launch set a prerequisite.
