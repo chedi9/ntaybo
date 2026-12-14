@@ -590,6 +590,11 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
         // LOC currently returns 403 from the Worker edge. Keep it isolated and
         // record the failure rather than blocking the other providers.
         await runProvider("library_of_congress", () => discoverLocCandidates(recipeId, env));
+        const pendingAfterSearch = await env.DB.prepare(
+          "SELECT (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending') + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending') AS total"
+        ).bind(recipeId, recipeId).first<{ total: number }>();
+        await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = ?, last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status <> 'paused'")
+          .bind((pendingAfterSearch?.total ?? 0) > 0 ? "reviewing" : "exhausted", recipeId).first();
         await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider_search_complete: true, provider_results: providerResults });
       }
       job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
