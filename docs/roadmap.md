@@ -87,16 +87,16 @@ Launch a useful Tunisian cooking platform with a polished bilingual menu and a t
 - [ ] Audit existing approved recipe and step image references, sources, and licenses.
 - [ ] Use `kitchen-data-factory/scripts/source_recipe_photos.py` to find openly licensed real dish-photo candidates on Wikimedia Commons; manually review exact file pages before selection.
 - [ ] Reuse `recipes.image_reference`, `image_source`, `image_license`, and `recipe_steps.image_reference`; do not add schema until a concrete gap is proven.
-- [ ] Extend Worker projections and frontend API types to expose the existing media fields.
-- [ ] Resolve ingredient IDs to localized Arabic/French display names in recipe detail.
-- [ ] Build reusable recipe-image, ingredient-image, and fallback components.
+- [x] Extend Worker projections and frontend API types to expose the existing media fields.
+- [x] Resolve ingredient IDs to localized Arabic/French display names in recipe detail.
+- [x] Build reusable recipe-image and fallback components; ingredient-image mapping remains a follow-up.
 - [ ] Add verified internet-sourced real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
 - [ ] Keep `apps/web/public/images/recipes/credits.json` complete for every local image; never hotlink or accept unclear/non-commercial/no-derivatives licensing.
 - [ ] Use a small reusable illustration set for cooking actions, always alongside written instructions.
 - [ ] Pilot on the currently verified four approved Tunisian recipes (Brik au thon, Ojja, Makrouna, and potato shakshouka); add a fifth only after editorial approval.
 - [ ] Validate rights/source metadata, responsive performance, lazy loading, alt text, and Arabic RTL/French LTR.
 
-**Exit:** Five approved Tunisian recipes have reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema.
+**Exit:** Five approved Tunisian recipes have reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema. Current implementation wiring is committed; build/QA and image selection/download are still pending.
 
 ### Phase 4 — Grow and launch
 
