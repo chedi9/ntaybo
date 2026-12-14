@@ -213,3 +213,14 @@ Constraints: strict $0, no AI-generated food photos, no arbitrary search-result 
 - [ ] Query live D1 recipe count and image coverage (read-only).
 - [ ] Verify account-specific no-cost authentication and storage options; do not enable billing.
 - [ ] Present the complete audit and proposed minimal design before coding.
+
+### Step 1 audit — completed 2026-12-14
+
+- [x] Production D1 image coverage: 5 recipes, 3 images, 2 missing (60%).
+- [x] Worker has no admin auth; existing Sign in control is decorative.
+- [x] Existing image metadata columns can be reused.
+- [x] Workers Free static assets: 20,000 files/version, 25 MiB/file; sufficient for the initial ~1,000-recipe catalogue at two variants each.
+- [x] Reviewed Cloudflare Access Free and R2 allowances. R2 overage is billable, so not selected under strict $0.
+- [x] Recommended design documented: Access for admin-only paths + Worker JWT verification; minimal D1 review queue; Wikimedia Commons candidates; local accepted-image downloader/optimizer and static asset delivery.
+- [ ] Confirm account-level Cloudflare Access enrollment/payment requirements and Worker path configuration before implementing auth.
+- [ ] Implement protected admin routes and JWT verification.
