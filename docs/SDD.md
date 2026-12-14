@@ -1,3 +1,15 @@
+# CURRENT SCOPE OVERRIDE — 2026-12-14
+
+**This section is authoritative where older sections below conflict with it.**
+
+Ntaybo's first release is a **Tunisian-cuisine-first web MVP**, with Arabic (RTL) and French (LTR). The product should provide a polished menu, recipe discovery, categories, complete recipe details, and a trustworthy starter catalogue. The long-term content target is approximately 1,000 distinct Tunisian recipes generated in separate validated batches; a smaller reviewed collection may launch first. The 1,000 figure is not a launch blocker.
+
+International cuisines, the large historical archive, archive-wide translation/import, photo recognition, and advanced meal planning/shopping/budgeting are deferred. Preserve existing work; do not delete it or let it block the MVP. Reuse the current schema and add tables only when a concrete feature requires them. AI-generated recipes remain drafts until validated, deduplicated, and editorially reviewed. Do not invent provenance, regional claims, licenses, nutrition facts, or allergen guarantees. The strict $0 rule remains active. Live D1 changes and deployment require separate explicit owner approval.
+
+For current sequencing, see [docs/roadmap.md](roadmap.md) and [docs/AI_HANDOFF.md](AI_HANDOFF.md).
+
+---
+
 # Ntaybo --- Software Design Document (SDD)
 
 **Document status:** Draft v1.0\
