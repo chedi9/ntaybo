@@ -5,9 +5,10 @@
 - Entry point: `/admin.html` (served from `apps/web/public/admin.html`).
 - Requires an active `ntaybo_admin_session` cookie. The page checks `GET /api/v1/admin/session` before rendering dashboard content.
 - Logout calls `POST /api/v1/admin/logout` and returns to the public app.
-- The current page is a protected dashboard shell only. It does not query D1, search Wikimedia, download files, write recipe metadata, or publish assets.
-- The image-review module is explicitly marked as not connected to D1. No fake counts or workflow completion states are displayed.
-- The page is bilingual-ready structurally but currently French-only; Arabic localization is a follow-up.
+- The protected dashboard reads the curated `recipes` table and exposes a persistent Wikimedia candidate-review workflow.
+- Review jobs, candidate metadata, decisions, and event history are stored in dedicated D1 ledger tables after migration 0011.
+- The dashboard is currently French-only; Arabic localization is a follow-up.
+- Candidate acceptance records approval only. It does not download, optimize, attach, or publish an image.
 
 ## Local verification
 
