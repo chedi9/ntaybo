@@ -703,11 +703,32 @@ async function handleOpenverseGallery(recipeId: string, request: Request, env: E
     api.searchParams.set("page", String(page));
     api.searchParams.set("page_size", "12");
     api.searchParams.set("license", "cc0,by,by-sa,pdm");
-    const response = await fetch(api.toString(), {
-      headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.3 (https://github.com/chedi9/ntaybo)" }
-    });
-    if (!response.ok) throw new Error("Openverse returned HTTP " + response.status + ".");
-    const data = await response.json() as { result_count?: number; page_count?: number; results?: Array<Record<string, unknown>> };
+    let response: Response | null = null;
+    let lastFetchError: unknown = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await fetch(api.toString(), {
+          headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.4 (https://github.com/chedi9/ntaybo)" },
+          signal: AbortSignal.timeout(10000)
+        });
+        if (response.ok) break;
+        if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 1) {
+          throw new Error("Openverse returned HTTP " + response.status + ".");
+        }
+        lastFetchError = new Error("Openverse returned HTTP " + response.status + ".");
+      } catch (error) {
+        lastFetchError = error;
+        if (attempt === 1 || (error instanceof Error && /^Openverse returned HTTP (?!429|500|502|503|504)/.test(error.message))) throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 350));
+    }
+    if (!response?.ok) throw lastFetchError instanceof Error ? lastFetchError : new Error("Openverse did not respond.");
+    let data: { result_count?: number; page_count?: number; results?: Array<Record<string, unknown>> };
+    try {
+      data = await response.json() as typeof data;
+    } catch {
+      throw new Error("Openverse returned invalid JSON.");
+    }
     const items: Array<Record<string, unknown>> = [];
     for (const item of data.results ?? []) {
       const key = String(item.id ?? "");
@@ -748,8 +769,9 @@ async function handleOpenverseGallery(recipeId: string, request: Request, env: E
     });
     return adminJsonResponse({ provider: "openverse", query, page, page_count: data.page_count ?? null, result_count: data.result_count ?? null, items });
   } catch (error) {
-    const message = error instanceof Error ? error.message.slice(0, 240) : "Openverse search failed.";
-    return adminJsonResponse({ error: message }, 502);
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Openverse gallery failed.";
+    const upstream = /Openverse|fetch|timed out|timeout|JSON/i.test(message);
+    return adminJsonResponse({ error: message, stage: upstream ? "provider" : "storage" }, upstream ? 502 : 500);
   }
 }
 
