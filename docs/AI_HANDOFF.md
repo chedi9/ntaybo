@@ -1,3 +1,42 @@
+# LATEST OWNER HANDOFF — 2026-12-14 (authoritative)
+
+This checkpoint supersedes older recipe-photo pilot status and deployment statements below. Older sections remain historical; do not follow their obsolete pending-action lists.
+
+## Current production state
+
+- Repository: `chedi9/ntaybo`, branch: `main`. Owner prefers linear work on `main`; preserve unrelated work and never use `git add .`.
+- Production Worker: `https://ntaybo-web.awichichedi9.workers.dev`.
+- Latest deployed Worker version: `d85300b6-d8cd-4d62-93da-ef79bb5eb2d8` (deployed 2026-12-14 after explicit owner approval).
+- Cloudflare deployment succeeded. Build passed (Vite 8.4.1); Wrangler uploaded 10 new/modified static assets, including six WebP recipe images and `credits.json`. D1 binding `ntaybo-db` remained attached.
+- Production D1 migration `0010_pilot_recipe_images.sql` was successfully applied. Do not rerun migrations blindly.
+- Git check showed all seven photo files tracked: `credits.json`, plus 480px and 960px WebP files for Brik, Ojja, and Makrouna. `git status --short` was empty at that checkpoint.
+- Production recipe list and Brik detail API returned the expected recipe image paths, source URLs, license strings, and localized ingredient names.
+- Photo assignments: Brik — CC BY-SA 4.0; Ojja — CC BY 4.0; Makrouna — CC BY-SA 4.0. Attribution is stored in `apps/web/public/images/recipes/credits.json`. Potato shakshouka intentionally has no image until a visually accurate, properly licensed photo is found.
+- The image URL returned `200 text/html` before the latest deployment because the SPA fallback handled the missing asset. The deployment log confirms image assets were uploaded, but post-deployment verification of `content-type: image/webp` and actual image bytes is still pending. Do not claim image delivery is verified yet.
+
+## Current product direction — Ntaybo v0.2
+
+Owner approved moving from infrastructure work into a focused recipe-experience improvement phase. Preserve the existing React + TypeScript + Vite, Cloudflare Worker, and D1 architecture; Arabic RTL / French LTR; Tunisian-first scope; and strict $0 rule.
+
+Recommended order:
+1. Verify all three deployed image URLs return HTTP 200 with `content-type: image/webp`; download one and inspect its file signature.
+2. Manually QA the production site at desktop and mobile widths in French and Arabic. Check recipe cards, detail pages, image fallbacks, localized ingredient names/units, and cooking instructions.
+3. Audit and polish the five current recipe records and their presentation: concise card metadata, clear timing/difficulty/servings/cost, readable ingredient quantities, and step-by-step instructions.
+4. Fix the highest-impact language, unit, consistency, and responsive issues in small commits.
+5. After the core recipe experience is solid, improve ingredient-based discovery. Planner enhancements remain later.
+
+## Operating constraints
+
+- No paid APIs, subscriptions, billing activation, paid hosting, or paid domains.
+- Do not perform further production deployment or live D1 writes without separate explicit owner approval.
+- No schema changes unless a concrete requirement is demonstrated.
+- Real recipe photography only: individually verified license/source/author, local optimized assets, full attribution; no AI-generated food photos, arbitrary downloads, or hotlinking.
+- Do not infer allergen-free status from absent metadata or translation/matching.
+- Before coding inspect `git status --short` and the relevant diff. Preserve local/untracked work. Never use `git add .`.
+- After each implementation slice, run `npm run build` in `apps/web` and relevant tests; record actual results in `docs/BUILD_LOG.md`.
+
+---
+
 # Ntaybo — Current Owner Direction (2026-12-14)
 
 > **This section is authoritative and supersedes conflicting older launch plans below.** Older checkpoints are retained as history, not as current instructions.
