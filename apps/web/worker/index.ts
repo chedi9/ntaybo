@@ -452,16 +452,25 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
     rec_chicken_omelette_cheese: "chicken cheese omelette",
     rec_brik_thon: "Tunisian tuna brik egg pastry",
     rec_ojja_simple: "Tunisian ojja tomato eggs",
-    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna"
+    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna",
+    rec_lablabi_test: "Tunisian lablabi chickpea soup",
+    rec_slata_mechouia_test: "Tunisian slata mechouia grilled vegetable salad",
+    rec_couscous_legumes_test: "Tunisian couscous vegetables",
+    rec_chorba_lentilles_test: "Tunisian lentil chorba soup",
+    rec_tajine_tunisien_test: "Tunisian tajine potato tuna"
   };
-  const ingredientTerms = profile.ingredients.slice(0, 4).map(x => x.fr).filter(Boolean).join(" ");
-  const terms = [
-    profile.titleFr + " " + profile.cuisine,
-    profile.titleAr,
-    aliases[recipeId],
-    [aliases[recipeId] || profile.titleFr, ingredientTerms].filter(Boolean).join(" ")
+  const clean = (value: unknown): string => typeof value === "string" ? value.trim() : "";
+  const alias = aliases[recipeId] || "";
+  const ingredientTerms = profile.ingredients.slice(0, 4)
+    .map(x => clean(x?.fr) || clean(x?.ar) || clean(x?.canonical))
+    .filter(Boolean).join(" ");
+  const terms: unknown[] = [
+    [clean(profile.titleFr), clean(profile.cuisine)].filter(Boolean).join(" "),
+    clean(profile.titleAr),
+    alias,
+    [alias || clean(profile.titleFr), ingredientTerms].filter(Boolean).join(" ")
   ];
-  return [...new Set(terms.map(x => x.trim()).filter(x => x.length >= 3))].slice(0, 4);
+  return [...new Set(terms.map(clean).filter(x => x.length >= 3))].slice(0, 4);
 }
 
 function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string, recipeId: string): { score: number; reasons: string[] } {
