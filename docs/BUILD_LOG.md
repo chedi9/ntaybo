@@ -588,3 +588,16 @@ Step 1 is complete. No application code, D1 schema/data, Access configuration, R
 - Login throttling is currently per-isolate only and is defense-in-depth, not production-grade distributed rate limiting. Do not expose production login until an appropriate edge rate limit is in place and security testing is complete.
 - No secrets configured, no production deployment, and no D1 writes performed.
 - Next: local build and auth-flow tests, then implement the protected admin dashboard and candidate review workflow.
+
+### 2026-12-14 — Admin dashboard Step 2: read-only recipe queue implemented
+
+- Added authenticated `GET /api/v1/admin/recipes/image-queue`.
+- Endpoint returns global counts and paginated records from `recipes` only; no archive rows.
+- Added filters for missing/existing/all images and search across ID, slug, French title, and Arabic title.
+- Connected the dashboard counts, table, search, filter, refresh, and pagination.
+- Existing image metadata fields are reused; no schema migration or dependency added.
+- D1 values are rendered with DOM `textContent`.
+- This implementation is read-only: no external image search, candidate persistence, downloads, recipe updates, or publication.
+- Updated `docs/ADMIN_DASHBOARD.md` with API behavior and local test checklist.
+
+Not yet verified by the owner: local build, queue counts, filters/search/pagination, and unauthenticated API denial. No production deployment or D1 writes were performed.
