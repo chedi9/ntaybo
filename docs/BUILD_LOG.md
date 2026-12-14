@@ -610,3 +610,22 @@ Not yet verified by the owner: local build, queue counts, filters/search/paginat
 - Commons candidates are restricted to known CC0/Public domain/CC BY/CC BY-SA licenses, HTTPS Wikimedia upload URLs, supported raster MIME types, minimum dimensions, and a 20 MB source ceiling.
 - Acceptance does not download or link an image. No production D1 migration or deployment performed.
 - Pending local verification: apply migration 0011 with `--local`, build, then exercise start/search/reject/accept/pause/resume and verify no recipe image fields change.
+
+
+## 2026-12-14 — Local Wikimedia candidate-review workflow verified by owner
+
+- Owner synchronized local `main` to `origin/main` at `942dd20`; local `.gitignore` change for `apps/web/.wrangler/` was preserved.
+- Owner confirmed local D1 had migrations 0001–0010 applied and five curated recipe rows. Migration `0011_recipe_image_review.sql` was applied with `--local`; no `--remote` migration was run.
+- The dashboard initially showed only the queue because `/admin` is served from the built `apps/web/dist` asset directory. Rebuilding with `npm run build` resolved the stale static page.
+- Owner confirmed the review interface was working. Local Wrangler logs showed HTTP 200 for session, recipe image queue, review-job listing, review-job creation, and current-candidate retrieval for `rec_chicken_omelette_cheese` and `rec_shakshouka_potato`.
+- Verification is limited to owner-reported local browser/API behavior. No automated test output, candidate approval accuracy, or production readiness is claimed.
+- No production D1 migration/write, image download, image linkage, or deployment was performed.
+
+### Next: accepted-image ingestion (planned, not implemented)
+
+- Audit and harden the existing `source_recipe_photos.py` workflow before reuse. Its current `pick` operation downloads and writes assets/attribution once given a file title; it does not yet provide the required accepted-candidate-ID boundary or a separate final recipe-link confirmation.
+- Implement a local-only, exact-candidate ingestion step with redirect/final-host, status, MIME, file-signature, decoded-format, dimension, and byte-limit validation.
+- Generate optimized WebP variants and a complete attribution record, then present a local preview.
+- Keep recipe image fields unchanged until a separate explicit link action.
+- Test retries, duplicates, source metadata changes, invalid downloads, attribution completeness, and local asset delivery.
+- No paid storage, remote D1, production deployment, or automatic image publication.
