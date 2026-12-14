@@ -28,10 +28,10 @@
     .steps{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}.steps li{display:flex;align-items:center;gap:12px;color:#667263;font-size:14px}.step-no{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#f0f2ec;color:#65705f;font-weight:850;font-size:12px;flex:none}
     .notice{margin-top:18px;padding:14px 16px;border-left:3px solid #d69a54;background:#fbf6ed;border-radius:0 10px 10px 0;color:#6f604b;font-size:13px;line-height:1.55}
     .access-error{max-width:560px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:27px}.access-error p{color:#6d786a;line-height:1.6}
-    .queue-card{margin-top:16px}.queue-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.queue-toolbar input,.queue-toolbar select{min-height:42px;border:1px solid #dfe5da;border-radius:10px;padding:9px 12px;background:#fff;color:#26372b;font:inherit}.queue-toolbar input{flex:1;min-width:220px}.queue-toolbar select{min-width:155px}.queue-toolbar button.primary{background:#294b35;color:#fff}.queue-status{min-height:24px;color:#71806f;font-size:13px}.table-wrap{overflow-x:auto;border:1px solid #e8ebe5;border-radius:12px}table{width:100%;border-collapse:collapse;min-width:760px;text-align:left}th,td{padding:13px 14px;border-bottom:1px solid #edf0eb;vertical-align:top;font-size:13px}th{background:#f7f8f5;color:#667263;font-size:11px;letter-spacing:.5px;text-transform:uppercase}td strong{display:block;color:#293a2d;font-size:13px}td .arabic{display:block;margin-top:5px;direction:rtl;text-align:right;font-size:14px;color:#657363}td small{display:block;margin-top:5px;color:#899287;overflow-wrap:anywhere}.state{display:inline-flex;padding:5px 8px;border-radius:99px;background:#f1f2ed;color:#667263;font-size:11px;font-weight:800}.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:#71806f;font-size:13px}.pagination button:disabled{opacity:.4;cursor:not-allowed}.empty-row{text-align:center;color:#899287;padding:28px}
+    .queue-card{margin-top:16px}.queue-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.queue-toolbar input,.queue-toolbar select{min-height:42px;border:1px solid #dfe5da;border-radius:10px;padding:9px 12px;background:#fff;color:#26372b;font:inherit}.queue-toolbar input{flex:1;min-width:220px}.queue-toolbar select{min-width:155px}.queue-toolbar button.primary{background:#294b35;color:#fff}.queue-status{min-height:24px;color:#71806f;font-size:13px}.table-wrap{overflow-x:auto;border:1px solid #e8ebe5;border-radius:12px}table{width:100%;border-collapse:collapse;min-width:760px;text-align:left}th,td{padding:13px 14px;border-bottom:1px solid #edf0eb;vertical-align:top;font-size:13px}th{background:#f7f8f5;color:#667263;font-size:11px;letter-spacing:.5px;text-transform:uppercase}td strong{display:block;color:#293a2d;font-size:13px}td .arabic{display:block;margin-top:5px;direction:rtl;text-align:right;font-size:14px;color:#657363}td small{display:block;margin-top:5px;color:#899287;overflow-wrap:anywhere}.state{display:inline-flex;padding:5px 8px;border-radius:99px;background:#f1f2ed;color:#667263;font-size:11px;font-weight:800}.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:#71806f;font-size:13px}.pagination button:disabled{opacity:.4;cursor:not-allowed}.empty-row{text-align:center;color:#899287;padding:28px}.review-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:16px}.job-list{display:grid;gap:8px;max-height:430px;overflow:auto}.job{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #e8ebe5;border-radius:10px}.job small{display:block;color:#899287;margin-top:4px}.job button,.candidate-actions button{flex:none}.candidate-preview{display:block;width:100%;max-height:360px;object-fit:contain;background:#f2f3ef;border-radius:12px;margin:12px 0}.candidate-meta{display:grid;gap:7px;color:#596658;font-size:13px;overflow-wrap:anywhere}.candidate-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.candidate-actions .accept{background:#294b35;color:#fff}.candidate-actions .reject{background:#f6e8e4;color:#873e2f}.history{max-height:180px;overflow:auto;color:#748071;font-size:12px;line-height:1.6}.select-recipe{margin-right:9px;accent-color:#294b35}
     footer{margin-top:42px;padding-top:18px;border-top:1px solid #e1e5dc;color:#899287;font-size:12px}
     [hidden]{display:none!important}
-    @media(max-width:760px){.shell{padding:18px 16px 40px}.intro{display:block;padding-top:30px}.grid{grid-template-columns:1fr}.workflow{grid-template-columns:1fr}.header-actions{gap:8px}.status{font-size:11px}}
+    @media(max-width:760px){.shell{padding:18px 16px 40px}.intro{display:block;padding-top:30px}.grid{grid-template-columns:1fr}.workflow,.review-grid{grid-template-columns:1fr}.header-actions{gap:8px}.status{font-size:11px}}
   </style>
 </head>
 <body>
@@ -67,6 +67,7 @@
         </select>
         <button class="primary" type="submit">Rechercher</button>
         <button id="queue-refresh" type="button">Actualiser</button>
+        <button id="start-review" type="button">Démarrer la revue des sélections</button>
       </form>
       <p class="queue-status" id="queue-status" role="status" aria-live="polite">Chargement des recettes…</p>
       <div class="table-wrap">
@@ -79,6 +80,31 @@
         <span id="queue-page-label">—</span>
         <div><button id="queue-prev" type="button" disabled>Précédent</button> <button id="queue-next" type="button" disabled>Suivant</button></div>
       </div>
+    </section>
+    <h2 class="section-title">Revue Wikimedia · décisions enregistrées</h2>
+    <section class="review-grid">
+      <article class="card">
+        <p class="eyebrow">File persistante</p>
+        <h3 style="margin:0 0 12px">Lots de revue</h3>
+        <p class="queue-status" id="review-stats" role="status">Chargement…</p>
+        <div class="job-list" id="review-jobs"></div>
+      </article>
+      <article class="card" id="candidate-card">
+        <p class="eyebrow">Validation manuelle</p>
+        <h3 style="margin:0 0 8px">Candidat courant</h3>
+        <p class="queue-status" id="candidate-status">Sélectionnez un lot pour examiner un candidat.</p>
+        <div id="candidate-content" hidden>
+          <img class="candidate-preview" id="candidate-image" alt="Aperçu du candidat Wikimedia">
+          <div class="candidate-meta" id="candidate-meta"></div>
+          <div class="candidate-actions">
+            <button class="accept" id="candidate-accept" type="button">Accepter ce candidat</button>
+            <button class="reject" id="candidate-reject" type="button">Rejeter et afficher le suivant</button>
+            <button id="job-pause" type="button">Mettre en pause</button>
+          </div>
+        </div>
+        <h4 style="margin:22px 0 8px">Historique récent</h4>
+        <div class="history" id="candidate-history">Aucune décision chargée.</div>
+      </article>
     </section>
     <h2 class="section-title">Modules</h2>
     <section class="workflow">
@@ -113,12 +139,114 @@
     let currentOffset=0;
     let currentCount=0;
     let requestNumber=0;
+    let activeReviewRecipe=null;
+    let activeCandidate=null;
+
+    async function adminFetch(path,options={}){
+      const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...options});
+      const data=await response.json().catch(()=>({error:"Réponse serveur invalide."}));
+      if(!response.ok)throw new Error(data.error||("Erreur HTTP "+response.status));
+      return data;
+    }
+
+    async function loadReviewJobs(){
+      try{
+        const data=await adminFetch("/api/v1/admin/image-review/jobs");
+        const s=data.stats||{};
+        document.getElementById("review-stats").textContent=
+          "Total "+(s.total||0)+" · en attente "+(s.queued||0)+" · revue "+(s.reviewing||0)+
+          " · pause "+(s.paused||0)+" · acceptés "+(s.accepted||0)+" · épuisés "+(s.exhausted||0)+" · erreurs "+(s.error||0);
+        const list=document.getElementById("review-jobs");list.replaceChildren();
+        for(const job of data.jobs||[]){
+          const row=document.createElement("div");row.className="job";
+          const info=document.createElement("div");
+          const title=document.createElement("strong");title.textContent=job.title_fr||job.recipe_id;
+          const sub=document.createElement("small");sub.textContent=(job.title_ar||"")+" · "+job.status;
+          info.append(title,sub);
+          const button=document.createElement("button");button.type="button";button.textContent="Examiner";
+          button.addEventListener("click",()=>openReviewJob(job.recipe_id));
+          row.append(info,button);list.append(row);
+        }
+        if(!list.children.length)list.textContent="Aucun lot. Sélectionnez des recettes dans la file ci-dessus.";
+      }catch(error){document.getElementById("review-stats").textContent=error.message;}
+    }
+
+    async function openReviewJob(recipeId){
+      activeReviewRecipe=recipeId;activeCandidate=null;
+      document.getElementById("candidate-content").hidden=true;
+      document.getElementById("candidate-status").textContent="Recherche et chargement des candidats…";
+      try{
+        const data=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(recipeId)+"/current");
+        const job=data.job||{};
+        document.getElementById("candidate-status").textContent=
+          "Recette "+recipeId+" · statut "+job.status+
+          (job.last_error?" · "+job.last_error:"");
+        const history=document.getElementById("candidate-history");history.replaceChildren();
+        for(const event of data.history||[]){
+          const line=document.createElement("div");
+          line.textContent=event.created_at+" · "+event.action+
+            (event.details_json?" · "+event.details_json:"");
+          history.append(line);
+        }
+        if(data.candidate){
+          activeCandidate=data.candidate;
+          document.getElementById("candidate-content").hidden=false;
+          const image=document.getElementById("candidate-image");
+          image.src=data.candidate.thumbnail_url||data.candidate.original_url;
+          image.alt=data.candidate.file_title||"Wikimedia Commons candidate";
+          const meta=document.getElementById("candidate-meta");meta.replaceChildren();
+          const fields=[
+            ["Fichier",data.candidate.file_title],
+            ["Description",data.candidate.description],
+            ["Auteur",data.candidate.artist],
+            ["Crédit",data.candidate.credit],
+            ["Licence",data.candidate.license_name],
+            ["Dimensions",(data.candidate.width||"?")+" × "+(data.candidate.height||"?")],
+            ["Rejetés",String(data.candidate_stats?.rejected||0)]
+          ];
+          for(const [label,value] of fields){
+            const line=document.createElement("div");line.textContent=label+": "+(value||"Non renseigné");meta.append(line);
+          }
+          const source=document.createElement("a");source.href=data.candidate.file_page_url;
+          source.target="_blank";source.rel="noopener noreferrer";source.textContent="Ouvrir la page source Wikimedia";
+          meta.append(source);
+          const license=document.createElement("a");license.href=data.candidate.license_url;
+          license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
+          meta.append(license);
+          document.getElementById("job-pause").textContent=job.status==="paused"?"Reprendre":"Mettre en pause";
+          document.getElementById("candidate-status").textContent=
+            "Candidat à vérifier manuellement. L’acceptation ne lie ni ne télécharge l’image.";
+        }else{
+          document.getElementById("candidate-content").hidden=true;
+          document.getElementById("job-pause").textContent=job.status==="paused"?"Reprendre":"Mettre en pause";
+          document.getElementById("candidate-status").textContent=
+            job.status==="paused"?"Lot en pause.":job.status==="accepted"?"Candidat accepté. Aucun fichier n’a été lié.":job.status==="exhausted"?"Aucun autre candidat admissible trouvé.": "Aucun candidat disponible.";
+        }
+        await loadReviewJobs();
+      }catch(error){document.getElementById("candidate-status").textContent=error.message;}
+    }
+
+    async function decideCandidate(decision){
+      if(!activeReviewRecipe||!activeCandidate)return;
+      const buttons=["candidate-accept","candidate-reject"];
+      buttons.forEach(id=>document.getElementById(id).disabled=true);
+      try{
+        await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+
+          "/candidates/"+activeCandidate.id+"/decision",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({decision})
+          });
+        activeCandidate=null;
+        await openReviewJob(activeReviewRecipe);
+      }catch(error){document.getElementById("candidate-status").textContent=error.message;}
+      finally{buttons.forEach(id=>document.getElementById(id).disabled=false);}
+    }
 
     async function checkSession(){
       try{
         const response=await fetch("/api/v1/admin/session",{credentials:"same-origin",cache:"no-store"});
         const data=response.ok?await response.json():{authenticated:false};
-        if(data.authenticated){dashboard.hidden=false;denied.hidden=true;loadQueue();}
+        if(data.authenticated){dashboard.hidden=false;denied.hidden=true;loadQueue();loadReviewJobs();}
         else{dashboard.hidden=true;denied.hidden=false;}
       }catch{dashboard.hidden=true;denied.hidden=false;}
     }
@@ -143,6 +271,8 @@
       for(const item of items){
         const row=document.createElement("tr");
         const title=document.createElement("td");
+        const select=document.createElement("input");select.type="checkbox";select.className="select-recipe";select.value=item.id;select.setAttribute("aria-label","Sélectionner "+(item.title_fr||item.id));
+        title.append(select);
         const french=document.createElement("strong");french.textContent=item.title_fr||"Titre français absent";
         const arabic=document.createElement("span");arabic.className="arabic";arabic.textContent=item.title_ar||"العنوان العربي غير متوفر";
         title.append(french,arabic);
@@ -195,6 +325,31 @@
         if(thisRequest===requestNumber)document.getElementById("queue-refresh").disabled=false;
       }
     }
+
+    document.getElementById("start-review").addEventListener("click",async()=>{
+      const ids=[...document.querySelectorAll(".select-recipe:checked")].map(input=>input.value);
+      if(!ids.length){document.getElementById("queue-status").textContent="Sélectionnez au moins une recette.";return;}
+      const button=document.getElementById("start-review");button.disabled=true;
+      try{
+        const result=await adminFetch("/api/v1/admin/image-review/start",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipe_ids:ids})
+        });
+        document.getElementById("queue-status").textContent=result.queued+" lot(s) ajouté(s) à la revue.";
+        await loadReviewJobs();
+      }catch(error){document.getElementById("queue-status").textContent=error.message;}
+      finally{button.disabled=false;}
+    });
+    document.getElementById("candidate-accept").addEventListener("click",()=>decideCandidate("accept"));
+    document.getElementById("candidate-reject").addEventListener("click",()=>decideCandidate("reject"));
+    document.getElementById("job-pause").addEventListener("click",async()=>{
+      if(!activeReviewRecipe)return;
+      try{
+        const button=document.getElementById("job-pause");
+        const action=button.textContent.includes("Reprendre")?"resume":"pause";
+        await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/"+action,{method:"POST"});
+        await openReviewJob(activeReviewRecipe);
+      }catch(error){document.getElementById("candidate-status").textContent=error.message;}
+    });
 
     document.getElementById("queue-search").addEventListener("submit",event=>{
       event.preventDefault();currentOffset=0;loadQueue();
