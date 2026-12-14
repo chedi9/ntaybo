@@ -694,6 +694,11 @@ async function handleOpenverseGallery(recipeId: string, request: Request, env: E
   const rawPage = Number(url.searchParams.get("page") ?? "1");
   const page = Number.isInteger(rawPage) ? Math.max(1, Math.min(100, rawPage)) : 1;
   try {
+    const schema = await env.DB.prepare("PRAGMA table_info(recipe_image_review_external_candidates)").all<{ name: string }>();
+    const columns = new Set(schema.results.map((column) => column.name));
+    if (!columns.has("relevance_score") || !columns.has("match_reasons")) {
+      return adminJsonResponse({ error: "Local image-review migrations are incomplete. Run npx wrangler d1 migrations apply ntaybo-db --local from apps/web, then restart the local Worker." }, 503);
+    }
     const profile = await getRecipeImageSearchProfile(recipeId, env);
     const terms = recipeImageSearchTerms(profile, recipeId);
     const query = terms[2] || terms[0] || profile.titleFr || profile.titleAr;
