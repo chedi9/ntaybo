@@ -156,7 +156,7 @@ The review workflow now has a provider-neutral candidate ledger in migration 001
 - Wikimedia Commons: existing source, metadata, and strict CC/public-domain allowlist.
 - Openverse: anonymous API discovery for CC0, CC BY, CC BY-SA, and Public Domain Mark candidates. Search terms include the recipe's French and Arabic titles; direct original URLs are recorded for later validation.
 - Library of Congress: public JSON API discovery. Results are references only until item-level rights and downloadable resource metadata are independently checked.
-- Pinterest: manually add a full `https://www.pinterest.com/pin/{id}` reference to a recipe's review job. It is a source-discovery lead only; Pinterest API search requires an authenticated OAuth app and the partner-pin endpoint is not generally available.
+- Pinterest: the dashboard opens a recipe-specific Pinterest search and can embed a manually selected public Pin through Pinterest's official `pinit.js` widget. The Pin URL is stored as a reference in the external candidate ledger and event history. It is not downloaded, accepted, or published. Pinterest API search requires an authenticated, approved OAuth app and is not generally available.
 
 All providers feed the same pending/accept/reject UI and activity history. The source provider is included in the decision request. Pinterest acceptance is blocked. Library of Congress acceptance is blocked until license metadata is available. Openverse candidates may be accepted as review decisions, but this does not download or attach them.
 
@@ -201,3 +201,19 @@ The overview keeps only three recipe counts. Database IDs, editorial states, pro
 The image-search profile now normalizes missing/null French titles, Arabic titles, cuisine values, and ingredient labels to empty strings. Search-term construction also ignores non-string values and includes curated English aliases for the five added Tunisian test recipes. This prevents an undefined value from reaching `trim()` and crashing Pinterest research.
 
 **Local verification required:** pull `main`, rebuild, apply any still-pending migrations with `--local` only, and test recipe selection, automatic first-recipe opening, accept/skip, Pinterest search for all five test recipes, and resuming an older job. No production migration, D1 write, or deployment is authorized by this change.
+
+
+## Pinterest embedded discovery panel
+
+The admin review screen includes a Pin URL field. After a recipe review job is active, an administrator can paste a full public `https://www.pinterest.com/pin/{id}` URL. The Worker validates the host and path, stores a reference-only candidate, and returns the normalized Pin URL. The dashboard renders it using Pinterest's official embed script.
+
+This feature does not scrape Pinterest search results, extract media URLs, download image bytes, or grant reuse permission. A Pin remains reference-only. To publish a photograph, identify its original publisher and independently verify a compatible per-image licence or written permission, then ingest it through a separate approved source workflow. Pinterest's own embed may be unavailable for private, deleted, region-restricted, or otherwise non-embeddable Pins.
+
+Local verification:
+1. Pull the dashboard and Worker changes.
+2. Run `npm run build` and `npx wrangler dev --local`.
+3. Start a local review job, open Pinterest search, and paste a public Pin URL.
+4. Confirm the official embed appears and a Pinterest reference is recorded in review history.
+5. Confirm no recipe image fields or public assets change.
+
+No remote D1 migration, production write, or deployment is part of this change.
