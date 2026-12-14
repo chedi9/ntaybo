@@ -130,7 +130,7 @@ def fetch_json(url: str, headers: dict[str, str] | None = None):
 def host_allowed(provider: str, host: str | None) -> bool:
     if host in HOSTS[provider]:
         return True
-    return provider == "flickr" and bool(host and re.fullmatch(r"farm[0-9]+\\.staticflickr\\.com", host))
+    return provider == "flickr" and bool(host and re.fullmatch(r"farm[0-9]+\.staticflickr\.com", host))
 
 
 def safe_image_url(provider: str, value: str) -> str:

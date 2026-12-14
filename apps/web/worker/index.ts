@@ -1104,8 +1104,6 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (openverseGalleryMatch && request.method === "GET") return handleOpenverseGallery(openverseGalleryMatch[1], request, env);
   const galleryMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/gallery$/i);
   if (galleryMatch && request.method === "GET") return handleMultiSourceImageGallery(galleryMatch[1], request, env);
-  const galleryMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/gallery$/i);
-  if (galleryMatch && request.method === "GET") return handleMultiSourceImageGallery(galleryMatch[1], request, env);
   const currentMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/current$/i);
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
