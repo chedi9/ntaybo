@@ -115,8 +115,7 @@ export function Shopping({ lang, onNavigate }: { lang: Lang; onNavigate: (view: 
   const slotRecipeIds = useMemo(() => {
     const ids: string[] = [];
     for (let d = 0; d < DAYS; d += 1) for (const m of MEALS) {
-      const id = plan.slots[slotKey(d, m)];
-      if (id) ids.push(id);
+      ids.push(...(plan.slots[slotKey(d, m)] ?? []));
     }
     return ids;
   }, [plan]);

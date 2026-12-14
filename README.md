@@ -36,3 +36,13 @@ python -m uvicorn services.api.app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` to test `/api/v1/ingredients/parse-text` and `/api/v1/recipes/match` interactively.
+
+In a second terminal, start the web app (Vite forwards `/api/*` requests to the local FastAPI server):
+
+```bash
+cd apps/web
+npm install
+npm run dev -- --host 0.0.0.0
+```
+
+Open the local URL printed by Vite. Keep both terminals running while using the app. If Antigravity's forwarded page loads but API calls fail, check that FastAPI is still running on port `8000`.

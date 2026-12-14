@@ -28,7 +28,7 @@ const COPY = {
     unavailable: "Recette indisponible",
     plannedCount: (n: number) => `${n} / ${SLOT_COUNT} repas planifiés`,
     estimateTotal: "Coût estimé de la semaine",
-    partial: (n: number) => `Total partiel : ${n} repas sans estimation.`,
+    partial: (n: number) => `Total partiel : ${n} recette${n > 1 ? "s" : ""} sans estimation.`,
     noMeals: "Ajoute un premier repas pour voir une estimation.",
     remaining: (v: string) => `Il reste ≈ ${v} TND sur ton budget`,
     over: (v: string) => `Dépassement d'environ ${v} TND`,
@@ -45,6 +45,7 @@ const COPY = {
     retry: "Réessayer",
     noResults: "Aucune recette ne correspond.",
     selected: "Choisie",
+    done: "Terminé",
     min: "min",
     dayCost: "Jour",
     addLabel: (meal: string, day: string) => `Ajouter : ${meal}, ${day}`,
@@ -68,7 +69,7 @@ const COPY = {
     unavailable: "الوصفة غير متوفّرة",
     plannedCount: (n: number) => `${n} / ${SLOT_COUNT} أكلة مبرمجة`,
     estimateTotal: "الكلفة التقديرية للجمعة",
-    partial: (n: number) => `المجموع ناقص: ${n} أكلات بلا تقدير.`,
+    partial: (n: number) => `المجموع ناقص: ${n} وصفة بلا تقدير.`,
     noMeals: "زيد أكلة أولى باش تشوف التقدير.",
     remaining: (v: string) => `باقي لك تقريباً ${v} دينار من الميزانية`,
     over: (v: string) => `تعدّيت الميزانية بحوالي ${v} دينار`,
@@ -85,6 +86,7 @@ const COPY = {
     retry: "عاود",
     noResults: "ما فمّا حتى وصفة مطابقة.",
     selected: "مختارة",
+    done: "تمّ",
     min: "دق",
     dayCost: "اليوم",
     addLabel: (meal: string, day: string) => `زيد: ${meal}، ${day}`,
@@ -102,6 +104,7 @@ export function Planner({ lang }: { lang: Lang }) {
   const [recipes, setRecipes] = useState<RecipeDetail[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [picker, setPicker] = useState<{ day: number; meal: Meal } | null>(null);
+  const [draftSelection, setDraftSelection] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -158,19 +161,21 @@ export function Planner({ lang }: { lang: Lang }) {
     const perDayUnknown = Array<number>(DAYS).fill(0);
     for (let d = 0; d < DAYS; d++) {
       for (const meal of MEALS) {
-        const id = plan.slots[slotKey(d, meal)];
-        if (!id) continue;
+        const ids = plan.slots[slotKey(d, meal)] ?? [];
+        if (!ids.length) continue;
         planned += 1;
-        const recipe = byId.get(id);
-        const cost = recipe?.estimated_cost_tnd != null
-          ? (recipe.estimated_cost_tnd * plan.servings) / Math.max(recipe.default_servings, 1)
-          : null;
-        if (cost == null) {
-          withoutEstimate += 1;
-          perDayUnknown[d] += 1;
-        } else {
-          total += cost;
-          perDay[d] += cost;
+        for (const id of ids) {
+          const recipe = byId.get(id);
+          const cost = recipe?.estimated_cost_tnd != null
+            ? (recipe.estimated_cost_tnd * plan.servings) / Math.max(recipe.default_servings, 1)
+            : null;
+          if (cost == null) {
+            withoutEstimate += 1;
+            perDayUnknown[d] += 1;
+          } else {
+            total += cost;
+            perDay[d] += cost;
+          }
         }
       }
     }
@@ -182,9 +187,18 @@ export function Planner({ lang }: { lang: Lang }) {
   const difference = hasBudget ? budget - stats.total : 0;
   const pct = hasBudget ? Math.min(100, Math.round((stats.total / budget) * 100)) : 0;
 
-  function choose(recipeId: string) {
+  function toggleDraft(recipeId: string) {
+    setDraftSelection((ids) => ids.includes(recipeId) ? ids.filter((id) => id !== recipeId) : [...ids, recipeId]);
+  }
+
+  function choose() {
     if (!picker) return;
-    setPlan((p) => ({ ...p, slots: { ...p.slots, [slotKey(picker.day, picker.meal)]: recipeId } }));
+    setPlan((p) => {
+      const slots = { ...p.slots };
+      if (draftSelection.length) slots[slotKey(picker.day, picker.meal)] = draftSelection;
+      else delete slots[slotKey(picker.day, picker.meal)];
+      return { ...p, slots };
+    });
     setPicker(null);
     setQuery("");
   }
@@ -199,6 +213,7 @@ export function Planner({ lang }: { lang: Lang }) {
 
   function openPicker(day: number, meal: Meal) {
     setQuery("");
+    setDraftSelection(plan.slots[slotKey(day, meal)] ?? []);
     setPicker({ day, meal });
   }
 
@@ -206,7 +221,7 @@ export function Planner({ lang }: { lang: Lang }) {
     const q = query.trim().toLowerCase();
     return !q || r.title_fr.toLowerCase().includes(q) || r.title_ar.toLowerCase().includes(q);
   });
-  const currentId = picker ? plan.slots[slotKey(picker.day, picker.meal)] : undefined;
+  const currentIds = draftSelection;
 
   return (
     <section className="planner" aria-labelledby="planner-title">
@@ -326,73 +341,35 @@ export function Planner({ lang }: { lang: Lang }) {
             </header>
             <ul className="slot-list">
               {MEALS.map((meal) => {
-                const id = plan.slots[slotKey(d, meal)];
-                const recipe = id ? byId.get(id) : undefined;
+                const ids = plan.slots[slotKey(d, meal)] ?? [];
+                const slotRecipes = ids.map((id) => byId.get(id));
                 const mealLabel = t.meals[meal];
-                if (!id) {
-                  return (
-                    <li key={meal}>
-                      <button
-                        type="button"
-                        className="slot slot-empty"
-                        onClick={() => openPicker(d, meal)}
-                        aria-label={t.addLabel(mealLabel, dayName)}
-                      >
-                        <span className="slot-meal">
-                          <Icon name={MEAL_ICON[meal]} />
-                          {mealLabel}
-                        </span>
-                        <span className="slot-add">
-                          <Icon name="plus" />
-                          {t.add}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                }
-                const name = recipe ? title(recipe) : t.unavailable;
-                const cost = recipe ? costOf(recipe) : null;
                 return (
-                  <li key={meal} className="slot slot-filled">
+                  <li key={meal} className={`slot ${ids.length ? "slot-filled" : "slot-empty"}`}>
                     <p className="slot-meal">
                       <Icon name={MEAL_ICON[meal]} />
                       {mealLabel}
                     </p>
-                    <p className="slot-title">{recipes === null && !loadError ? "…" : name}</p>
-                    {recipe && (
-                      <p className="slot-meta">
-                        <Num>
-                          {recipe.prep_minutes + recipe.cook_minutes} {t.min}
-                        </Num>
-                        {cost != null && (
-                          <>
-                            {" · "}
-                            <Num>≈ {money(cost)} TND</Num>
-                          </>
-                        )}
-                      </p>
-                    )}
+                    {recipes === null && !loadError && ids.length > 0 && <p className="slot-title">…</p>}
+                    {slotRecipes.map((recipe, i) => {
+                      const name = recipe ? title(recipe) : t.unavailable;
+                      const cost = recipe ? costOf(recipe) : null;
+                      return <div className="slot-recipe" key={`${ids[i]}-${i}`}>
+                        <p className="slot-title">{name}</p>
+                        {recipe && <p className="slot-meta"><Num>{recipe.prep_minutes + recipe.cook_minutes} {t.min}</Num>{cost != null && <> · <Num>≈ {money(cost)} TND</Num></>}</p>}
+                      </div>;
+                    })}
                     <div className="slot-actions">
-                      {recipe && (
-                        <button
-                          type="button"
-                          className="btn-text btn-xs"
-                          onClick={() => openPicker(d, meal)}
-                          aria-label={t.changeLabel(name, mealLabel, dayName)}
-                        >
-                          <Icon name="swap" />
-                          {t.change}
-                        </button>
-                      )}
-                      <button
+                      <button type="button" className="btn-text btn-xs" onClick={() => openPicker(d, meal)} aria-label={t.addLabel(mealLabel, dayName)}><Icon name="plus" />{t.add}</button>
+                      {ids.length > 0 && <button
                         type="button"
                         className="btn-text btn-xs"
                         onClick={() => removeSlot(d, meal)}
-                        aria-label={t.removeLabel(name, mealLabel, dayName)}
+                        aria-label={t.removeLabel(mealLabel, mealLabel, dayName)}
                       >
                         <Icon name="x" />
                         {t.remove}
-                      </button>
+                      </button>}
                     </div>
                   </li>
                 );
@@ -442,14 +419,14 @@ export function Planner({ lang }: { lang: Lang }) {
               <ul>
                 {filtered.map((r) => {
                   const cost = costOf(r);
-                  const isCurrent = r.id === currentId;
+                  const isCurrent = currentIds.includes(r.id);
                   return (
                     <li key={r.id}>
                       <button
                         type="button"
                         className={`pick-row${isCurrent ? " selected" : ""}`}
                         aria-pressed={isCurrent}
-                        onClick={() => choose(r.id)}
+                        onClick={() => toggleDraft(r.id)}
                       >
                         <span className="pick-main">
                           <strong>{title(r)}</strong>
@@ -478,6 +455,10 @@ export function Planner({ lang }: { lang: Lang }) {
                   );
                 })}
               </ul>
+            </div>
+            <div className="picker-actions">
+              <span className="field-hint">{currentIds.length} {t.selected}</span>
+              <button type="button" className="btn btn-primary" onClick={choose}>{t.done}</button>
             </div>
           </div>
         )}

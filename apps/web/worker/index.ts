@@ -29,6 +29,7 @@ interface RecipeRow {
   description_ar: string;
   description_fr: string;
   cuisine: string;
+  origin_country: string | null;
   difficulty: "easy" | "medium" | "hard";
   prep_minutes: number;
   cook_minutes: number;
@@ -326,11 +327,11 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
     env.DB.prepare("SELECT ingredient_id, allergen_id FROM ingredient_allergens").all<IngredientAllergenRow>(),
     env.DB.prepare(
       "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
-        "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+        "origin_country, prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
         "FROM recipes WHERE review_status = 'approved'",
     ).all<RecipeRow>(),
     env.DB.prepare(
-      "SELECT recipe_id, ingredient_id, quantity, unit, is_optional, sort_order " +
+      "SELECT DISTINCT recipe_id, ingredient_id, quantity, unit, is_optional, sort_order " +
         "FROM recipe_ingredients ORDER BY sort_order ASC",
     ).all<RecipeIngredientRow>(),
   ]);
@@ -358,6 +359,8 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
     slug: string;
     title_ar: string;
     title_fr: string;
+    cuisine: string;
+    origin_country: string | null;
     difficulty: string;
     prep_minutes: number;
     cook_minutes: number;
@@ -415,6 +418,8 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
       slug: recipe.slug,
       title_ar: recipe.title_ar,
       title_fr: recipe.title_fr,
+      cuisine: recipe.cuisine,
+      origin_country: recipe.origin_country,
       difficulty: recipe.difficulty,
       prep_minutes: recipe.prep_minutes,
       cook_minutes: recipe.cook_minutes,
@@ -496,7 +501,7 @@ async function handleBatchRecipes(request: Request, env: Env): Promise<Response>
       .bind(...ids)
       .all<RecipeRow>(),
     env.DB.prepare(
-      `SELECT recipe_id, ingredient_id, quantity, unit, is_optional FROM recipe_ingredients WHERE recipe_id IN (${marks}) ORDER BY recipe_id ASC, sort_order ASC`,
+      `SELECT DISTINCT recipe_id, ingredient_id, quantity, unit, is_optional, sort_order FROM recipe_ingredients WHERE recipe_id IN (${marks}) ORDER BY recipe_id ASC, sort_order ASC`,
     )
       .bind(...ids)
       .all<RecipeIngredientRow & { recipe_id: string }>(),
@@ -518,7 +523,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
   }
 
   const recipe = await env.DB.prepare(
-    "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
+    "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, origin_country, " +
       "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
       "FROM recipes WHERE id = ? AND review_status = 'approved'",
   )
@@ -536,7 +541,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
     { results: videos },
   ] = await Promise.all([
     env.DB.prepare(
-      "SELECT ingredient_id, quantity, unit, is_optional FROM recipe_ingredients WHERE recipe_id = ? ORDER BY sort_order ASC",
+      "SELECT DISTINCT ingredient_id, quantity, unit, is_optional, sort_order FROM recipe_ingredients WHERE recipe_id = ? ORDER BY sort_order ASC",
     )
       .bind(trimmedId)
       .all<RecipeIngredientRow>(),
@@ -573,6 +578,15 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
 interface ArchiveRecipeRow {
   id: string;
   original_title: string;
+  title_fr: string | null;
+  title_ar: string | null;
+  description_fr: string | null;
+  description_ar: string | null;
+  ingredients_fr_json: string | null;
+  ingredients_ar_json: string | null;
+  steps_fr_json: string | null;
+  steps_ar_json: string | null;
+  translation_status: string;
   source_name: string;
   source_url: string | null;
   source_license: string;
@@ -580,6 +594,7 @@ interface ArchiveRecipeRow {
   mapped_ingredient_count: number;
   ingredients_json: string;
   steps_json: string;
+  metadata_json?: string;
   visibility_status: string;
 }
 
@@ -599,24 +614,27 @@ async function handleListArchiveRecipes(request: Request, env: Env): Promise<Res
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(50, Math.trunc(rawLimit))) : 24;
   const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(100000, Math.trunc(rawOffset))) : 0;
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
-  const where = "visibility_status = 'public' AND source_license = 'public-domain'";
-  const searchClause = query ? " AND original_title LIKE ?" : "";
+  const lang = url.searchParams.get("lang") === "ar" ? "ar" : "fr";
+  const where = "visibility_status = 'public' AND (source_license = 'public-domain' OR (source_license = 'CC-BY-SA-4.0' AND import_status = 'wikibooks_full_recipe'))";
+  const localizedTitle = lang === "ar" ? "title_ar" : "title_fr";
+  const searchClause = query ? ` AND (original_title LIKE ? OR ${localizedTitle} LIKE ?)` : "";
   const countStmt = env.DB.prepare(
     `SELECT COUNT(*) AS total FROM archive_recipes WHERE ${where}${searchClause}`,
   );
   const listStmt = env.DB.prepare(
-    "SELECT id, original_title, source_name, source_url, source_license, original_language, mapped_ingredient_count " +
-      `FROM archive_recipes WHERE ${where}${searchClause} ORDER BY original_title COLLATE NOCASE ASC LIMIT ? OFFSET ?`,
+    `SELECT id, original_title, title_fr, title_ar, source_name, source_url, source_license, original_language, mapped_ingredient_count ` +
+      `FROM archive_recipes WHERE ${where}${searchClause} ORDER BY COALESCE(${localizedTitle}, original_title) COLLATE NOCASE ASC LIMIT ? OFFSET ?`,
   );
   const [countRow, rows] = await Promise.all([
-    (query ? countStmt.bind(`%${query}%`) : countStmt).first<{ total: number }>(),
-    (query ? listStmt.bind(`%${query}%`, limit, offset) : listStmt.bind(limit, offset)).all<ArchiveRecipeRow>(),
+    (query ? countStmt.bind(`%${query}%`, `%${query}%`) : countStmt).first<{ total: number }>(),
+    (query ? listStmt.bind(`%${query}%`, `%${query}%`, limit, offset) : listStmt.bind(limit, offset)).all<ArchiveRecipeRow>(),
   ]);
   return jsonResponse({
     total: countRow?.total ?? 0,
     limit,
     offset,
     items: rows.results,
+    language: lang,
   });
 }
 
@@ -626,19 +644,30 @@ async function handleGetArchiveRecipe(recipeId: string, env: Env): Promise<Respo
     return jsonResponse({ error: "Invalid archive recipe ID." }, 400);
   }
   const row = await env.DB.prepare(
-    "SELECT id, original_title, source_name, source_url, source_license, original_language, " +
-      "mapped_ingredient_count, ingredients_json, steps_json " +
-      "FROM archive_recipes WHERE id = ? AND visibility_status = 'public' AND source_license = 'public-domain'",
+    "SELECT id, original_title, title_fr, title_ar, description_fr, description_ar, " +
+      "ingredients_fr_json, ingredients_ar_json, steps_fr_json, steps_ar_json, translation_status, " +
+      "source_name, source_url, source_license, original_language, mapped_ingredient_count, ingredients_json, steps_json, metadata_json " +
+      "FROM archive_recipes WHERE id = ? AND visibility_status = 'public' AND (source_license = 'public-domain' OR (source_license = 'CC-BY-SA-4.0' AND import_status = 'wikibooks_full_recipe'))",
   ).bind(id).first<ArchiveRecipeRow>();
   if (!row) return jsonResponse({ error: "Archive recipe not found." }, 404);
   return jsonResponse({
     id: row.id,
     original_title: row.original_title,
+    title_fr: row.title_fr,
+    title_ar: row.title_ar,
+    description_fr: row.description_fr,
+    description_ar: row.description_ar,
+    translation_status: row.translation_status,
     source_name: row.source_name,
     source_url: row.source_url,
     source_license: row.source_license,
     original_language: row.original_language,
     mapped_ingredient_count: row.mapped_ingredient_count,
+    metadata: (() => { try { return JSON.parse(row.metadata_json ?? "{}"); } catch { return {}; } })(),
+    ingredients_fr: parseArchiveJson(row.ingredients_fr_json ?? "[]"),
+    ingredients_ar: parseArchiveJson(row.ingredients_ar_json ?? "[]"),
+    steps_fr: parseArchiveJson(row.steps_fr_json ?? "[]"),
+    steps_ar: parseArchiveJson(row.steps_ar_json ?? "[]"),
     ingredients: parseArchiveJson(row.ingredients_json),
     steps: parseArchiveJson(row.steps_json),
   });

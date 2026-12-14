@@ -1,8 +1,8 @@
 import "@fontsource-variable/nunito-sans/wght.css";
 import "@fontsource-variable/noto-sans-arabic/wght.css";
-import { FormEvent, ReactNode, StrictMode, useEffect, useState } from "react";
+import { FormEvent, ReactNode, StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { api, Candidate, RecipeDetail, RecipeMatch } from "./lib/api";
+import { api, Candidate, IngredientItem, RecipeDetail, RecipeMatch } from "./lib/api";
 import { Planner } from "./Planner";
 import { Shopping } from "./Shopping";
 import { ArchiveView } from "./Archive";
@@ -17,7 +17,7 @@ const COPY = {
     tabRecipes: "Recettes",
     tabPlanner: "Planificateur",
     tabShopping: "Courses",
-    tabArchive: "Archives historiques",
+    tabArchive: "Archives de recettes",
     langSwitch: "عربي",
     langSwitchLabel: "Passer en arabe",
     signIn: "Se connecter",
@@ -43,7 +43,13 @@ const COPY = {
     seeRecipes: "Voir les recettes",
     resultsEyebrow: "Résultats",
     resultsTitle: "Ce que tu peux cuisiner",
+    filterDifficulty: "Difficulté",
+    filterTime: "Temps maximum",
+    filterCountry: "Pays d’origine",
+    anyFilter: "Tous",
+    originCountry: "Origine",
     editIngredients: "Modifier mes ingrédients",
+    backCategories: "Retour aux catégories",
     emptyTitle: "Pas encore de recette",
     emptyText: "Essaie d'ajouter un ingrédient ou d'écrire une description différente.",
     cookNow: "Tu peux cuisiner maintenant",
@@ -63,6 +69,8 @@ const COPY = {
     addIngredientLabel: "Ajouter un ingrédient",
     addIngredientPlaceholder: "Ex. poivron",
     addIngredientBtn: "Ajouter",
+    addIngredientEmpty: (q: string) => `Aucun ingrédient trouvé pour « ${q} ».`,
+    addIngredientPick: "Choisis un ingrédient :",
     easy: "Facile",
     medium: "Moyen",
     hard: "Difficile",
@@ -95,7 +103,7 @@ const COPY = {
     tabRecipes: "الوصفات",
     tabPlanner: "المخطّط",
     tabShopping: "المشتريات",
-    tabArchive: "الأرشيف التاريخي",
+    tabArchive: "أرشيف الوصفات",
     langSwitch: "FR",
     langSwitchLabel: "التبديل إلى الفرنسية",
     signIn: "تسجيل الدخول",
@@ -121,7 +129,13 @@ const COPY = {
     seeRecipes: "عرض الوصفات",
     resultsEyebrow: "النتائج",
     resultsTitle: "شنوّة تنجم تطيّب",
+    filterDifficulty: "الصعوبة",
+    filterTime: "أقصى وقت",
+    filterCountry: "بلاد الأصل",
+    anyFilter: "الكل",
+    originCountry: "الأصل",
     editIngredients: "تعديل المكوّنات",
+    backCategories: "الرجوع إلى الفئات",
     emptyTitle: "ما فمّاش وصفة حالياً",
     emptyText: "جرّب تزيد مكوّن ولا تكتب وصف مختلف.",
     cookNow: "تنجم تطيّب توّا",
@@ -141,6 +155,8 @@ const COPY = {
     addIngredientLabel: "زيد مكوّن",
     addIngredientPlaceholder: "مثال: فلفل",
     addIngredientBtn: "إضافة",
+    addIngredientEmpty: (q: string) => `لم نجد أي مكوّن لـ «${q}».`,
+    addIngredientPick: "اختر مكوّناً:",
     easy: "سهل",
     medium: "متوسط",
     hard: "صعب",
@@ -207,6 +223,36 @@ function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }
 }
 
 type View = "recipes" | "planner" | "shopping" | "archive";
+type Route = { view: View; recipeId: string | null; cooking: boolean };
+
+const VALID_VIEWS: View[] = ["recipes", "planner", "shopping", "archive"];
+
+function parseHash(rawHash: string): Route {
+  const hash = rawHash.replace(/^#/, "");
+  if (hash.startsWith("recipe/")) {
+    const rest = hash.slice("recipe/".length);
+    const isCook = rest.endsWith("/cook");
+    const encodedId = isCook ? rest.slice(0, -"/cook".length) : rest;
+    if (encodedId) {
+      try {
+        return { view: "recipes", recipeId: decodeURIComponent(encodedId), cooking: isCook };
+      } catch {
+        return { view: "recipes", recipeId: null, cooking: false };
+      }
+    }
+  }
+  if (VALID_VIEWS.includes(hash as View)) {
+    return { view: hash as View, recipeId: null, cooking: false };
+  }
+  return { view: "recipes", recipeId: null, cooking: false };
+}
+
+function formatHash(route: Route): string {
+  if (route.recipeId) {
+    return `#recipe/${encodeURIComponent(route.recipeId)}${route.cooking ? "/cook" : ""}`;
+  }
+  return `#${route.view}`;
+}
 
 function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (view: View) => void }) {
   const t = COPY[lang];
@@ -214,7 +260,7 @@ function Tabs({ lang, view, onChange }: { lang: Lang; view: View; onChange: (vie
     { id: "recipes", label: t.tabRecipes, icon: "search" },
     { id: "planner", label: t.tabPlanner, icon: "calendar" },
     { id: "shopping", label: t.tabShopping, icon: "list" },
-    { id: "archive", label: t.tabArchive, icon: "list" },
+    { id: "archive", label: t.tabArchive, icon: "book" },
   ];
   return (
     <nav className="tabs" aria-label={t.navLabel}>
@@ -277,6 +323,7 @@ function RecipeCard({
           <Icon name="users" />
           {recipe.default_servings} {t.servings}
         </span>
+        {recipe.origin_country && <span className="meta-chip"><Icon name="pin" />{t.originCountry}: {recipe.origin_country}</span>}
         {recipe.estimated_cost_tnd != null && (
           <span className="meta-chip">
             <Icon name="wallet" />
@@ -397,17 +444,27 @@ function RecipeDetailView({
         <div className="card">
           <h3>{t.ingredientsHeading}</h3>
           <ul className="ingredient-list">
-            {recipe.ingredients.map((item) => (
-              <li key={`${item.ingredient_id}-${item.quantity}`}>
-                <span className="qty">
-                  <Num>
-                    {item.quantity} {item.unit}
-                  </Num>
-                </span>
-                <strong>{item.ingredient_id.replace("ing_", "").replaceAll("_", " ")}</strong>
-                {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
-              </li>
-            ))}
+            {recipe.ingredients
+              .filter(
+                (item, idx, arr) =>
+                  arr.findIndex(
+                    (other) =>
+                      other.ingredient_id === item.ingredient_id &&
+                      other.quantity === item.quantity &&
+                      other.unit === item.unit,
+                  ) === idx,
+              )
+              .map((item, idx) => (
+                <li key={`${item.ingredient_id}-${item.quantity}-${item.unit}-${idx}`}>
+                  <span className="qty">
+                    <Num>
+                      {item.quantity} {item.unit}
+                    </Num>
+                  </span>
+                  <strong>{item.ingredient_id.replace("ing_", "").replaceAll("_", " ")}</strong>
+                  {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
+                </li>
+              ))}
           </ul>
         </div>
         <div className="card">
@@ -547,26 +604,83 @@ function CookingMode({
 }
 
 function App() {
+  const initialRoute = parseHash(typeof window !== "undefined" ? window.location.hash : "");
   const [lang, setLang] = useState<Lang>("fr");
-  const [view, setView] = useState<View>("recipes");
+  const [view, setView] = useState<View>(initialRoute.view);
   const [text, setText] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [excludedAllergens, setExcludedAllergens] = useState<string[]>([]);
   const [manualQuery, setManualQuery] = useState("");
+  const [manualMatches, setManualMatches] = useState<IngredientItem[]>([]);
+  const [manualStatus, setManualStatus] = useState("");
   const [results, setResults] = useState<{ now: RecipeMatch[]; soon: RecipeMatch[] } | null>(null);
   const [resultsMode, setResultsMode] = useState<"match" | "browse">("match");
+  const [difficultyFilter, setDifficultyFilter] = useState("");
+  const [timeFilter, setTimeFilter] = useState("");
+  const [countryFilter, setCountryFilter] = useState("");
   const [detail, setDetail] = useState<RecipeDetail | null>(null);
-  const [cooking, setCooking] = useState(false);
+  const [cooking, setCooking] = useState(initialRoute.cooking);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const t = COPY[lang];
+  const detailIdRef = useRef<string | null>(null);
+  detailIdRef.current = detail?.id ?? null;
+  const recipeErrorRef = useRef(t.recipeError);
+  recipeErrorRef.current = t.recipeError;
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
+
+  useEffect(() => {
+    let active = true;
+    async function syncFromHash() {
+      const route = parseHash(window.location.hash);
+      setView(route.view);
+      setCooking(route.cooking);
+      if (!route.recipeId) {
+        setDetail(null);
+        return;
+      }
+      if (detailIdRef.current === route.recipeId) return;
+      setLoading(true);
+      setError("");
+      try {
+        const fetched = await api.getRecipe(route.recipeId);
+        if (active) setDetail(fetched);
+      } catch {
+        if (active) {
+          setDetail(null);
+          setCooking(false);
+          setError(recipeErrorRef.current);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    if (parseHash(window.location.hash).recipeId) {
+      void syncFromHash();
+    }
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      active = false;
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, []);
+
+  function navigateView(nextView: View) {
+    setView(nextView);
+    setDetail(null);
+    setCooking(false);
+    const nextHash = formatHash({ view: nextView, recipeId: null, cooking: false });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }
 
   function toggleLang() {
     setLang((current) => (current === "fr" ? "ar" : "fr"));
@@ -578,6 +692,8 @@ function App() {
     setLoading(true);
     setError("");
     setResults(null);
+    setManualMatches([]);
+    setManualStatus("");
     try {
       const data = await api.parseText(text);
       setCandidates(data.candidates);
@@ -614,6 +730,8 @@ function App() {
         slug: r.slug,
         title_ar: r.title_ar,
         title_fr: r.title_fr,
+        cuisine: r.cuisine,
+        origin_country: r.origin_country,
         difficulty: r.difficulty,
         total_minutes: r.prep_minutes + r.cook_minutes,
         default_servings: r.default_servings,
@@ -631,29 +749,41 @@ function App() {
     }
   }
 
+  function selectManualIngredient(item: IngredientItem) {
+    setCandidates((prev) =>
+      prev.some((c) => c.ingredient_id === item.id)
+        ? prev
+        : [
+            ...prev,
+            {
+              ingredient_id: item.id,
+              confidence: 1,
+              name_ar: item.name_ar,
+              name_fr: item.name_fr,
+            },
+          ],
+    );
+    setSelected((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    setManualQuery("");
+    setManualMatches([]);
+    setManualStatus("");
+  }
+
   async function addManualIngredient() {
-    if (!manualQuery.trim()) return;
+    const query = manualQuery.trim();
+    if (!query) return;
     setLoading(true);
     setError("");
+    setManualStatus("");
+    setManualMatches([]);
     try {
-      const data = await api.searchIngredients(manualQuery.trim());
-      if (data.items.length > 0) {
-        const first = data.items[0];
-        setCandidates((prev) =>
-          prev.some((c) => c.ingredient_id === first.id)
-            ? prev
-            : [
-                ...prev,
-                {
-                  ingredient_id: first.id,
-                  confidence: 1,
-                  name_ar: first.name_ar,
-                  name_fr: first.name_fr,
-                },
-              ],
-        );
-        setSelected((prev) => (prev.includes(first.id) ? prev : [...prev, first.id]));
-        setManualQuery("");
+      const data = await api.searchIngredients(query);
+      if (data.items.length === 0) {
+        setManualStatus(t.addIngredientEmpty(query));
+      } else if (data.items.length === 1) {
+        selectManualIngredient(data.items[0]);
+      } else {
+        setManualMatches(data.items.slice(0, 6));
       }
     } catch {
       setError(t.apiError);
@@ -672,7 +802,13 @@ function App() {
     setLoading(true);
     setError("");
     try {
-      setDetail(await api.getRecipe(id));
+      const fetched = await api.getRecipe(id);
+      setDetail(fetched);
+      setCooking(false);
+      const nextHash = formatHash({ view: "recipes", recipeId: id, cooking: false });
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
     } catch {
       setError(t.recipeError);
     } finally {
@@ -691,7 +827,14 @@ function App() {
   if (cooking && detail) {
     return (
       <main className="page-shell" id="main" dir={dir} tabIndex={-1}>
-        <CookingMode recipe={detail} lang={lang} onExit={() => setCooking(false)} />
+        <CookingMode
+          recipe={detail}
+          lang={lang}
+          onExit={() => {
+            setCooking(false);
+            window.location.hash = formatHash({ view: "recipes", recipeId: detail.id, cooking: false });
+          }}
+        />
       </main>
     );
   }
@@ -707,8 +850,14 @@ function App() {
           <RecipeDetailView
             recipe={detail}
             lang={lang}
-            onBack={() => setDetail(null)}
-            onCook={() => setCooking(true)}
+            onBack={() => {
+              setDetail(null);
+              window.location.hash = formatHash({ view, recipeId: null, cooking: false });
+            }}
+            onCook={() => {
+              setCooking(true);
+              window.location.hash = formatHash({ view: "recipes", recipeId: detail.id, cooking: true });
+            }}
           />
         </div>
         <Footer />
@@ -717,6 +866,14 @@ function App() {
   }
 
   const showGroupHeadings = resultsMode === "match";
+  const allResultRecipes = results ? [...results.now, ...results.soon] : [];
+  const countries = [...new Set(allResultRecipes.map((r) => r.origin_country).filter((x): x is string => !!x))].sort();
+  const filterRecipes = (items: RecipeMatch[]) => items.filter((r) =>
+    (!difficultyFilter || r.difficulty === difficultyFilter) &&
+    (!timeFilter || r.total_minutes <= Number(timeFilter)) &&
+    (!countryFilter || r.origin_country === countryFilter));
+  const filteredNow = filterRecipes(results?.now ?? []);
+  const filteredSoon = filterRecipes(results?.soon ?? []);
 
   return (
     <main className="page-shell" id="main" dir={dir} tabIndex={-1}>
@@ -724,14 +881,14 @@ function App() {
         {t.skip}
       </a>
       <TopBar lang={lang} onToggleLang={toggleLang} />
-      <Tabs lang={lang} view={view} onChange={setView} />
+      <Tabs lang={lang} view={view} onChange={navigateView} />
       <div id="content">
         {view === "archive" ? (
           <ArchiveView lang={lang} />
         ) : view === "planner" ? (
           <Planner lang={lang} />
         ) : view === "shopping" ? (
-          <Shopping lang={lang} onNavigate={setView} />
+          <Shopping lang={lang} onNavigate={navigateView} />
         ) : (
         <>
         <section className="hero" aria-labelledby="hero-title">
@@ -823,7 +980,11 @@ function App() {
                   className="input"
                   type="text"
                   value={manualQuery}
-                  onChange={(e) => setManualQuery(e.target.value)}
+                  onChange={(e) => {
+                    setManualQuery(e.target.value);
+                    if (manualStatus) setManualStatus("");
+                    if (manualMatches.length) setManualMatches([]);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -843,6 +1004,31 @@ function App() {
                 {t.addIngredientBtn}
               </button>
             </div>
+            {manualStatus && (
+              <p className="field-hint" role="status" aria-live="polite" style={{ marginBlockStart: "var(--s-2)" }}>
+                {manualStatus}
+              </p>
+            )}
+            {manualMatches.length > 0 && (
+              <div style={{ marginBlockStart: "var(--s-3)" }}>
+                <p className="field-hint" style={{ marginBlockEnd: "var(--s-2)" }}>
+                  {t.addIngredientPick}
+                </p>
+                <div className="pill-row">
+                  {manualMatches.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      className="pill"
+                      onClick={() => selectManualIngredient(item)}
+                    >
+                      <Icon name="plus" />
+                      {lang === "ar" ? item.name_ar : item.name_fr}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <fieldset className="allergens">
               <legend>{t.allergenLabel}</legend>
               <div className="pill-row">
@@ -884,10 +1070,15 @@ function App() {
               </div>
               <button type="button" className="btn btn-text" onClick={() => setResults(null)}>
                 <Icon name="chevron" />
-                {t.editIngredients}
+                {resultsMode === "browse" ? t.backCategories : t.editIngredients}
               </button>
             </div>
-            {results.now.length === 0 && results.soon.length === 0 ? (
+            <div className="recipe-filters" role="group" aria-label={t.resultsTitle}>
+              <label className="filter-field">{t.filterDifficulty}<select className="input" value={difficultyFilter} onChange={(e) => setDifficultyFilter(e.target.value)}><option value="">{t.anyFilter}</option><option value="easy">{t.easy}</option><option value="medium">{t.medium}</option><option value="hard">{t.hard}</option></select></label>
+              <label className="filter-field">{t.filterTime}<select className="input" value={timeFilter} onChange={(e) => setTimeFilter(e.target.value)}><option value="">{t.anyFilter}</option><option value="15">15 {t.min}</option><option value="30">30 {t.min}</option><option value="60">60 {t.min}</option></select></label>
+              <label className="filter-field">{t.filterCountry}<select className="input" value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)}><option value="">{t.anyFilter}</option>{countries.map((country) => <option key={country} value={country}>{country}</option>)}</select></label>
+            </div>
+            {filteredNow.length === 0 && filteredSoon.length === 0 ? (
               <div className="empty-state">
                 <span className="badge-icon">
                   <Icon name="search" />
@@ -897,7 +1088,7 @@ function App() {
               </div>
             ) : (
               <>
-                {results.now.length > 0 && (
+                {filteredNow.length > 0 && (
                   <div className="result-group">
                     {showGroupHeadings && (
                       <h3 className="group-title">
@@ -905,11 +1096,11 @@ function App() {
                           <Icon name="checkCircle" />
                           {t.cookNow}
                         </span>
-                        <span className="visually-hidden">({results.now.length})</span>
+                        <span className="visually-hidden">({filteredNow.length})</span>
                       </h3>
                     )}
                     <div className="recipe-grid">
-                      {results.now.map((recipe) => (
+                      {filteredNow.map((recipe) => (
                         <RecipeCard
                           recipe={recipe}
                           lang={lang}
@@ -921,17 +1112,17 @@ function App() {
                     </div>
                   </div>
                 )}
-                {results.soon.length > 0 && (
+                {filteredSoon.length > 0 && (
                   <div className="result-group">
                     <h3 className="group-title">
                       <span className="status-pill status-almost">
                         <Icon name="clock" />
                         {t.almostReady}
                       </span>
-                      <span className="visually-hidden">({results.soon.length})</span>
+                      <span className="visually-hidden">({filteredSoon.length})</span>
                     </h3>
                     <div className="recipe-grid">
-                      {results.soon.map((recipe) => (
+                      {filteredSoon.map((recipe) => (
                         <RecipeCard
                           recipe={recipe}
                           lang={lang}

@@ -30,7 +30,18 @@ def parse_ingredients_text(
     # Sort aliases longest-first so multi-word phrases match before single words
     alias_entries: list[tuple[str, str, dict[str, Any]]] = []
     for ing in ingredients:
-        for alias in ing.get("aliases", []):
+        # Include the displayed names and canonical label as well as aliases.
+        # Some expanded-catalogue entries have translations but only English
+        # aliases, which otherwise makes their French/Arabic names unsearchable.
+        names = [
+            *ing.get("aliases", []),
+            ing.get("canonical_name", ""),
+            ing.get("name_fr", ""),
+            ing.get("name_ar", ""),
+        ]
+        for alias in names:
+            if not isinstance(alias, str):
+                continue
             norm_alias = normalize_text(alias)
             if norm_alias:
                 alias_entries.append((norm_alias, alias, ing))

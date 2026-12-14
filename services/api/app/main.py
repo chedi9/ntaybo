@@ -108,6 +108,24 @@ def list_recipes(category: str | None = Query(default=None)):
     return {"count": len(recipes), "items": recipes}
 
 
+@app.get("/api/v1/recipes/batch")
+def get_recipes_batch(ids: str = Query(default="", description="Comma-separated recipe IDs; maximum 50")):
+    """Fetch planned recipes in one request for the shopping-list view."""
+    recipe_ids = list(dict.fromkeys(item.strip() for item in ids.split(",") if item.strip()))
+    if len(recipe_ids) > 50:
+        raise HTTPException(status_code=400, detail="At most 50 recipe IDs per request.")
+    if any(
+        len(recipe_id) > 100
+        or not all(ch.isascii() and (ch.isalnum() or ch in "_-") for ch in recipe_id)
+        for recipe_id in recipe_ids
+    ):
+        raise HTTPException(status_code=400, detail="Invalid recipe ID.")
+
+    recipes_by_id = {recipe["id"]: recipe for recipe in load_recipes()}
+    items = [recipes_by_id[recipe_id] for recipe_id in recipe_ids if recipe_id in recipes_by_id]
+    return {"count": len(items), "items": items}
+
+
 @app.get("/api/v1/recipes/{recipe_id}")
 def get_recipe(recipe_id: str):
     recipes = load_recipes()

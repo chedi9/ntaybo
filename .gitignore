@@ -50,3 +50,11 @@ Thumbs.db
 /kitchen-data-factory/scripts/open_recipe_archive_diagnostics/
 /kitchen-data-factory/scripts/reports/
 /kitchen-data-factory/scripts/staging/
+
+/argos-env/
+
+/.aws/
+
+/.codex/
+
+/.agents/

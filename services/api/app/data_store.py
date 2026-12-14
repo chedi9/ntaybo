@@ -11,7 +11,7 @@ def _repo_root() -> Path:
 def load_ingredients() -> list[dict[str, Any]]:
     rel = os.getenv(
         "INGREDIENTS_PATH",
-        "kitchen-data-factory/data/ingredients/tunisian_ingredients.json",
+        "kitchen-data-factory/data/ingredients/tunisian_ingredients_expanded.json",
     )
     path = Path(rel) if Path(rel).is_absolute() else _repo_root() / rel
     return json.loads(path.read_text(encoding="utf-8"))
@@ -24,4 +24,6 @@ def load_recipes() -> list[dict[str, Any]]:
     )
     path = Path(rel) if Path(rel).is_absolute() else _repo_root() / rel
     recipes = json.loads(path.read_text(encoding="utf-8"))
-    return [r for r in recipes if r.get("review_status") == "approved"]
+    approved = [r for r in recipes if r.get("review_status") == "approved"]
+
+    return approved

@@ -2,6 +2,15 @@
 
 This is the chronological record of meaningful project work. Add a new dated entry after each implementation session.
 
+## 2026-12-13 — Local preview with 2,000 full-method recipes
+
+- User wanted the planned recipes visible in preview. Generated `kitchen-data-factory/data/imports/local_recipe_preview_2000.json` from local sources: 59 approved Tunisian records in local D1 and 1,941 public-domain historical archive records. All 2,000 have full instructions.
+- Added `script/prepare_local_recipe_preview.py` to reproduce that ignored, local-only preview file.
+- Added a Vite dev-only archive API in `apps/web/vite.config.ts`; archive list/detail calls use it only in development. Production requests remain on the Worker API. Preview UI displays a warning that the sample differs from the planned contemporary Korean/Asian launch collection.
+- Source detail pages have no clickable external source link; attribution/source URL/license remain visible as text.
+- `python3 -m py_compile script/prepare_local_recipe_preview.py` and `npm run build` passed. Starting Vite from this managed shell failed with `listen EPERM`; on the owner's terminal use `cd apps/web && npm run dev -- --host 127.0.0.1`, open `http://127.0.0.1:5173`, and click the archive tab. The preview endpoint requires no local API process.
+- No local or remote D1 writes and no production deploy. The 2,000 preview rows are not the new contemporary launch set.
+
 ## 2026-12-07 — W1 ingredient-to-recipe flow
 
 ### Completed
@@ -402,3 +411,22 @@ Known follow-up: public ingredient list/parser paths have been observed returnin
 ### Build-log interpretation
 
 The full v3 run generated local staging/report files only. No remote D1 rows were written, no migration was applied for the archive, and no production deploy was performed. Preserve the v3 report directory and do not overwrite it; future full runs should use a new versioned output directory or a timestamped backup.
+# 2026-12-12 — Archive importer v4 conservative alias pass
+
+- Added `kitchen-data-factory/scripts/ntaybo_archive_importer_v4.py` as an isolated copy of v3 so the v3 importer and its reports remain unchanged.
+- Added collision-checked, explicit historical English synonyms for existing catalogue entries and conservative preparation-word normalization (`boiled`, `cooked`, `roasted`, `ordinary`). Raw source ingredient text remains preserved in staging records.
+- Compile check passed with `python -m py_compile kitchen-data-factory/scripts/ntaybo_archive_importer_v4.py`.
+- Ran the same reproducible 620-recipe stratified sample (seed 42) against the local ZIP. Mapping increased from v3's 3,184/4,420 (72.04%) to v4's 3,216/4,420 (72.76%): 32 additional ingredient rows mapped, with 1,204 still unmatched. No parse errors; live database was not modified.
+- v4 output: `kitchen-data-factory/data/imports/open_recipe_archive_v4/`; summary: `archive_import_summary_v4.json`.
+- Next: review the v4 unmatched tail for more unambiguous aliases; keep ambiguous generic terms unresolved. Do not infer full-archive coverage from the 620-recipe sample.
+
+# 2026-12-13 — Full-method recipe import pivot
+
+- Owner clarified that every uploaded recipe must include its full cooking method; linking to an external method is unacceptable. Removed the previously prepared Forkue metadata-only scripts and Worker filter. No Forkue content was imported or deployed.
+- Added `script/prepare_wikibooks_recipes.py` to fetch English Wikibooks Cookbook pages, retain full ingredient/method sections, source URL and revision, require at least 3 ingredient lines and 2 numbered method steps, prioritize requested cuisine categories/mentions and recent edits, then write JSONL and idempotent 50-row SQL batches for 2,000 recipes.
+- Added `script/publish_wikibooks_recipes.sh` to harvest and validate full methods, import into remote D1, then build/deploy. CC BY-SA 4.0 attribution and share-alike are preserved per record.
+- Updated Worker filters so only public-domain records and explicit `wikibooks_full_recipe` CC BY-SA records are exposed. Archive detail view renders complete steps and source/license attribution.
+- Follow-up: removed the clickable source-page anchor at the owner's request; complete method stays in Ntaybo while exact source title, URL as plain text, credit, and license stay visible for attribution.
+- Local preview requested. Vite could not bind on `0.0.0.0:5173` or `127.0.0.1:5173` in the managed shell (`listen EPERM`). Owner can start from their terminal with `cd apps/web && npm run dev -- --host 127.0.0.1` and open `http://127.0.0.1:5173`.
+- **Not yet fetched/imported/deployed.** This shell has DNS resolution failure for external datasets. Wrangler is also unauthenticated (`npx wrangler whoami` requests `wrangler login`). No remote DB write or deploy. `python3 -m py_compile script/prepare_wikibooks_recipes.py`, `bash -n script/publish_wikibooks_recipes.sh`, `npm run build`, and `npx wrangler deploy --dry-run --outdir /tmp/ntaybo-wrangler-dry-run` passed; no tests were run.
+- Handoff: `docs/AI_HANDOFF.md`. Next action: `cd apps/web && npx wrangler login`, then from repo root run `bash script/publish_wikibooks_recipes.sh` in an internet-connected terminal. Verify count and sample methods/attribution live.
