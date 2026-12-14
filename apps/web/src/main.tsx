@@ -195,6 +195,30 @@ function formatDifficulty(difficulty: string, lang: Lang): string {
 }
 
 
+function formatIngredientUnit(quantity: number, unit: string, lang: Lang): string {
+  const plural = quantity !== 1;
+  const normalized = unit.trim().toLowerCase();
+  const labels: Record<string, { fr: string; ar: string }> = {
+    piece: { fr: plural ? "pièces" : "pièce", ar: plural ? "حبّات" : "حبّة" },
+    pieces: { fr: plural ? "pièces" : "pièce", ar: plural ? "حبّات" : "حبّة" },
+    pc: { fr: plural ? "pièces" : "pièce", ar: plural ? "حبّات" : "حبّة" },
+    pcs: { fr: plural ? "pièces" : "pièce", ar: plural ? "حبّات" : "حبّة" },
+    g: { fr: "g", ar: "غ" },
+    kg: { fr: "kg", ar: "كغ" },
+    ml: { fr: "ml", ar: "مل" },
+    l: { fr: "L", ar: "ل" },
+    bunch: { fr: plural ? "bottes" : "botte", ar: plural ? "حزم" : "حزمة" },
+    tbsp: { fr: "c. à soupe", ar: plural ? "ملاعق كبيرة" : "ملعقة كبيرة" },
+    tsp: { fr: "c. à café", ar: plural ? "ملاعق صغيرة" : "ملعقة صغيرة" },
+    clove: { fr: plural ? "gousses" : "gousse", ar: plural ? "فصوص" : "فص" },
+    cup: { fr: plural ? "tasses" : "tasse", ar: plural ? "أكواب" : "كوب" },
+    slice: { fr: plural ? "tranches" : "tranche", ar: plural ? "شرائح" : "شريحة" },
+    pinch: { fr: "pincée", ar: "رشة" },
+  };
+  const localized = labels[normalized];
+  return localized ? localized[lang] : unit;
+}
+
 function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }) {
   const t = COPY[lang];
   return (
@@ -352,11 +376,6 @@ function RecipeCard({
           <Icon name="level" />
           {formatDifficulty(recipe.difficulty, lang)}
         </span>
-        <span className="meta-chip">
-          <Icon name="users" />
-          {recipe.default_servings} {t.servings}
-        </span>
-        {recipe.origin_country && <span className="meta-chip"><Icon name="pin" />{t.originCountry}: {recipe.origin_country}</span>}
         {recipe.estimated_cost_tnd != null && (
           <span className="meta-chip">
             <Icon name="wallet" />
@@ -491,9 +510,8 @@ function RecipeDetailView({
               .map((item, idx) => (
                 <li key={`${item.ingredient_id}-${item.quantity}-${item.unit}-${idx}`}>
                   <span className="qty">
-                    <Num>
-                      {item.quantity} {item.unit}
-                    </Num>
+                    <Num>{item.quantity}</Num>{" "}
+                    {formatIngredientUnit(item.quantity, item.unit, lang)}
                   </span>
                   <strong>{lang === "ar" ? (item.name_ar || "مكوّن") : (item.name_fr || "Ingrédient")}</strong>
                   {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
