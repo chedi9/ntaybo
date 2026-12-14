@@ -588,6 +588,165 @@ async function discoverLocCandidates(recipeId: string, env: Env): Promise<number
   return saved;
 }
 
+
+function safeProviderImageUrl(provider: string, value: unknown): string | null {
+  const safe = safeExternalHttpsUrl(value);
+  if (!safe) return null;
+  const host = new URL(safe).hostname.toLowerCase();
+  const allowed: Record<string, (h: string) => boolean> = {
+    pixabay: h => h === "images.pixabay.com",
+    pexels: h => h === "images.pexels.com",
+    flickr: h => h === "live.staticflickr.com" || /^farm[0-9]+\.staticflickr\.com$/.test(h),
+  };
+  return allowed[provider]?.(host) ? safe : null;
+}
+
+async function saveMultiSourceCandidate(
+  env: Env, recipeId: string, provider: "pixabay" | "pexels" | "flickr",
+  item: { key: string; title: string; page: string; original: string; thumbnail: string;
+    description: string; artist: string; credit: string; license: string; licenseUrl: string;
+    mime: string | null; width: number | null; height: number | null },
+  profile: RecipeImageSearchProfile
+): Promise<boolean> {
+  if (!item.key || !item.page || !safeProviderImageUrl(provider, item.original) ||
+      !safeProviderImageUrl(provider, item.thumbnail) || !item.licenseUrl) return false;
+  const relevance = scoreRecipeImageCandidate(profile, item.title, item.description, recipeId);
+  const inserted = await env.DB.prepare(
+    "INSERT OR IGNORE INTO recipe_image_review_multisource_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons, download_allowed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING id"
+  ).bind(recipeId, provider, item.key, item.title.slice(0, 500), item.page, item.original,
+    item.thumbnail, item.description.slice(0, 1200), item.artist.slice(0, 500), item.credit.slice(0, 1000),
+    item.license, item.licenseUrl, item.mime, item.width, item.height, relevance.score,
+    JSON.stringify(relevance.reasons)).first<{ id: number }>();
+  if (inserted) {
+    await addImageReviewEvent(env, recipeId, "candidate_discovered", null,
+      { provider, multisource_candidate_id: inserted.id, license: item.license });
+  }
+  return Boolean(inserted);
+}
+
+async function discoverPixabayCandidates(recipeId: string, env: Env): Promise<number> {
+  if (!env.PIXABAY_API_KEY) return 0;
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const terms = recipeImageSearchTerms(profile, recipeId);
+  let saved = 0;
+  for (const term of terms.slice(0, 2)) {
+    const url = new URL("https://pixabay.com/api/");
+    url.searchParams.set("key", env.PIXABAY_API_KEY);
+    url.searchParams.set("q", term);
+    url.searchParams.set("image_type", "photo");
+    url.searchParams.set("safesearch", "true");
+    url.searchParams.set("per_page", "12");
+    const response = await fetch(url.toString(), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("Pixabay returned HTTP " + response.status + ".");
+    const data = await response.json() as { hits?: Array<Record<string, unknown>> };
+    for (const hit of data.hits ?? []) {
+      const id = String(hit.id ?? "");
+      const page = safeExternalHttpsUrl(hit.pageURL);
+      const original = safeProviderImageUrl("pixabay", hit.largeImageURL ?? hit.fullHDURL ?? hit.webformatURL);
+      const thumbnail = safeProviderImageUrl("pixabay", hit.webformatURL ?? hit.previewURL);
+      if (!id || !page || !original || !thumbnail) continue;
+      if (await saveMultiSourceCandidate(env, recipeId, "pixabay", {
+        key: id, title: String(hit.tags ?? "Pixabay food photograph"), page, original, thumbnail,
+        description: String(hit.tags ?? ""), artist: String(hit.user ?? ""),
+        credit: "Photo by " + String(hit.user ?? "Pixabay contributor") + " on Pixabay",
+        license: "Pixabay Content License", licenseUrl: "https://pixabay.com/service/license-summary/",
+        mime: "image/jpeg",
+        width: Number.isFinite(Number(hit.imageWidth)) ? Number(hit.imageWidth) : null,
+        height: Number.isFinite(Number(hit.imageHeight)) ? Number(hit.imageHeight) : null,
+      }, profile)) saved++;
+    }
+  }
+  return saved;
+}
+
+async function discoverPexelsCandidates(recipeId: string, env: Env): Promise<number> {
+  if (!env.PEXELS_API_KEY) return 0;
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const terms = recipeImageSearchTerms(profile, recipeId);
+  let saved = 0;
+  for (const term of terms.slice(0, 2)) {
+    const url = new URL("https://api.pexels.com/v1/search");
+    url.searchParams.set("query", term);
+    url.searchParams.set("per_page", "12");
+    const response = await fetch(url.toString(), {
+      headers: { Authorization: env.PEXELS_API_KEY, Accept: "application/json" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("Pexels returned HTTP " + response.status + ".");
+    const data = await response.json() as { photos?: Array<Record<string, unknown>> };
+    for (const photo of data.photos ?? []) {
+      const src = photo.src && typeof photo.src === "object" ? photo.src as Record<string, unknown> : {};
+      const id = String(photo.id ?? "");
+      const page = safeExternalHttpsUrl(photo.url);
+      const original = safeProviderImageUrl("pexels", src.original ?? src.large2x);
+      const thumbnail = safeProviderImageUrl("pexels", src.medium ?? src.small);
+      if (!id || !page || !original || !thumbnail) continue;
+      const photographer = String(photo.photographer ?? "");
+      if (await saveMultiSourceCandidate(env, recipeId, "pexels", {
+        key: id, title: String(photo.alt ?? "Pexels food photograph"), page, original, thumbnail,
+        description: String(photo.alt ?? ""), artist: photographer,
+        credit: "Photo by " + photographer + " on Pexels",
+        license: "Pexels License", licenseUrl: "https://www.pexels.com/license/",
+        mime: "image/jpeg",
+        width: Number.isFinite(Number(photo.width)) ? Number(photo.width) : null,
+        height: Number.isFinite(Number(photo.height)) ? Number(photo.height) : null,
+      }, profile)) saved++;
+    }
+  }
+  return saved;
+}
+
+const FLICKR_LICENSES: Record<string, { name: string; url: string }> = {
+  "4": { name: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
+  "5": { name: "CC BY-SA 2.0", url: "https://creativecommons.org/licenses/by-sa/2.0/" },
+  "9": { name: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
+  "10": { name: "Public Domain Mark 1.0", url: "https://creativecommons.org/publicdomain/mark/1.0/" },
+  "11": { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  "12": { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+};
+
+async function discoverFlickrCandidates(recipeId: string, env: Env): Promise<number> {
+  if (!env.FLICKR_API_KEY) return 0;
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const terms = recipeImageSearchTerms(profile, recipeId);
+  let saved = 0;
+  for (const term of terms.slice(0, 2)) {
+    const url = new URL("https://www.flickr.com/services/rest/");
+    url.searchParams.set("method", "flickr.photos.search");
+    url.searchParams.set("api_key", env.FLICKR_API_KEY);
+    url.searchParams.set("text", term);
+    url.searchParams.set("license", Object.keys(FLICKR_LICENSES).join(","));
+    url.searchParams.set("extras", "owner_name,license,url_o,url_l,description");
+    url.searchParams.set("per_page", "12");
+    url.searchParams.set("format", "json");
+    url.searchParams.set("nojsoncallback", "1");
+    const response = await fetch(url.toString(), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("Flickr returned HTTP " + response.status + ".");
+    const data = await response.json() as { photos?: { photo?: Array<Record<string, unknown>> } };
+    for (const photo of data.photos?.photo ?? []) {
+      const id = String(photo.id ?? "");
+      const license = FLICKR_LICENSES[String(photo.license ?? "")];
+      const owner = String(photo.owner ?? "");
+      const artist = String(photo.ownername ?? "");
+      const page = safeExternalHttpsUrl("https://www.flickr.com/photos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(id));
+      const original = safeProviderImageUrl("flickr", photo.url_o ?? photo.url_l);
+      const thumbnail = safeProviderImageUrl("flickr", photo.url_l ?? photo.url_o);
+      if (!id || !license || !page || !original || !thumbnail) continue;
+      const descValue = photo.description && typeof photo.description === "object"
+        ? (photo.description as Record<string, unknown>)._content : photo.description;
+      if (await saveMultiSourceCandidate(env, recipeId, "flickr", {
+        key: id, title: String(photo.title ?? "Flickr food photograph"), page, original, thumbnail,
+        description: String(descValue ?? ""), artist, credit: "Photo by " + (artist || owner) + " on Flickr",
+        license: license.name, licenseUrl: license.url,
+        mime: /\.png(?:$|\?)/i.test(original) ? "image/png" : "image/jpeg",
+        width: Number.isFinite(Number(photo.width_o)) ? Number(photo.width_o) : null,
+        height: Number.isFinite(Number(photo.height_o)) ? Number(photo.height_o) : null,
+      }, profile)) saved++;
+    }
+  }
+  return saved;
+}
+
 async function handleCurrentImageCandidate(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
@@ -598,6 +757,8 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
     let candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
+      .bind(recipeId).first<Record<string, unknown>>();
+    if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_multisource_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate && job.status !== "paused" && job.status !== "accepted") {
       const providerSearchDone = await env.DB.prepare("SELECT id FROM recipe_image_review_events WHERE recipe_id = ? AND action = 'candidate_discovered' AND details_json LIKE '%provider_search_complete%' LIMIT 1")
@@ -620,9 +781,12 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
         // LOC currently returns 403 from the Worker edge. Keep it isolated and
         // record the failure rather than blocking the other providers.
         await runProvider("library_of_congress", () => discoverLocCandidates(recipeId, env));
+        await runProvider("pixabay", () => env.PIXABAY_API_KEY ? discoverPixabayCandidates(recipeId, env) : Promise.resolve("not configured"));
+        await runProvider("pexels", () => env.PEXELS_API_KEY ? discoverPexelsCandidates(recipeId, env) : Promise.resolve("not configured"));
+        await runProvider("flickr", () => env.FLICKR_API_KEY ? discoverFlickrCandidates(recipeId, env) : Promise.resolve("not configured"));
         const pendingAfterSearch = await env.DB.prepare(
           "SELECT (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending') + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending') AS total"
-        ).bind(recipeId, recipeId).first<{ total: number }>();
+        ).bind(recipeId, recipeId, recipeId).first<{ total: number }>();
         await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = ?, last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status <> 'paused'")
           .bind((pendingAfterSearch?.total ?? 0) > 0 ? "reviewing" : "exhausted", recipeId).first();
         await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider_search_complete: true, provider_results: providerResults });
@@ -633,11 +797,13 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
         .bind(recipeId).first<Record<string, unknown>>();
       if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
         .bind(recipeId).first<Record<string, unknown>>();
+      if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_multisource_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
+        .bind(recipeId).first<Record<string, unknown>>();
     }
     const [history, count] = await Promise.all([
       env.DB.prepare("SELECT id, candidate_id, action, details_json, created_at FROM recipe_image_review_events WHERE recipe_id = ? ORDER BY id DESC LIMIT 50")
         .bind(recipeId).all<Record<string, unknown>>(),
-      env.DB.prepare("SELECT (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ?) + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ?) AS total, (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'rejected') + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'rejected') AS rejected")
+      env.DB.prepare("SELECT (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ?) + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ?) + (SELECT COUNT(*) FROM recipe_image_review_multisource_candidates WHERE recipe_id = ? AND review_status = 'pending') AS total, (SELECT COUNT(*) FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'rejected') + (SELECT COUNT(*) FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'rejected') AS rejected")
         .bind(recipeId, recipeId, recipeId, recipeId).first<{ total: number; rejected: number | null }>(),
     ]);
     return adminJsonResponse({ job, candidate, history: history.results, candidate_stats: count ?? { total: 0, rejected: 0 } });
@@ -660,11 +826,14 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
   if (decision !== "accept" && decision !== "reject") return adminJsonResponse({ error: "Decision must be accept or reject." }, 400);
   const status = decision === "accept" ? "accepted" : "rejected";
   const provider = String(body.provider ?? "wikimedia_commons");
-  if (!["wikimedia_commons", "openverse", "library_of_congress", "pinterest"].includes(provider)) return adminJsonResponse({ error: "Unsupported provider." }, 400);
+  if (!["wikimedia_commons", "openverse", "library_of_congress", "pinterest", "pixabay", "pexels", "flickr"].includes(provider)) return adminJsonResponse({ error: "Unsupported provider." }, 400);
   let candidate: { id: number } | null = null;
   if (provider === "wikimedia_commons") {
     candidate = await env.DB.prepare("UPDATE recipe_image_review_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND review_status = 'pending' RETURNING id")
       .bind(status, Number(candidateId), recipeId).first<{ id: number }>();
+  } else if (["pixabay", "pexels", "flickr"].includes(provider)) {
+    candidate = await env.DB.prepare("UPDATE recipe_image_review_multisource_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND provider = ? AND review_status = 'pending' AND (? = 'reject' OR (license_name IS NOT NULL AND license_url IS NOT NULL AND download_allowed = 1)) RETURNING id")
+      .bind(status, Number(candidateId), recipeId, provider, decision).first<{ id: number }>();
   } else {
     if (provider === "pinterest" && decision === "accept") return adminJsonResponse({ error: "Pinterest is reference-only. Find the original source and verify its license before acceptance." }, 409);
     candidate = await env.DB.prepare("UPDATE recipe_image_review_external_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND provider = ? AND review_status = 'pending' AND (? = 'reject' OR (license_name IS NOT NULL AND license_url IS NOT NULL)) RETURNING id")
