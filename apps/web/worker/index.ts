@@ -395,7 +395,7 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
     const meta = info.extmetadata ?? {};
     const licenseName = commonsText(meta.LicenseShortName?.value);
     const licenseUrl = commonsText(meta.LicenseUrl?.value);
-    if (!allowedCommonsLicense(licenseName) || !licenseUrl.startsWith("https://")) continue;
+    let licenseHost = "";\n    try { licenseHost = new URL(licenseUrl).hostname; } catch { continue; }\n    if (!allowedCommonsLicense(licenseName) || !["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)) continue;
     const fileKey = (page.title ?? "").replace(/^File:/i, "").trim();
     if (!fileKey) continue;
     const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_candidates (recipe_id, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
