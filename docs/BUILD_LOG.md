@@ -564,3 +564,17 @@ Read-only repository inspection completed:
 - Account-specific Cloudflare Access/R2 capability and cost status remain unverified.
 
 No files outside documentation, dependencies, schema, D1 data, or production deployment were changed by this audit. Live D1 coverage query remains pending.
+
+### 2026-12-14 — Admin image dashboard Step 1 completed
+
+Production D1 read-only query: 5 total recipes, 3 with image references, 2 missing (60% coverage).
+
+Findings and recommendations:
+- Worker currently has no admin auth; decorative Sign in UI is not security.
+- Reuse existing recipe image metadata fields.
+- Workers Free static assets allow 20,000 files/version and 25 MiB/file; appropriate for the initial ~1,000 recipes at two variants each, not the deferred 54,843-record archive.
+- Cloudflare Access Zero Trust Free is advertised for under 50 users and can protect Worker applications; account-level setup/payment prompts and path configuration remain to be verified.
+- R2 free allowance is 10 GB-month, but excess usage is billable; not selected under strict $0.
+- Recommended pipeline: Access-protected admin paths + Worker JWT validation, minimal D1 review queue, Wikimedia Commons candidates, local accepted-image downloader/optimizer, static assets, then final D1 image linkage after assets are deployed.
+
+Step 1 is complete. No application code, D1 schema/data, Access configuration, R2 bucket, billing setting, or production deployment was changed.
