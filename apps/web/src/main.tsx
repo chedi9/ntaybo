@@ -290,6 +290,38 @@ function Footer() {
   );
 }
 
+function RecipeImage({
+  src,
+  alt,
+  lang,
+  className,
+}: {
+  src?: string | null;
+  alt: string;
+  lang: Lang;
+  className: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    const fallback = lang === "ar" ? "الصورة غير متاحة" : "Photo indisponible";
+    return (
+      <div className={`recipe-image-placeholder ${className}`} role="img" aria-label={`${alt} — ${fallback}`}>
+        <span>{fallback}</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      className={className}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function RecipeCard({
   recipe,
   lang,
@@ -308,6 +340,7 @@ function RecipeCard({
 
   return (
     <article className="recipe-card">
+      <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-card-image" />
       <div className="meta-row">
         <span className="meta-chip">
           <Icon name="clock" />
@@ -403,6 +436,7 @@ function RecipeDetailView({
         {t.backResults}
       </button>
       <div className="detail-hero">
+        <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-detail-image" />
         <p className="verified">
           <Icon name="checkCircle" />
           {t.verifiedRecipe} · {recipe.source_name ?? "Ntaybo"}
@@ -461,7 +495,7 @@ function RecipeDetailView({
                       {item.quantity} {item.unit}
                     </Num>
                   </span>
-                  <strong>{item.ingredient_id.replace("ing_", "").replaceAll("_", " ")}</strong>
+                  <strong>{lang === "ar" ? (item.name_ar || "مكوّن") : (item.name_fr || "Ingrédient")}</strong>
                   {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
                 </li>
               ))}
@@ -736,6 +770,9 @@ function App() {
         total_minutes: r.prep_minutes + r.cook_minutes,
         default_servings: r.default_servings,
         estimated_cost_tnd: r.estimated_cost_tnd,
+        image_reference: r.image_reference,
+        image_source: r.image_source,
+        image_license: r.image_license,
         coverage: 1,
         missing_ingredients: [],
         explanation: "",
