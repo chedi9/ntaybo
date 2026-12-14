@@ -283,6 +283,209 @@ async function handleAdminRecipeImageQueue(request: Request, env: Env): Promise<
   }
 }
 
+
+type CommonsMetadataValue = { value?: unknown };
+type CommonsImageInfo = {
+  url?: string; thumburl?: string; mime?: string; size?: number; width?: number; height?: number;
+  descriptionurl?: string; extmetadata?: Record<string, CommonsMetadataValue>;
+};
+
+function commonsText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, "\"").replace(/&#39;/gi, "'").replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">").replace(/\s+/g, " ").trim().slice(0, 1200);
+}
+
+function allowedCommonsLicense(name: string): boolean {
+  return /^(?:CC0(?:\s|$)|Public domain(?:\s|$)|CC BY(?:-SA)? (?:1\.0|2\.0|2\.5|3\.0|4\.0))$/i.test(name.trim());
+}
+
+function safeCommonsImageUrl(value: string | undefined): boolean {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "upload.wikimedia.org" &&
+      /\.(?:jpe?g|png|webp)$/i.test(url.pathname);
+  } catch { return false; }
+}
+
+async function addImageReviewEvent(env: Env, recipeId: string, action: string, candidateId: number | null = null, details?: unknown): Promise<void> {
+  await env.DB.prepare("INSERT INTO recipe_image_review_events (recipe_id, candidate_id, action, details_json) VALUES (?, ?, ?, ?) RETURNING id")
+    .bind(recipeId, candidateId, action, details === undefined ? null : JSON.stringify(details)).first();
+}
+
+async function handleStartImageReview(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; } catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+  const rawIds = body.recipe_ids;
+  if (!Array.isArray(rawIds) || rawIds.length < 1 || rawIds.length > 25 ||
+      rawIds.some((id) => typeof id !== "string" || id.length > 100 || !/^[a-z0-9_-]+$/i.test(id))) {
+    return adminJsonResponse({ error: "Select between 1 and 25 valid recipe IDs." }, 400);
+  }
+  const ids = [...new Set(rawIds as string[])];
+  const marks = ids.map(() => "?").join(",");
+  const rows = await env.DB.prepare("SELECT id FROM recipes WHERE id IN (" + marks + ") AND (image_reference IS NULL OR TRIM(image_reference) = '')")
+    .bind(...ids).all<{ id: string }>();
+  let queued = 0;
+  for (const row of rows.results) {
+    const inserted = await env.DB.prepare("INSERT INTO recipe_image_review_jobs (recipe_id, status) VALUES (?, 'queued') ON CONFLICT(recipe_id) DO NOTHING RETURNING recipe_id")
+      .bind(row.id).first<{ recipe_id: string }>();
+    if (inserted) { await addImageReviewEvent(env, row.id, "queued"); queued += 1; }
+  }
+  return adminJsonResponse({ queued, already_queued_or_not_eligible: ids.length - queued });
+}
+
+async function handleImageReviewJobs(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  try {
+    const [jobs, stats] = await Promise.all([
+      env.DB.prepare("SELECT j.recipe_id, j.status, j.last_error, j.created_at, j.updated_at, r.title_fr, r.title_ar FROM recipe_image_review_jobs j JOIN recipes r ON r.id = j.recipe_id ORDER BY CASE j.status WHEN 'reviewing' THEN 0 WHEN 'queued' THEN 1 WHEN 'paused' THEN 2 WHEN 'error' THEN 3 ELSE 4 END, j.updated_at ASC LIMIT 100").all<Record<string, unknown>>(),
+      env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END) AS queued, SUM(CASE WHEN status = 'reviewing' THEN 1 ELSE 0 END) AS reviewing, SUM(CASE WHEN status = 'paused' THEN 1 ELSE 0 END) AS paused, SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) AS accepted, SUM(CASE WHEN status = 'exhausted' THEN 1 ELSE 0 END) AS exhausted, SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS error FROM recipe_image_review_jobs").first<Record<string, number | null>>(),
+    ]);
+    return adminJsonResponse({ stats: stats ?? {}, jobs: jobs.results });
+  } catch {
+    return adminJsonResponse({ error: "Unable to load image review jobs. Apply migration 0011 locally first." }, 503);
+  }
+}
+
+async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<void> {
+  const recipe = await env.DB.prepare("SELECT id, title_fr, title_ar, cuisine FROM recipes WHERE id = ?")
+    .bind(recipeId).first<{ id: string; title_fr: string; title_ar: string; cuisine: string }>();
+  if (!recipe) throw new Error("Recipe not found.");
+  const job = await env.DB.prepare("SELECT status, search_continuation FROM recipe_image_review_jobs WHERE recipe_id = ?")
+    .bind(recipeId).first<{ status: string; search_continuation: string | null }>();
+  if (!job) throw new Error("Review job not found.");
+  if (job.status === "paused" || job.status === "accepted" || job.status === "exhausted") return;
+
+  const searchQuery = (recipe.title_fr + " " + (recipe.cuisine || "Tunisian food")).trim().slice(0, 180);
+  const api = new URL("https://commons.wikimedia.org/w/api.php");
+  api.searchParams.set("action", "query");
+  api.searchParams.set("generator", "search");
+  api.searchParams.set("gsrsearch", searchQuery);
+  api.searchParams.set("gsrnamespace", "6");
+  api.searchParams.set("gsrlimit", "20");
+  api.searchParams.set("prop", "imageinfo");
+  api.searchParams.set("iiprop", "url|mime|size|extmetadata");
+  api.searchParams.set("iiurlwidth", "900");
+  api.searchParams.set("iiextmetadatafilter", "LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription");
+  api.searchParams.set("format", "json");
+  api.searchParams.set("formatversion", "2");
+  if (job.search_continuation) api.searchParams.set("gsrcontinue", job.search_continuation);
+  await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'searching', search_query = ?, last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ?")
+    .bind(searchQuery, recipeId).first();
+
+  const response = await fetch(api.toString(), {
+    headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.1 (https://github.com/chedi9/ntaybo)" },
+  });
+  if (!response.ok) throw new Error("Wikimedia Commons returned HTTP " + response.status + ".");
+  const data = await response.json() as {
+    query?: { pages?: Array<{ title?: string; imageinfo?: CommonsImageInfo[] }> };
+    continue?: { gsrcontinue?: string };
+  };
+  let saved = 0;
+  for (const page of data.query?.pages ?? []) {
+    const info = page.imageinfo?.[0];
+    if (!info || !safeCommonsImageUrl(info.url) || !safeCommonsImageUrl(info.thumburl) ||
+        !info.descriptionurl?.startsWith("https://commons.wikimedia.org/wiki/File:") ||
+        !["image/jpeg", "image/png", "image/webp"].includes(info.mime ?? "") ||
+        (info.size ?? 0) > 20 * 1024 * 1024 || (info.width ?? 0) < 320 || (info.height ?? 0) < 240) continue;
+    const meta = info.extmetadata ?? {};
+    const licenseName = commonsText(meta.LicenseShortName?.value);
+    const licenseUrl = commonsText(meta.LicenseUrl?.value);
+    if (!allowedCommonsLicense(licenseName) || !licenseUrl.startsWith("https://")) continue;
+    const fileKey = (page.title ?? "").replace(/^File:/i, "").trim();
+    if (!fileKey) continue;
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_candidates (recipe_id, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
+      .bind(recipeId, fileKey, page.title ?? ("File:" + fileKey), info.descriptionurl, info.url, info.thumburl,
+        commonsText(meta.ImageDescription?.value), commonsText(meta.Artist?.value), commonsText(meta.Credit?.value),
+        licenseName, licenseUrl, info.mime ?? null, info.width ?? null, info.height ?? null)
+      .first<{ id: number }>();
+    if (inserted) {
+      await addImageReviewEvent(env, recipeId, "candidate_discovered", inserted.id, { file_title: page.title, license_name: licenseName });
+      saved += 1;
+    }
+  }
+  const continuation = data.continue?.gsrcontinue ?? null;
+  const pending = await env.DB.prepare("SELECT id FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+    .bind(recipeId).first<{ id: number }>();
+  const nextStatus = pending ? "reviewing" : continuation ? "queued" : "exhausted";
+  await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = ?, search_continuation = ?, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ?")
+    .bind(nextStatus, continuation, recipeId).first();
+  if (!pending && !continuation) await addImageReviewEvent(env, recipeId, "search_exhausted", null, { saved });
+}
+
+async function handleCurrentImageCandidate(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  try {
+    let job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
+      .bind(recipeId).first<{ status: string; last_error: string | null }>();
+    if (!job) return adminJsonResponse({ error: "Review job not found." }, 404);
+    let candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+      .bind(recipeId).first<Record<string, unknown>>();
+    if (!candidate && job.status !== "paused" && job.status !== "accepted" && job.status !== "exhausted") {
+      await discoverCommonsCandidates(recipeId, env);
+      job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
+        .bind(recipeId).first<{ status: string; last_error: string | null }>();
+      candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+        .bind(recipeId).first<Record<string, unknown>>();
+    }
+    const [history, count] = await Promise.all([
+      env.DB.prepare("SELECT id, candidate_id, action, details_json, created_at FROM recipe_image_review_events WHERE recipe_id = ? ORDER BY id DESC LIMIT 50")
+        .bind(recipeId).all<Record<string, unknown>>(),
+      env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected FROM recipe_image_review_candidates WHERE recipe_id = ?")
+        .bind(recipeId).first<{ total: number; rejected: number | null }>(),
+    ]);
+    return adminJsonResponse({ job, candidate, history: history.results, candidate_stats: count ?? { total: 0, rejected: 0 } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 300) : "Candidate discovery failed.";
+    await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'error', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ?")
+      .bind(message, recipeId).first();
+    await addImageReviewEvent(env, recipeId, "error", null, { message });
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
+async function handleImageCandidateDecision(recipeId: string, candidateId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId) || !/^\d{1,12}$/.test(candidateId)) return adminJsonResponse({ error: "Invalid candidate reference." }, 400);
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; } catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+  const decision = body.decision;
+  if (decision !== "accept" && decision !== "reject") return adminJsonResponse({ error: "Decision must be accept or reject." }, 400);
+  const status = decision === "accept" ? "accepted" : "rejected";
+  const candidate = await env.DB.prepare("UPDATE recipe_image_review_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND review_status = 'pending' RETURNING id")
+    .bind(status, Number(candidateId), recipeId).first<{ id: number }>();
+  if (!candidate) return adminJsonResponse({ error: "Candidate is no longer pending." }, 409);
+  await addImageReviewEvent(env, recipeId, status, candidate.id, { decision });
+  if (decision === "accept") {
+    await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'accepted', updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ?")
+      .bind(recipeId).first();
+  } else {
+    await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'reviewing', updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status <> 'paused'")
+      .bind(recipeId).first();
+  }
+  return adminJsonResponse({ saved: true, decision, candidate_id: candidate.id, image_linked: false });
+}
+
+async function handleImageReviewJobControl(recipeId: string, action: "pause" | "resume", request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  const allowedFrom = action === "pause" ? ["queued", "searching", "reviewing", "error"] : ["paused", "error"];
+  const to = action === "pause" ? "paused" : "queued";
+  const sql = "UPDATE recipe_image_review_jobs SET status = ?, last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status IN (" +
+    allowedFrom.map(() => "?").join(",") + ") RETURNING recipe_id";
+  const updated = await env.DB.prepare(sql).bind(to, recipeId, ...allowedFrom).first<{ recipe_id: string }>();
+  if (!updated) return adminJsonResponse({ error: "Job cannot be changed from its current state." }, 409);
+  await addImageReviewEvent(env, recipeId, action === "pause" ? "paused" : "resumed");
+  return adminJsonResponse({ saved: true, recipe_id: recipeId, status: to });
+}
+
 async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
@@ -316,6 +519,15 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (path === "/api/v1/admin/recipes/image-queue" && request.method === "GET") {
     return handleAdminRecipeImageQueue(request, env);
   }
+
+  if (path === "/api/v1/admin/image-review/start" && request.method === "POST") return handleStartImageReview(request, env);
+  if (path === "/api/v1/admin/image-review/jobs" && request.method === "GET") return handleImageReviewJobs(request, env);
+  const currentMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/current$/i);
+  if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
+  const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
+  if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const controlMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/(pause|resume)$/i);
+  if (controlMatch && request.method === "POST") return handleImageReviewJobControl(controlMatch[1], controlMatch[2] as "pause" | "resume", request, env);
 
   return adminJsonResponse({ error: "Not found." }, 404);
 }
