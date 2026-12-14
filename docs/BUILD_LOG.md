@@ -466,3 +466,13 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 - Next implementation is a read-only media/rights inventory, then Worker/API/UI wiring and a five-approved-Tunisian-recipe pilot. Preserve Arabic RTL/French LTR, alt text, fallbacks, optimized local static assets, and the $0 rule.
 - No new image assets, schema changes, or additional D1 mutations were made as part of this documentation update.
 
+
+
+## 2026-12-14 — Internet-sourced recipe photography workflow
+
+- Owner chose real dish photographs sourced from the internet for the four current recipes and all future dishes; AI-generated food images are not acceptable for this purpose.
+- Added `kitchen-data-factory/scripts/source_recipe_photos.py`. It searches Wikimedia Commons, filters for an explicit allowlist of public-domain/CC0 and attribution-compatible CC BY/CC BY-SA licenses, requires a source page and license URL (and author for attribution licenses), validates image bytes, creates a local review HTML page, and downloads manually selected files as optimized 480px/960px WebP variants.
+- The script records source file title, exact Commons page, author/credit, license, license URL, and transformations in `apps/web/public/images/recipes/credits.json`. Its SQL command prints updates only; it does not connect to D1.
+- Updated AI handoff, SDD, README, decision register (D-020), and roadmap with the permanent sourcing policy and review workflow.
+- Initial verified Tunisian set remains four recipes: Brik au thon, Ojja, Makrouna, and potato shakshouka. The Mediterranean omelette is not a fifth Tunisian recipe and must not be used to pad the pilot.
+- This commit adds the sourcing tool and documentation only. No candidate has been approved or downloaded, no image asset has been committed, no D1 migration/write was performed, and no deployment occurred.
