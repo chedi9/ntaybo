@@ -208,6 +208,8 @@
           image.alt=data.candidate.file_title||"Image candidate";
           image.hidden=!(data.candidate.thumbnail_url||data.candidate.original_url);
           const meta=document.getElementById("candidate-meta");meta.replaceChildren();
+          let matchReasons=data.candidate.match_reasons||[];
+          if(typeof matchReasons==="string"){try{matchReasons=JSON.parse(matchReasons);}catch{matchReasons=[matchReasons];}}
           const fields=[
             ["Source",data.candidate.provider||"wikimedia_commons"],
             ["Fichier",data.candidate.file_title],
@@ -218,7 +220,7 @@
             ["Crédit",data.candidate.credit],
             ["Licence",data.candidate.license_name],
             ["Pertinence",Number.isFinite(Number(data.candidate.relevance_score))?String(data.candidate.relevance_score)+"/100":"Non évaluée"],
-            ["Correspondances",Array.isArray(data.candidate.match_reasons)?data.candidate.match_reasons.join(", "):(data.candidate.match_reasons||"Non renseignées")],
+            ["Correspondances",Array.isArray(matchReasons)?matchReasons.join(", "):String(matchReasons||"Non renseignées")],
             ["Dimensions",(data.candidate.width||"?")+" × "+(data.candidate.height||"?")],
             ["Rejetés",String(data.candidate_stats?.rejected||0)]
           ];
