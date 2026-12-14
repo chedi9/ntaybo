@@ -642,3 +642,24 @@ Step 1 is complete. Next is Step 2: confirm Cloudflare Access account compatibil
 Added migration `0011_recipe_image_review.sql` and protected admin workflow endpoints/UI for the curated `recipes` table only. The workflow persists jobs, Commons candidate metadata, decisions, and append-only events; supports queueing up to 25 missing-image recipes, candidate review, accept/reject, and pause/resume. Wikimedia Commons ImageInfo extmetadata is used for per-file attribution/license metadata. Only CC0/Public domain/CC BY/CC BY-SA allowlisted candidates pass server-side checks.
 
 Acceptance is deliberately not publication: no image is downloaded, optimized, attached, or linked to the recipe. The next implementation step is a separately audited asset-ingestion pipeline with strict host/redirect/byte-signature validation, local optimization, attribution manifest updates, and a final explicit link operation. Migration and all testing remain local-only; no production D1 writes or deploy.
+
+
+## Accepted-candidate ingestion tool added — 2026-12-14
+
+New script: `kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py`.
+
+Three explicit commands:
+- `prepare REC_ID CANDIDATE_ID`: reads the candidate and recipe from local D1 using Wrangler `--local`, requires candidate status `accepted`, re-fetches the exact Commons file metadata, checks file/page/URL/license/creator consistency, downloads only from HTTPS `upload.wikimedia.org`, restricts redirects to that same host, validates HTTP status/content type/byte count/image signature/dimensions/pixel count, then stages two bounded WebP variants and a review JSON outside `apps/web/public`.
+- `install REC_ID CANDIDATE_ID`: separate explicit command. Re-checks the local D1 acceptance and that the recipe still has no image, verifies staged hashes and attribution, refuses overwrites, then copies the WebP variants into public assets and adds a complete `credits.json` entry. It does not modify D1.
+- `sql REC_ID`: prints a guarded UPDATE statement only. It never executes SQL.
+
+Run from repository root. Requires Pillow and a working local Wrangler/D1 setup. Use `python -m pip install Pillow` if needed. Example:
+```bash
+python -m py_compile kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py
+python kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py --help
+python kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py prepare rec_shakshouka_potato CANDIDATE_ID
+```
+
+Replace `CANDIDATE_ID` with the numeric ID of a candidate that was explicitly accepted in the local dashboard. Inspect the staged files and `review.json` before running `install`. Run `sql REC_ID` only after installation and review the printed statement separately.
+
+**Validation status:** code has been committed, but the owner has not yet run `py_compile`, `--help`, or an end-to-end ingestion test. Do not describe the script as verified until those checks pass. No public asset was added, no D1 write was executed, and no deployment occurred.
