@@ -162,3 +162,21 @@ All providers feed the same pending/accept/reject UI and activity history. The s
 **Important implementation boundary:** the current accepted-photo ingestion script still supports Wikimedia Commons only. Openverse and Library of Congress candidates have `download_allowed=0`; no external candidate is automatically imported. A provider-specific ingestion and exact rights revalidation phase is still required. No production migration, D1 write, or deployment has been performed.
 
 Local verification must apply migrations 0011 and 0012 locally, build the web app, then exercise each provider from the authenticated dashboard. Treat the current provider integration as unverified until those checks pass.
+
+## Recipe relevance scoring and Pinterest research (2026-12-14)
+
+Migration `0013_recipe_image_relevance.sql` adds `relevance_score` and `match_reasons` to both candidate ledgers. Scores are deterministic heuristics, not AI vision judgments or proof that an image depicts the exact dish. They use recipe title tokens in French/Arabic, curated dish aliases, non-optional non-pantry ingredients, and cuisine text. Candidate lists are ordered by score descending; the dashboard displays the score and match reasons. An administrator must still inspect the actual image and source metadata.
+
+Provider discovery is isolated: Wikimedia Commons, Openverse, and Library of Congress are run independently. A provider HTTP failure (including the observed LOC 403) is recorded in the review event history and does not abort discovery from the other sources. A final provider-results event records which sources succeeded or failed. If no candidate is saved, the job is marked exhausted rather than being left in a misleading error state.
+
+Pinterest research is launched directly from the selected recipe. The Worker builds a search phrase from the recipe alias/title and ingredient names, records the search event, and returns a Pinterest search URL which the dashboard opens in a new tab. This avoids requiring the administrator to paste a pin URL just to start research. It does **not** scrape Pinterest, read pin metadata, or automatically import pins: Pinterest search pages are visual research leads only. Pinterest API search requires an approved authenticated application and is not assumed available. Any image discovered there must be traced to its original publisher and independently checked for a reusable license. Pinterest itself is never accepted as a license source.
+
+Local-only verification, from `apps/web`:
+
+```bash
+npx wrangler d1 migrations apply ntaybo-db --local
+npm run build
+npx wrangler dev --local
+```
+
+No remote migration, production D1 write, download, image linking, or deployment is part of this phase.
