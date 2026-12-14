@@ -174,7 +174,7 @@
         : (!candidate.license_url ? "Une licence réutilisable vérifiable est requise avant acceptation." : "");
       const pinPreview=document.getElementById("pinterest-pin-preview");
       if(isPinterest){
-        const pinId=(candidate.file_page_url||"").match(/\\/pin\\/(\\d+)/)?.[1];
+        const pinId=(candidate.file_page_url||"").match(/\/pin\/(\d+)/)?.[1];
         pinPreview.replaceChildren();
         if(pinId){
           const frame=document.createElement("iframe");frame.className="pinterest-preview";
@@ -348,7 +348,7 @@
           method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin_url:input.value.trim()})
         });
         status.textContent="Pin ajouté à la revue. Les droits restent à vérifier auprès de la source originale.";
-        const pinId=data.pin_url.match(/\\/pin\\/(\\d+)/)?.[1];
+        const pinId=data.pin_url.match(/\/pin\/(\d+)/)?.[1];
         if(!pinId)throw new Error("Identifiant Pinterest invalide.");
         const frame=document.createElement("iframe");frame.className="pinterest-preview";
         frame.title="Aperçu du Pin Pinterest";frame.loading="lazy";
