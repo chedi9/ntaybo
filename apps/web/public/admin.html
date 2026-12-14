@@ -103,6 +103,12 @@
             <button class="accept" id="candidate-accept" type="button">Accepter</button>
             <button class="reject" id="candidate-reject" type="button">Passer</button>
           </div>
+          <div class="notice" id="download-command-panel" hidden>
+            <strong>Préparer le téléchargement local</strong>
+            <p id="download-command-help">Après avoir accepté cette image, exécute la commande depuis la racine du dépôt Ntaybo. Elle vérifie à nouveau la source et la licence, puis prépare les fichiers WebP sans modifier D1.</p>
+            <code id="download-command" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0"></code>
+            <button id="copy-download-command" type="button">Copier la commande</button>
+          </div>
         </div>
         <div class="secondary-actions">
           <button id="job-pause" type="button" disabled>Mettre en pause</button>
@@ -229,7 +235,8 @@
         ["Source",candidate.provider||"Wikimedia Commons"],
         ["Auteur",candidate.artist||candidate.credit],
         ["Licence",candidate.license_name||candidate.rights_statement],
-        ["Correspondance",Number.isFinite(Number(candidate.relevance_score))?String(candidate.relevance_score)+"/100":"À vérifier"]
+        ["Correspondance",Number.isFinite(Number(candidate.relevance_score))?String(candidate.relevance_score)+"/100":"À vérifier"],
+        ["Téléchargement",candidate.provider==="wikimedia_commons"||candidate.download_allowed===1||candidate.download_allowed===true?"Préparation locale disponible":"Référence uniquement · pas de téléchargement automatique"]
       ];
       for(const [label,value] of fields){
         const line=document.createElement("div");line.textContent=label+": "+(value||"Non renseigné");meta.append(line);
@@ -244,7 +251,18 @@
         license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
         meta.append(license);
       }
-      document.getElementById("candidate-status").textContent="Image sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
+      const commandPanel=document.getElementById("download-command-panel");
+      const provider=candidate.provider||"wikimedia_commons";
+      let command="";
+      if(provider==="wikimedia_commons"){
+        command="python kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py prepare "+activeReviewRecipe+" "+candidate.id;
+      }else if(["pixabay","pexels","flickr"].includes(provider)){
+        command="python kitchen-data-factory/scripts/ingest_accepted_multisource_recipe_photo.py prepare "+activeReviewRecipe+" "+candidate.id+" "+provider;
+      }
+      commandPanel.hidden=!command;
+      document.getElementById("download-command").textContent=command;
+      document.getElementById("copy-download-command").disabled=!command;
+      document.getElementById("candidate-status").textContent="Image sélectionnée pour vérification. L’acceptation enregistre ton choix ; le téléchargement local reste une étape distincte.";
       document.getElementById("candidate-content").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
 
@@ -500,6 +518,16 @@
       finally{button.disabled=false;}
     });
     document.getElementById("candidate-accept").addEventListener("click",()=>decideCandidate("accept"));
+    document.getElementById("copy-download-command").addEventListener("click",async()=>{
+      const command=document.getElementById("download-command").textContent;
+      if(!command)return;
+      try{
+        await navigator.clipboard.writeText(command);
+        document.getElementById("candidate-status").textContent="Commande copiée. Accepte d’abord l’image, puis exécute-la depuis la racine de Ntaybo.";
+      }catch{
+        document.getElementById("candidate-status").textContent="Copie impossible : sélectionne la commande affichée et copie-la manuellement.";
+      }
+    });
     document.getElementById("candidate-reject").addEventListener("click",()=>decideCandidate("reject"));
     document.getElementById("job-pause").addEventListener("click",async()=>{
       if(!activeReviewRecipe)return;
