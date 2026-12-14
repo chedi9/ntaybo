@@ -82,6 +82,20 @@ Launch a useful Tunisian cooking platform with a polished bilingual menu and a t
 
 **Exit:** A guest can discover a Tunisian recipe, open it, and cook from complete instructions in either language.
 
+### Phase 3A — Visual recipe experience (selected next increment)
+
+- [ ] Audit existing approved recipe and step image references, sources, and licenses.
+- [ ] Reuse `recipes.image_reference`, `image_source`, `image_license`, and `recipe_steps.image_reference`; do not add schema until a concrete gap is proven.
+- [ ] Extend Worker projections and frontend API types to expose the existing media fields.
+- [ ] Resolve ingredient IDs to localized Arabic/French display names in recipe detail.
+- [ ] Build reusable recipe-image, ingredient-image, and fallback components.
+- [ ] Add real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
+- [ ] Use a small reusable illustration set for cooking actions, always alongside written instructions.
+- [ ] Pilot on five approved Tunisian recipes, including Brik au thon.
+- [ ] Validate rights/source metadata, responsive performance, lazy loading, alt text, and Arabic RTL/French LTR.
+
+**Exit:** Five approved Tunisian recipes have reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema.
+
 ### Phase 4 — Grow and launch
 
 - [ ] Generate additional batches, deduplicate against the full catalogue, and review each batch.
@@ -116,11 +130,13 @@ Add only when the core product and user feedback justify it:
 
 ## 6. Immediate next actions
 
-1. Inspect the current menu/navigation and identify the smallest safe UI changes.
-2. Inspect the current recipe schema and existing sample records; do not redesign tables pre-emptively.
-3. Define and validate one small Tunisian recipe batch end-to-end.
-4. Improve the menu and recipe browsing experience around that real data.
-5. Scale batch generation only after the first batch passes validation and review.
+1. Verify local Git status and synchronize `main` without discarding untracked work.
+2. Audit existing approved recipe/step image references and rights metadata (read-only).
+3. Wire existing image fields through the Worker and frontend types; resolve localized ingredient names.
+4. Build the recipe-card/detail visual pilot for five approved Tunisian recipes.
+5. Validate local build, French/Arabic behavior, accessibility, performance, and image fallbacks.
+6. Continue core localization/unit fixes and other Gemini review items in separate, testable increments.
+7. Scale recipe content batches only after the current recipe experience and review pipeline are reliable.
 
 ---
 
