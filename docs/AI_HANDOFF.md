@@ -479,3 +479,53 @@ Known follow-up: public ingredient list/parser paths have been observed returnin
 - Changes are committed directly to main: 1f83e411 (frontend behavior) and 699af80b (styles).
 - Build and browser QA have NOT yet been run for this increment. Owner should pull, run npm run build from apps/web, visually inspect French/Arabic at desktop/mobile, then deploy only after the build passes.
 - No deployment, D1 write, migration, paid dependency, or external service was used for this increment.
+---
+
+## New owner direction — Admin recipe image review dashboard (2026-12-14)
+
+The owner requested a private admin dashboard to source images for recipes after recipe records have been uploaded to D1. This is an approved product direction and planning task; implementation has not started.
+
+### Required owner workflow
+
+1. Show recipe-image coverage and recipes that still need images.
+2. Let the owner start a resumable image-candidate search/download job, preferably in bounded batches.
+3. Show one candidate at a time with a usable preview and its exact source page, file title, author/credit, license name, and license URL.
+4. The owner must explicitly accept or reject every candidate. Search results are never automatically approved, attached, or published.
+5. On rejection, record the decision and offer the next eligible candidate for the same recipe.
+6. On acceptance, download and validate the exact reviewed file, optimize local delivery variants, preserve attribution/provenance, and only then link it to the recipe.
+7. Persist queue/job progress and decision history so work can be paused and resumed without losing decisions.
+8. Show clear states and counts: missing, queued, awaiting review, rejected/no more candidates, accepted, download/validation failed.
+
+### Non-negotiable media policy
+
+- Real photographs only; no AI-generated food images, arbitrary search-result downloads, hotlinking, or unverified licenses.
+- Initially search Wikimedia Commons. Allow only individually verified public-domain/CC0, CC BY, or CC BY-SA terms that permit the intended use and local optimization. Reject non-commercial, no-derivatives, unclear, missing, or unsupported rights.
+- Verify that the actual photograph depicts the relevant recipe; a similar dish or a search title is not sufficient.
+- Preserve exact source URL, file title, author/credit, license name and URL, and transformation details.
+- No candidate becomes public or replaces an existing image before explicit owner acceptance and successful validation.
+- Recipe image absence must never block recipe publication or cooking.
+
+### Architecture and safety constraints
+
+- Preserve React + TypeScript + Vite, Cloudflare Worker, and D1. Reuse current recipe columns `image_reference`, `image_source`, and `image_license` where possible; add queue metadata only when the implementation demonstrates the need.
+- Do not store image binaries in D1. Evaluate existing static assets for the small pilot and an eligible no-cost object-storage option before scaling. Do not enable billing or accept paid/overage exposure.
+- Do not assume Cloudflare Access, R2, or any free-tier feature is available or cost-safe until its current account requirements and limits are verified. No paid API, subscription, domain, storage, or billing activation.
+- Protect the dashboard and all queue/download/approval endpoints. The current visible Sign in button is not functional authentication; do not treat it as security.
+- Restrict candidate hosts and validate URLs/content types/bytes. Prevent arbitrary URL fetching, SSRF, oversized files, unsupported formats, and untrusted metadata from becoming instructions.
+- Search, preview, reject, accept, and download must be separate explicit actions. A reject must not mutate recipe image fields. An accept must be tied to the exact candidate reviewed.
+- Production deployment and live D1 writes require separate explicit owner approval.
+
+### One-step-at-a-time implementation order
+
+**Step 1 — Read-only architecture and account-capability audit:** inspect recipe counts/image coverage, current schema/migrations, Worker routing/auth patterns, static asset constraints, Cloudflare Access availability, and no-cost storage options. No code, D1 writes, migrations, billing changes, or deployment.
+
+Then pause and report findings and the minimum safe design for owner approval. Do not jump ahead to dashboard coding.
+
+Subsequent steps, each separately reviewed:
+2. Choose and implement admin protection.
+3. Define the minimal persistent review-queue model/API.
+4. Build the bilingual dashboard shell and coverage view.
+5. Add candidate search/metadata/preview.
+6. Add explicit reject/next-candidate and accept workflow.
+7. Add validated download, optimization, attribution, and recipe linking.
+8. Build, test, bilingual QA, then request separate deployment approval.
