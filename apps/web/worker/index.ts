@@ -421,6 +421,91 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
   if (!pending && !continuation) await addImageReviewEvent(env, recipeId, "search_exhausted", null, { saved });
 }
 
+
+function safeExternalHttpsUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || !u.hostname || ["localhost", "127.0.0.1", "::1"].includes(u.hostname)) return null;
+    return u.toString();
+  } catch { return null; }
+}
+
+async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<number> {
+  const recipe = await env.DB.prepare("SELECT id, title_fr, title_ar, cuisine FROM recipes WHERE id = ?")
+    .bind(recipeId).first<{ id: string; title_fr: string; title_ar: string; cuisine: string }>();
+  if (!recipe) return 0;
+  const aliases: Record<string, string> = {
+    rec_shakshouka_potato: "Tunisian shakshuka potato tomato",
+    rec_chicken_omelette_cheese: "chicken cheese omelette",
+    rec_brik_thon: "Tunisian brik tuna",
+    rec_ojja_simple: "Tunisian ojja tomato",
+    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna"
+  };
+  const terms = [...new Set([recipe.title_fr, recipe.title_ar, aliases[recipe.id]].filter(Boolean))].slice(0, 3);
+  let saved = 0;
+  for (const term of terms) {
+    const url = new URL("https://api.openverse.org/v1/images/");
+    url.searchParams.set("q", term);
+    url.searchParams.set("page_size", "15");
+    url.searchParams.set("license", "cc0,by,by-sa,pdm");
+    const response = await fetch(url.toString(), { headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.2 (https://github.com/chedi9/ntaybo)" } });
+    if (!response.ok) throw new Error("Openverse returned HTTP " + response.status + ".");
+    const data = await response.json() as { results?: Array<Record<string, unknown>> };
+    for (const item of data.results ?? []) {
+      const key = String(item.id ?? "");
+      const page = safeExternalHttpsUrl(item.foreign_landing_url);
+      const preview = safeExternalHttpsUrl(item.thumbnail);
+      const original = safeExternalHttpsUrl(item.url);
+      const license = String(item.license ?? "").toLowerCase();
+      const version = String(item.license_version ?? "");
+      if (!key || !page || !preview || !original || !["cc0", "by", "by-sa", "pdm"].includes(license)) continue;
+      if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) continue;
+      const licenseName = license === "pdm" ? "Public Domain Mark" : license.toUpperCase() + (version ? " " + version : "");
+      const licenseUrl = safeExternalHttpsUrl(item.license_url);
+      if (!licenseUrl) continue;
+      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, download_allowed) VALUES (?, 'openverse', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0) RETURNING id")
+        .bind(recipeId, key, String(item.title ?? "Openverse image").slice(0, 500), page, original, preview,
+          String(item.title ?? "").slice(0, 1000), String(item.creator ?? "").slice(0, 500),
+          String(item.attribution ?? "").slice(0, 1000), licenseName, licenseUrl,
+          typeof item.filetype === "string" ? item.filetype : null,
+          Number.isFinite(Number(item.width)) ? Number(item.width) : null,
+          Number.isFinite(Number(item.height)) ? Number(item.height) : null)
+        .first<{ id: number }>();
+      if (inserted) { await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "openverse", candidate_id: inserted.id }); saved++; }
+    }
+  }
+  return saved;
+}
+
+async function discoverLocCandidates(recipeId: string, env: Env): Promise<number> {
+  const recipe = await env.DB.prepare("SELECT title_fr, title_ar FROM recipes WHERE id = ?")
+    .bind(recipeId).first<{ title_fr: string; title_ar: string }>();
+  if (!recipe) return 0;
+  const url = new URL("https://www.loc.gov/photos/");
+  url.searchParams.set("q", recipe.title_fr + " OR " + recipe.title_ar);
+  url.searchParams.set("fo", "json");
+  url.searchParams.set("c", "20");
+  const response = await fetch(url.toString(), { headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.2 (https://github.com/chedi9/ntaybo)" } });
+  if (!response.ok) throw new Error("Library of Congress returned HTTP " + response.status + ".");
+  const data = await response.json() as { results?: Array<Record<string, unknown>> };
+  let saved = 0;
+  for (const item of data.results ?? []) {
+    const key = String(item.id ?? "");
+    const page = safeExternalHttpsUrl(typeof item.id === "string" ? item.id.replace(/^http:/, "https:") : item.url);
+    const preview = safeExternalHttpsUrl(item.image);
+    if (!key || !page || !preview) continue;
+    const rights = Array.isArray(item.rights) ? item.rights.map(String).join("; ") : String(item.rights ?? "");
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, thumbnail_url, description, artist, credit, rights_statement, license_name, download_allowed) VALUES (?, 'library_of_congress', ?, ?, ?, ?, ?, ?, ?, ?, 'Rights require item-level verification', 0) RETURNING id")
+      .bind(recipeId, key, String(item.title ?? "Library of Congress item").slice(0, 500), page, preview,
+        String(item.description ?? "").slice(0, 1000), String(item.contributor ?? "").slice(0, 500),
+        String(item.contributor ?? "").slice(0, 500), rights.slice(0, 1000))
+      .first<{ id: number }>();
+    if (inserted) { await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "library_of_congress", candidate_id: inserted.id, rights_statement: rights.slice(0, 200) }); saved++; }
+  }
+  return saved;
+}
+
 async function handleCurrentImageCandidate(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
@@ -428,13 +513,19 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
     let job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
       .bind(recipeId).first<{ status: string; last_error: string | null }>();
     if (!job) return adminJsonResponse({ error: "Review job not found." }, 404);
-    let candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+    let candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+      .bind(recipeId).first<Record<string, unknown>>();
+    if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate && job.status !== "paused" && job.status !== "accepted" && job.status !== "exhausted") {
       await discoverCommonsCandidates(recipeId, env);
+      await discoverOpenverseCandidates(recipeId, env);
+      await discoverLocCandidates(recipeId, env);
       job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
         .bind(recipeId).first<{ status: string; last_error: string | null }>();
-      candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+      candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+        .bind(recipeId).first<Record<string, unknown>>();
+      if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
         .bind(recipeId).first<Record<string, unknown>>();
     }
     const [history, count] = await Promise.all([
@@ -462,10 +553,18 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
   const decision = body.decision;
   if (decision !== "accept" && decision !== "reject") return adminJsonResponse({ error: "Decision must be accept or reject." }, 400);
   const status = decision === "accept" ? "accepted" : "rejected";
-  const candidate = await env.DB.prepare("UPDATE recipe_image_review_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND review_status = 'pending' RETURNING id")
-    .bind(status, Number(candidateId), recipeId).first<{ id: number }>();
-  if (!candidate) return adminJsonResponse({ error: "Candidate is no longer pending." }, 409);
-  await addImageReviewEvent(env, recipeId, status, candidate.id, { decision });
+  const provider = String(body.provider ?? "wikimedia_commons");
+  if (!["wikimedia_commons", "openverse", "library_of_congress"].includes(provider)) return adminJsonResponse({ error: "Unsupported provider." }, 400);
+  let candidate: { id: number } | null = null;
+  if (provider === "wikimedia_commons") {
+    candidate = await env.DB.prepare("UPDATE recipe_image_review_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND review_status = 'pending' RETURNING id")
+      .bind(status, Number(candidateId), recipeId).first<{ id: number }>();
+  } else {
+    candidate = await env.DB.prepare("UPDATE recipe_image_review_external_candidates SET review_status = ?, decided_at = CURRENT_TIMESTAMP WHERE id = ? AND recipe_id = ? AND provider = ? AND review_status = 'pending' AND (? = 'reject' OR (license_name IS NOT NULL AND license_url IS NOT NULL)) RETURNING id")
+      .bind(status, Number(candidateId), recipeId, provider, decision).first<{ id: number }>();
+  }
+  if (!candidate) return adminJsonResponse({ error: "Candidate is no longer pending or does not have sufficient rights metadata for acceptance." }, 409);
+  await addImageReviewEvent(env, recipeId, status, provider === "wikimedia_commons" ? candidate.id : null, { decision, provider, external_candidate_id: provider === "wikimedia_commons" ? null : candidate.id });
   if (decision === "accept") {
     await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'accepted', updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ?")
       .bind(recipeId).first();
