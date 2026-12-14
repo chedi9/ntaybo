@@ -275,6 +275,17 @@ fieldset.allergens legend { padding: 0; font-weight: 800; margin-block-end: var(
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .recipe-card:hover { border-color: var(--olive); box-shadow: var(--shadow-sm); }
+.recipe-card-image {
+  display: block; width: calc(100% + 2 * var(--s-5)); aspect-ratio: 16 / 10; object-fit: cover;
+  margin: calc(var(--s-5) * -1) calc(var(--s-5) * -1) 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.recipe-image-placeholder {
+  display: grid; place-items: center; min-height: 120px; padding: var(--s-4);
+  background: linear-gradient(135deg, var(--sage-tint), var(--cream)); color: var(--ink-muted);
+  text-align: center; font-weight: 800;
+}
+.recipe-card-image.recipe-image-placeholder { aspect-ratio: 16 / 10; }
+
 .recipe-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s-3); margin-block: var(--s-4); }
 .filter-field { display: grid; gap: var(--s-1); font-size: .875rem; font-weight: 800; }
 .meta-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -306,6 +317,12 @@ fieldset.allergens legend { padding: 0; font-weight: 800; margin-block-end: var(
 /* ----- Recipe detail ----------------------------------------------------- */
 .detail-page { padding-block-start: var(--s-4); }
 .detail-hero { margin-block-start: var(--s-3); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-xl); padding: var(--s-5); }
+.recipe-detail-image {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: var(--r-lg); margin-block-end: var(--s-4);
+}
+.recipe-detail-image.recipe-image-placeholder { min-height: 180px; aspect-ratio: 16 / 9; }
+
 .verified { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 800; color: var(--sage-ink); background: var(--sage-tint); padding: 4px 12px; border-radius: var(--r-pill); margin-block-end: var(--s-3); }
 .verified .icon { width: 16px; height: 16px; }
 .detail-hero h2 { font-size: clamp(1.875rem, 5.5vw, 3rem); }
