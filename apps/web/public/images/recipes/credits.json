@@ -1,0 +1,77 @@
+{
+  "rec_brik_thon": {
+    "commons_file": "File:Brika tunisia.jpg",
+    "author": "Meriemou",
+    "credit": "Own work",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Brika_tunisia.jpg",
+    "description": "A ready-to-eat Tunisian brik. The photograph does not verify the filling.",
+    "source_date": "2014-11-28",
+    "changes": "cropped to 4:3, resized, converted to WebP",
+    "outputs": {
+      "480": {
+        "path": "/images/recipes/rec_brik_thon-480.webp",
+        "bytes": 24736,
+        "width": 480,
+        "height": 360
+      },
+      "960": {
+        "path": "/images/recipes/rec_brik_thon-960.webp",
+        "bytes": 94874,
+        "width": 960,
+        "height": 720
+      }
+    }
+  },
+  "rec_ojja_simple": {
+    "commons_file": "File:Tunisian Ojja.jpg",
+    "author": "Una723",
+    "credit": "Own work",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tunisian_Ojja.jpg",
+    "description": "The dish is Tunisian Ojja. A dish made up of eggs, harissa, tomato paste, olive oil, and others.",
+    "source_date": "2024-02-16 15:10:15",
+    "changes": "cropped to 4:3, resized, converted to WebP",
+    "outputs": {
+      "480": {
+        "path": "/images/recipes/rec_ojja_simple-480.webp",
+        "bytes": 34128,
+        "width": 480,
+        "height": 360
+      },
+      "960": {
+        "path": "/images/recipes/rec_ojja_simple-960.webp",
+        "bytes": 121508,
+        "width": 960,
+        "height": 720
+      }
+    }
+  },
+  "rec_makrouna_harissa_ton": {
+    "commons_file": "File:Pate tunisienne.jpg",
+    "author": "KaoutherBed",
+    "credit": "Own work",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Pate_tunisienne.jpg",
+    "description": "A Tunisian pasta dish. The photograph does not verify the exact tuna and harissa variation.",
+    "source_date": "2014-11-23",
+    "changes": "cropped to 4:3, resized, converted to WebP",
+    "outputs": {
+      "480": {
+        "path": "/images/recipes/rec_makrouna_harissa_ton-480.webp",
+        "bytes": 28332,
+        "width": 480,
+        "height": 360
+      },
+      "960": {
+        "path": "/images/recipes/rec_makrouna_harissa_ton-960.webp",
+        "bytes": 84238,
+        "width": 960,
+        "height": 720
+      }
+    }
+  }
+}
