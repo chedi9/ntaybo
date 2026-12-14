@@ -578,3 +578,13 @@ Findings and recommendations:
 - Recommended pipeline: Access-protected admin paths + Worker JWT validation, minimal D1 review queue, Wikimedia Commons candidates, local accepted-image downloader/optimizer, static assets, then final D1 image linkage after assets are deployed.
 
 Step 1 is complete. No application code, D1 schema/data, Access configuration, R2 bucket, billing setting, or production deployment was changed.
+
+
+## Admin image-review workflow — implementation update (2026-12-14)
+
+- Added Worker admin authentication endpoints: password login, signed 8-hour HMAC session cookie, session check, and logout.
+- Added the bilingual FR/AR sign-in dialog and connected the existing header sign-in control. The dashboard itself is not implemented yet.
+- Added `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` Worker environment types. Local `.dev.vars` files are ignored by Git.
+- Login throttling is currently per-isolate only and is defense-in-depth, not production-grade distributed rate limiting. Do not expose production login until an appropriate edge rate limit is in place and security testing is complete.
+- No secrets configured, no production deployment, and no D1 writes performed.
+- Next: local build and auth-flow tests, then implement the protected admin dashboard and candidate review workflow.
