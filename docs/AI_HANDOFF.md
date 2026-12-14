@@ -529,3 +529,14 @@ Subsequent steps, each separately reviewed:
 6. Add explicit reject/next-candidate and accept workflow.
 7. Add validated download, optimization, attribution, and recipe linking.
 8. Build, test, bilingual QA, then request separate deployment approval.
+### Step 1 progress — preliminary source-code audit (2026-12-14)
+
+Read-only inspection of current `main` confirms:
+- `apps/web/worker/index.ts` has no admin/authentication route or authorization middleware. Its current API routing exposes public recipe/ingredient/archive handlers; CORS is configured with wildcard origin. The visible Sign in control in the frontend is not connected to authentication.
+- `apps/web/wrangler.jsonc` binds the existing `ntaybo-db` D1 database and serves `apps/web/public` through the Worker static-assets binding.
+- Recipe image metadata already uses `recipes.image_reference`, `image_source`, and `image_license`; reuse these for approved image linkage.
+- `apps/web/package.json` has no image-search, image-processing, authentication, or object-storage dependency. Do not add one before the design review.
+- The current Worker does not yet expose an administrative image-coverage or review-queue API.
+- Cloudflare account-specific Access/R2 availability, billing state, and current free limits have not been verified. No storage/auth product has been selected.
+
+**Next read-only check:** inspect live D1 image coverage and recipe counts using the owner's authenticated Wrangler session. This is a SELECT-only query; do not apply migrations or write data.
