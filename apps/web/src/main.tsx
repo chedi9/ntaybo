@@ -76,6 +76,8 @@ const COPY = {
     hard: "Difficile",
     toAdd: "À ajouter :",
     servings: "portions",
+    decreaseServings: "Diminuer le nombre de portions",
+    increaseServings: "Augmenter le nombre de portions",
     viewRecipe: "Voir la recette",
     backResults: "Retour aux résultats",
     verifiedRecipe: "Recette vérifiée",
@@ -162,6 +164,8 @@ const COPY = {
     hard: "صعب",
     toAdd: "ناقصك:",
     servings: "حصص",
+    decreaseServings: "تقليل عدد الحصص",
+    increaseServings: "زيادة عدد الحصص",
     viewRecipe: "شوف الوصفة",
     backResults: "الرجوع للنتائج",
     verifiedRecipe: "وصفة مراجعة",
@@ -447,6 +451,9 @@ function RecipeDetailView({
   const description = lang === "ar" ? recipe.description_ar : recipe.description_fr;
   const video = recipe.videos?.[0];
   const videoUrl = video?.youtube_url ?? video?.url;
+  const [servings, setServings] = useState(recipe.default_servings);
+  const quantityScale = servings / recipe.default_servings;
+  const formatQuantity = (quantity: number) => Number((quantity * quantityScale).toFixed(2));
 
   return (
     <section className="detail-page">
@@ -495,7 +502,14 @@ function RecipeDetailView({
       </div>
       <div className="detail-columns">
         <div className="card">
-          <h3>{t.ingredientsHeading}</h3>
+          <div className="card-heading-row">
+            <h3>{t.ingredientsHeading}</h3>
+            <div className="servings-control" role="group" aria-label={t.servings}>
+              <button type="button" className="servings-button" onClick={() => setServings((value) => Math.max(1, value - 1))} disabled={servings <= 1} aria-label={t.decreaseServings}>−</button>
+              <span className="servings-value"><Num>{servings}</Num> {t.servings}</span>
+              <button type="button" className="servings-button" onClick={() => setServings((value) => Math.min(20, value + 1))} disabled={servings >= 20} aria-label={t.increaseServings}>+</button>
+            </div>
+          </div>
           <ul className="ingredient-list">
             {recipe.ingredients
               .filter(
@@ -510,8 +524,8 @@ function RecipeDetailView({
               .map((item, idx) => (
                 <li key={`${item.ingredient_id}-${item.quantity}-${item.unit}-${idx}`}>
                   <span className="qty">
-                    <Num>{item.quantity}</Num>{" "}
-                    {formatIngredientUnit(item.quantity, item.unit, lang)}
+                    <Num>{formatQuantity(item.quantity)}</Num>{" "}
+                    {formatIngredientUnit(formatQuantity(item.quantity), item.unit, lang)}
                   </span>
                   <strong>{lang === "ar" ? (item.name_ar || "مكوّن") : (item.name_fr || "Ingrédient")}</strong>
                   {item.is_optional ? <span className="tag-optional">{t.optional}</span> : <span />}
