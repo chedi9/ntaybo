@@ -90,6 +90,158 @@ function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
+
+const ADMIN_COOKIE = "ntaybo_admin_session";
+const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+const encoder = new TextEncoder();
+
+// Per-isolate defense-in-depth only; production needs a distributed edge rate limit.
+const failedAdminLogins = new Map<string, { count: number; windowStarted: number; blockedUntil: number }>();
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value: string): Uint8Array {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+function constantTimeEqual(left: string, right: string): boolean {
+  const a = encoder.encode(left);
+  const b = encoder.encode(right);
+  let difference = a.length ^ b.length;
+  const length = Math.max(a.length, b.length);
+  for (let i = 0; i < length; i += 1) difference |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return difference === 0;
+}
+
+async function getSessionKey(secret: string): Promise<CryptoKey> {
+  return crypto.subtle.importKey("raw", encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+
+async function createAdminSession(secret: string): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = base64UrlEncode(encoder.encode(JSON.stringify({ iat: now, exp: now + ADMIN_SESSION_SECONDS })));
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", await getSessionKey(secret), encoder.encode(payload)));
+  return payload + "." + base64UrlEncode(signature);
+}
+
+async function isValidAdminSession(request: Request, secret: string): Promise<boolean> {
+  const cookieHeader = request.headers.get("Cookie") ?? "";
+  const token = cookieHeader.split(";").map((part) => part.trim())
+    .find((part) => part.startsWith(ADMIN_COOKIE + "="))?.slice(ADMIN_COOKIE.length + 1);
+  if (!token || token.length > 2048) return false;
+  const [payload, signature, extra] = token.split(".");
+  if (!payload || !signature || extra !== undefined) return false;
+  try {
+    const decoded = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload))) as { iat?: unknown; exp?: unknown };
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof decoded.iat !== "number" || typeof decoded.exp !== "number" ||
+        decoded.iat > now + 60 || decoded.exp <= now ||
+        decoded.exp - decoded.iat !== ADMIN_SESSION_SECONDS) return false;
+    return await crypto.subtle.verify("HMAC", await getSessionKey(secret),
+      base64UrlDecode(signature), encoder.encode(payload));
+  } catch {
+    return false;
+  }
+}
+
+function adminJsonResponse(data: unknown, status = 200, headers?: HeadersInit): Response {
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("Content-Type", "application/json; charset=utf-8");
+  responseHeaders.set("Cache-Control", "no-store");
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  return new Response(JSON.stringify(data), { status, headers: responseHeaders });
+}
+
+function adminCookie(value: string, maxAge: number): string {
+  return ADMIN_COOKIE + "=" + value + "; Path=/api/v1/admin; Max-Age=" + maxAge +
+    "; HttpOnly; Secure; SameSite=Strict";
+}
+
+function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+async function readAdminLoginBody(request: Request): Promise<string | null> {
+  const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+  if (declaredLength > 4096) return null;
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) return null;
+    const body: unknown = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+    const password = (body as Record<string, unknown>).password;
+    return typeof password === "string" && password.length > 0 && password.length <= 1024 ? password : null;
+  } catch {
+    return null;
+  }
+}
+
+function adminLoginAllowed(ip: string): boolean {
+  const now = Date.now();
+  const state = failedAdminLogins.get(ip);
+  if (!state) return true;
+  if (state.blockedUntil > now) return false;
+  if (now - state.windowStarted > 15 * 60 * 1000) failedAdminLogins.delete(ip);
+  return true;
+}
+
+function recordFailedAdminLogin(ip: string): void {
+  const now = Date.now();
+  const current = failedAdminLogins.get(ip);
+  const state = !current || now - current.windowStarted > 15 * 60 * 1000
+    ? { count: 0, windowStarted: now, blockedUntil: 0 } : current;
+  state.count += 1;
+  if (state.count >= 5) state.blockedUntil = now + 15 * 60 * 1000;
+  failedAdminLogins.set(ip, state);
+}
+
+async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
+  const path = new URL(request.url).pathname;
+  if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
+    return adminJsonResponse({ error: "Admin authentication is not configured." }, 503);
+  }
+
+  if (path === "/api/v1/admin/login" && request.method === "POST") {
+    if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+    const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    if (!adminLoginAllowed(ip)) return adminJsonResponse({ error: "Too many attempts. Try again later." }, 429);
+    const password = await readAdminLoginBody(request);
+    if (password === null || !constantTimeEqual(password, env.ADMIN_PASSWORD)) {
+      recordFailedAdminLogin(ip);
+      return adminJsonResponse({ error: "Invalid credentials." }, 401);
+    }
+    failedAdminLogins.delete(ip);
+    const token = await createAdminSession(env.ADMIN_SESSION_SECRET);
+    return adminJsonResponse({ authenticated: true, expires_in: ADMIN_SESSION_SECONDS }, 200,
+      { "Set-Cookie": adminCookie(token, ADMIN_SESSION_SECONDS) });
+  }
+
+  if (path === "/api/v1/admin/logout" && request.method === "POST") {
+    if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+    return adminJsonResponse({ authenticated: false }, 200, { "Set-Cookie": adminCookie("", 0) });
+  }
+
+  if (path === "/api/v1/admin/session" && request.method === "GET") {
+    return adminJsonResponse({ authenticated: await isValidAdminSession(request, env.ADMIN_SESSION_SECRET) });
+  }
+
+  return adminJsonResponse({ error: "Not found." }, 404);
+}
+
 export function normalizeText(text: string): string {
   return text
     .trim()
@@ -700,6 +852,10 @@ async function handleRecipeCategories(env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith("/api/v1/admin/")) {
+      return handleAdminAuth(request, env);
+    }
 
     if (url.pathname.startsWith("/api/")) {
       if (request.method === "OPTIONS") {
