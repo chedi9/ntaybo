@@ -81,7 +81,7 @@
         <div><button id="queue-prev" type="button" disabled>Précédent</button> <button id="queue-next" type="button" disabled>Suivant</button></div>
       </div>
     </section>
-    <h2 class="section-title">Revue Wikimedia · décisions enregistrées</h2>
+    <h2 class="section-title">Revue multi-source · décisions enregistrées</h2>
     <section class="review-grid">
       <article class="card">
         <p class="eyebrow">File persistante</p>
@@ -90,10 +90,15 @@
         <div class="job-list" id="review-jobs"></div>
       </article>
       <article class="card" id="candidate-card">
-        <p class="eyebrow">Validation manuelle</p>
+        <p class="eyebrow">Validation manuelle · Commons · Openverse · Library of Congress · Pinterest</p>
         <h3 style="margin:0 0 8px">Candidat courant</h3>
         <p class="queue-status" id="candidate-status">Sélectionnez un lot pour examiner un candidat.</p>
         <button id="job-pause" type="button" disabled>Pause / reprise</button>
+        <div class="candidate-actions" style="margin:12px 0">
+          <input id="pinterest-url" type="url" placeholder="https://www.pinterest.com/pin/123456789/" aria-label="Pinterest pin URL">
+          <button id="pinterest-add" type="button">Ajouter une référence Pinterest</button>
+        </div>
+        <p class="queue-status">Pinterest sert uniquement à retrouver la source originale. Une épingle ne constitue jamais une preuve de licence.</p>
         <div id="candidate-content" hidden>
           <img class="candidate-preview" id="candidate-image" alt="Aperçu du candidat Wikimedia">
           <div class="candidate-meta" id="candidate-meta"></div>
@@ -196,11 +201,15 @@
           document.getElementById("candidate-content").hidden=false;
           const image=document.getElementById("candidate-image");
           image.src=data.candidate.thumbnail_url||data.candidate.original_url;
-          image.alt=data.candidate.file_title||"Wikimedia Commons candidate";
+          image.alt=data.candidate.file_title||"Image candidate";
+          image.hidden=!(data.candidate.thumbnail_url||data.candidate.original_url);
           const meta=document.getElementById("candidate-meta");meta.replaceChildren();
           const fields=[
+            ["Source",data.candidate.provider||"wikimedia_commons"],
             ["Fichier",data.candidate.file_title],
             ["Description",data.candidate.description],
+            ["Droits",data.candidate.rights_statement],
+            ["Téléchargement",data.candidate.download_allowed?"Autorisé après validation":"Non autorisé par ce connecteur"],
             ["Auteur",data.candidate.artist],
             ["Crédit",data.candidate.credit],
             ["Licence",data.candidate.license_name],
@@ -211,11 +220,13 @@
             const line=document.createElement("div");line.textContent=label+": "+(value||"Non renseigné");meta.append(line);
           }
           const source=document.createElement("a");source.href=data.candidate.file_page_url;
-          source.target="_blank";source.rel="noopener noreferrer";source.textContent="Ouvrir la page source Wikimedia";
+          source.target="_blank";source.rel="noopener noreferrer";source.textContent="Ouvrir la page source ("+(data.candidate.provider||"Wikimedia Commons")+")";
           meta.append(source);
-          const license=document.createElement("a");license.href=data.candidate.license_url;
-          license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
-          meta.append(license);
+          if(data.candidate.license_url){
+            const license=document.createElement("a");license.href=data.candidate.license_url;
+            license.target="_blank";license.rel="noopener noreferrer";license.textContent="Consulter le texte de la licence";
+            meta.append(license);
+          }
           document.getElementById("job-pause").textContent=job.status==="paused"?"Reprendre":"Mettre en pause";
           document.getElementById("candidate-status").textContent=
             "Candidat à vérifier manuellement. L’acceptation ne lie ni ne télécharge l’image.";
@@ -237,13 +248,27 @@
         await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+
           "/candidates/"+activeCandidate.id+"/decision",{
             method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({decision})
+            body:JSON.stringify({decision,provider:activeCandidate.provider||"wikimedia_commons"})
           });
         activeCandidate=null;
         await openReviewJob(activeReviewRecipe);
       }catch(error){document.getElementById("candidate-status").textContent=error.message;}
       finally{buttons.forEach(id=>document.getElementById(id).disabled=false);}
     }
+
+    document.getElementById("pinterest-add").addEventListener("click",async()=>{
+      if(!activeReviewRecipe){document.getElementById("candidate-status").textContent="Sélectionnez d'abord une recette.";return;}
+      const input=document.getElementById("pinterest-url");
+      const button=document.getElementById("pinterest-add");button.disabled=true;
+      try{
+        await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-reference",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin_url:input.value.trim()})
+        });
+        input.value="";
+        await openReviewJob(activeReviewRecipe);
+      }catch(error){document.getElementById("candidate-status").textContent=error.message;}
+      finally{button.disabled=false;}
+    });
 
     async function checkSession(){
       try{
