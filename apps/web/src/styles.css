@@ -552,3 +552,35 @@ dialog.sheet::backdrop { background: rgb(38 53 45 / 0.55); }
 .archive-pagination span { font-weight: 700; color: var(--ink-muted); }
 @media (min-width: 600px) { .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+
+/* ---------- Recipe detail usability ------------------------------------ */
+.card-heading-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3); margin-block-end: var(--s-3);
+}
+.card-heading-row h3 { margin-block-end: 0; }
+.servings-control {
+  display: inline-flex; align-items: center; gap: var(--s-2); padding: 4px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--cream);
+}
+.servings-button {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line-strong);
+  border-radius: 50%; background: var(--white); color: var(--olive); font: inherit; font-size: 1.25rem;
+  font-weight: 900; cursor: pointer;
+}
+.servings-button:hover:not(:disabled) { background: var(--yellow-tint); border-color: var(--olive); }
+.servings-button:disabled { opacity: .4; cursor: not-allowed; }
+.servings-value { min-width: 5.5rem; text-align: center; font-size: .875rem; font-weight: 800; }
+.ingredient-list li { grid-template-columns: minmax(88px, auto) minmax(0, 1fr) auto; }
+.ingredient-list strong { overflow-wrap: anywhere; }
+.step-list { list-style: none; padding: 0; margin: 0; counter-reset: recipe-step; }
+.step-list li { border-block-end: 1px solid var(--line); align-items: flex-start; }
+.step-list li:last-child { border-block-end: 0; }
+.step-list li > div { min-width: 0; flex: 1; }
+.step-list p { line-height: 1.75; overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  .ingredient-list li { grid-template-columns: minmax(72px, auto) minmax(0, 1fr); gap: var(--s-2); }
+  .ingredient-list .tag-optional { grid-column: 2; justify-self: start; }
+  .card-heading-row { align-items: flex-start; }
+}
