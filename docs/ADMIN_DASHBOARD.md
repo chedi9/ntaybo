@@ -261,3 +261,10 @@ The Openverse gallery is now a secondary, collapsed fallback rather than a compe
 **Rights boundary:** Pinterest is the primary inspiration source, not an image licence or a direct download source. A Pin cannot be accepted as a recipe image. The dashboard intentionally does not scrape Pinterest, extract image URLs, or copy Pin media into public assets. Only independently verified original files with compatible reuse rights can be applied to recipes.
 
 Local verification: pull `main`, run `npm run build` in `apps/web`, start `npx wrangler dev --local`, open `/admin`, start a review, use the Pinterest-first button, paste a public Pin URL, and confirm the embed and history entry. Then open the collapsed Openverse fallback and test the retry/error message. No production D1 operation, migration, or deployment is included.
+
+ 
+## Automatic image suggestions in the admin dashboard (2026-12-14)
+
+Pinterest controls and embeds have been removed from the primary review interface. When an administrator opens a recipe review, the dashboard automatically requests a page of Openverse suggestions and displays image previews, creator, declared licence, and source link directly in the page. Pagination remains available. Selecting a suggestion opens the existing candidate verification panel; no image is downloaded, attached, or published by this action.
+
+The gallery endpoint checks that local migrations 0012 and 0013 are present before querying the external-candidate ledger. If the schema is incomplete, it returns a clear local-migration instruction instead of a generic database error. Apply pending migrations locally from apps/web with: npx wrangler d1 migrations apply ntaybo-db --local. Never use --remote for this verification.
