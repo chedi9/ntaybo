@@ -260,10 +260,18 @@ def prepare(recipe, cid):
 
 
 def install(recipe, cid):
+    # Re-check durable acceptance and current recipe image state at install time.
+    candidate = accepted(recipe, cid)
     dest = folder(recipe, cid)
     record = json.loads((dest / "review.json").read_text(encoding="utf-8"))
     if record.get("recipe_id") != recipe or record.get("candidate_id") != cid:
         raise ValueError("Staged package does not match the requested candidate.")
+    if (record.get("commons_file") != candidate.get("file_title")
+            or record.get("source_page") != candidate.get("file_page_url")
+            or record.get("original_url") != candidate.get("original_url")
+            or record.get("license") != candidate.get("license_name")
+            or record.get("license_url") != candidate.get("license_url")):
+        raise ValueError("Staged package no longer matches the accepted D1 candidate.")
     if not license_ok({"license": record["license"], "license_url": record["license_url"], "artist": record["author"]}):
         raise ValueError("Staged attribution/license is not allowed.")
     if not record.get("author") and not record.get("credit"):
