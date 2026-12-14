@@ -65,3 +65,8 @@ Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account
 | D-016 | 2026-12-14 | Prioritize the bilingual Arabic/French menu, recipe discovery, categories, details, and favorites; add planner/shopping/budget features progressively. | Deliver a useful product before expanding feature and schema complexity. | Active |
 
 The current product scope in D-013–D-016 supersedes earlier catalogue-size and international-launch suggestions. The $0 rule and all production-change approval boundaries remain unchanged.
+
+| D-017 | 2026-12-14 | Use a mixed visual language: real food photography for dishes/ingredients and a small reusable illustration set for cooking actions; start with recipe discovery cards and detail pages. | Improve recipe recognition and comprehension without making images a substitute for text. | Active |
+| D-018 | 2026-12-14 | Reuse existing recipe and step image-reference fields before considering schema changes; pilot with five approved Tunisian recipes. | The existing D1 schema already has image reference/source/license fields; avoid unnecessary migrations and keep the $0 architecture. | Active |
+| D-019 | 2026-12-14 | Keep all recipe visuals rights-traceable, optimized, localized with useful alt text, and optional to recipe usability. | Protect content rights, performance, accessibility, and graceful behavior when media is unavailable. | Active |
+
