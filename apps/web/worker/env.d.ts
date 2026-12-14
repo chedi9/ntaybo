@@ -15,4 +15,6 @@ export interface AssetsFetcher {
 export interface Env {
   DB: D1Database;
   ASSETS: AssetsFetcher;
+  ADMIN_PASSWORD?: string;
+  ADMIN_SESSION_SECRET?: string;
 }
