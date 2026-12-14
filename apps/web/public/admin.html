@@ -95,10 +95,9 @@
         <p class="queue-status" id="candidate-status">Sélectionnez un lot pour examiner un candidat.</p>
         <button id="job-pause" type="button" disabled>Pause / reprise</button>
         <div class="candidate-actions" style="margin:12px 0">
-          <input id="pinterest-url" type="url" placeholder="https://www.pinterest.com/pin/123456789/" aria-label="Pinterest pin URL">
-          <button id="pinterest-add" type="button">Ajouter une référence Pinterest</button>
+          <button id="pinterest-research" type="button">Rechercher cette recette sur Pinterest</button>
         </div>
-        <p class="queue-status">Pinterest sert uniquement à retrouver la source originale. Une épingle ne constitue jamais une preuve de licence.</p>
+        <p class="queue-status">Recherche Pinterest basée automatiquement sur le titre et les ingrédients. Les résultats servent à trouver des références visuelles et leurs sources originales ; ils ne prouvent jamais les droits de réutilisation.</p>
         <div id="candidate-content" hidden>
           <img class="candidate-preview" id="candidate-image" alt="Aperçu du candidat Wikimedia">
           <div class="candidate-meta" id="candidate-meta"></div>
@@ -218,6 +217,8 @@
             ["Auteur",data.candidate.artist],
             ["Crédit",data.candidate.credit],
             ["Licence",data.candidate.license_name],
+            ["Pertinence",Number.isFinite(Number(data.candidate.relevance_score))?String(data.candidate.relevance_score)+"/100":"Non évaluée"],
+            ["Correspondances",Array.isArray(data.candidate.match_reasons)?data.candidate.match_reasons.join(", "):(data.candidate.match_reasons||"Non renseignées")],
             ["Dimensions",(data.candidate.width||"?")+" × "+(data.candidate.height||"?")],
             ["Rejetés",String(data.candidate_stats?.rejected||0)]
           ];
@@ -261,17 +262,18 @@
       finally{buttons.forEach(id=>document.getElementById(id).disabled=false);}
     }
 
-    document.getElementById("pinterest-add").addEventListener("click",async()=>{
+    document.getElementById("pinterest-research").addEventListener("click",async()=>{
       if(!activeReviewRecipe){document.getElementById("candidate-status").textContent="Sélectionnez d'abord une recette.";return;}
-      const input=document.getElementById("pinterest-url");
-      const button=document.getElementById("pinterest-add");button.disabled=true;
+      const button=document.getElementById("pinterest-research");
+      const researchTab=window.open("about:blank","_blank");
+      button.disabled=true;
       try{
-        await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-reference",{
-          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin_url:input.value.trim()})
-        });
-        input.value="";
-        await openReviewJob(activeReviewRecipe);
-      }catch(error){document.getElementById("candidate-status").textContent=error.message;}
+        const result=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-research",{method:"POST"});
+        if(researchTab){researchTab.opener=null;researchTab.location.href=result.search_url;}
+        else{document.getElementById("candidate-status").textContent="Le navigateur a bloqué le nouvel onglet. Ouvrez Pinterest manuellement : "+result.search_url;}
+        document.getElementById("candidate-status").textContent="Recherche Pinterest : "+result.query+". Les résultats sont des pistes visuelles ; vérifiez la source originale et sa licence.";
+        await loadReviewJobs();
+      }catch(error){if(researchTab)researchTab.close();document.getElementById("candidate-status").textContent=error.message;}
       finally{button.disabled=false;}
     });
 
