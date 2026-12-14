@@ -7,7 +7,8 @@
 - Logout calls `POST /api/v1/admin/logout` and returns to the public app.
 - The protected dashboard reads the curated `recipes` table and exposes a persistent Wikimedia candidate-review workflow.
 - Review jobs, candidate metadata, decisions, and event history are stored in dedicated D1 ledger tables after migration 0011.
-- The dashboard is currently French-only; Arabic localization is a follow-up.
+- The dashboard uses a simplified French-first workflow: select recipes, start image discovery, then review one candidate at a time. Existing jobs and event history are kept in collapsed advanced sections.
+- Starting a review automatically opens the first selected recipe. The main recipe list hides database IDs and editorial metadata.
 - Candidate acceptance records approval only. It does not download, optimize, attach, or publish an image.
 
 ## Local verification
@@ -185,3 +186,18 @@ No remote migration, production D1 write, download, image linking, or deployment
 ## Five additional recipe-image test targets
 
 Migration `0014_add_five_test_recipes.sql` adds five bilingual Tunisian recipes to the curated `recipes` table: lablabi, slata mechouia, vegetable couscous, lentil chorba, and Tunisian tajine. They include ingredients and preparation steps but no images. After applying migrations locally and rebuilding, they should appear in the missing-image queue and can be used to test provider search, relevance scoring, candidate decisions, and Pinterest research. The migration has not been applied to remote D1; do not deploy it without separate approval.
+
+
+## Simplified review interface and search-field hardening (2026-12-14)
+
+The dashboard was reduced to one primary workflow:
+1. Select recipes without images.
+2. Start image discovery.
+3. Review one candidate, then accept or skip it.
+4. Resume older jobs or inspect the event history only when needed.
+
+The overview keeps only three recipe counts. Database IDs, editorial states, provider diagnostics, and event history are no longer presented in the primary workflow. Existing review jobs and event history are available in collapsed sections. Starting a review automatically opens the first selected recipe.
+
+The image-search profile now normalizes missing/null French titles, Arabic titles, cuisine values, and ingredient labels to empty strings. Search-term construction also ignores non-string values and includes curated English aliases for the five added Tunisian test recipes. This prevents an undefined value from reaching `trim()` and crashing Pinterest research.
+
+**Local verification required:** pull `main`, rebuild, apply any still-pending migrations with `--local` only, and test recipe selection, automatic first-recipe opening, accept/skip, Pinterest search for all five test recipes, and resuming an older job. No production migration, D1 write, or deployment is authorized by this change.
