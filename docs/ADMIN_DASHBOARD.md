@@ -180,3 +180,8 @@ npx wrangler dev --local
 ```
 
 No remote migration, production D1 write, download, image linking, or deployment is part of this phase.
+
+
+## Five additional recipe-image test targets
+
+Migration `0014_add_five_test_recipes.sql` adds five bilingual Tunisian recipes to the curated `recipes` table: lablabi, slata mechouia, vegetable couscous, lentil chorba, and Tunisian tajine. They include ingredients and preparation steps but no images. After applying migrations locally and rebuilding, they should appear in the missing-image queue and can be used to test provider search, relevance scoring, candidate decisions, and Pinterest research. The migration has not been applied to remote D1; do not deploy it without separate approval.
