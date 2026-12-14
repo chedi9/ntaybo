@@ -258,3 +258,20 @@ No production deployment, production D1 write, image download, or image linkage 
 - [ ] Production rate limiting/security review, production migration and deployment only after explicit approval.
 
 Accepted candidates are not yet downloaded or linked. The review workflow currently changes only its own ledger tables; it does not change recipe image fields.
+
+
+## Admin recipe image workflow — checkpoint 2026-12-14
+
+- [x] Protected local admin dashboard and read-only queue for curated `recipes`.
+- [x] Persistent review jobs, candidate metadata, and append-only decision history (migration 0011).
+- [x] Wikimedia Commons candidate discovery with explicit accept/reject and pause/resume controls.
+- [x] Owner-reported local verification of dashboard/API flow after local migration and Vite rebuild.
+- [ ] Audit and harden accepted-candidate download pipeline; use exact accepted candidate IDs, never arbitrary client URLs.
+- [ ] Validate redirects/final host, HTTP status, content type, file signature, decoded image format, dimensions, and byte limits.
+- [ ] Generate optimized local WebP variants and complete attribution manifest entries.
+- [ ] Provide a local preview and a separate explicit recipe-image link action.
+- [ ] Test retry, duplicate processing, source metadata drift, invalid files, and attribution failures.
+- [ ] Run build/tests and local FR/AR QA for the ingestion stage.
+- [ ] Obtain separate approval before any production D1 migration/write, asset deployment, or Worker deployment.
+
+**Current boundary:** accepting a Wikimedia candidate changes only review-ledger state. It does not download or link an image. Strict $0 and real, individually verified, openly licensed food photography remain mandatory.
