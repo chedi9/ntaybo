@@ -1,6 +1,6 @@
 # Ntaybo — Development Roadmap
 
-**Version:** 2.0  
+**Version:** 2.1  
 **Status:** Active — Tunisian-first MVP  
 **Initial market:** Tunisia  
 **Platforms:** Web first; Android later  
@@ -90,13 +90,13 @@ Launch a useful Tunisian cooking platform with a polished bilingual menu and a t
 - [x] Extend Worker projections and frontend API types to expose the existing media fields.
 - [x] Resolve ingredient IDs to localized Arabic/French display names in recipe detail.
 - [x] Build reusable recipe-image and fallback components; ingredient-image mapping remains a follow-up.
-- [ ] Add verified internet-sourced real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
-- [ ] Keep `apps/web/public/images/recipes/credits.json` complete for every local image; never hotlink or accept unclear/non-commercial/no-derivatives licensing.
+- [x] Add verified internet-sourced real dish photography to recipe cards and recipe detail pages; keep card metadata concise.
+- [x] Keep `apps/web/public/images/recipes/credits.json` for every current local image; never hotlink or accept unclear/non-commercial/no-derivatives licensing.
 - [ ] Use a small reusable illustration set for cooking actions, always alongside written instructions.
-- [ ] Pilot on the currently verified four approved Tunisian recipes (Brik au thon, Ojja, Makrouna, and potato shakshouka); add a fifth only after editorial approval.
+- [ ] Complete the current three-photo pilot (Brik au thon, Ojja, and Makrouna); keep potato shakshouka image-free until an accurate licensed photo is verified.
 - [ ] Validate rights/source metadata, responsive performance, lazy loading, alt text, and Arabic RTL/French LTR.
 
-**Exit:** Five approved Tunisian recipes have reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema. Current implementation wiring is committed; build/QA and image selection/download are still pending.
+**Exit:** The approved Tunisian recipe set has reliable, rights-traceable visual presentation, with graceful fallbacks and no new paid dependency or unnecessary D1 schema. Three recipe photos are assigned and deployed; post-deploy image delivery and bilingual browser QA remain pending.
 
 ### Phase 4 — Grow and launch
 
@@ -154,3 +154,25 @@ Add only when the core product and user feedback justify it:
 - [ ] Verify recipe API image fields and browser rendering in Arabic and French.
 - [ ] Source a matching licensed potato-shakshouka photo; leave the slot empty until then.
 - [ ] Obtain separate explicit approval before deploying the Worker.
+
+
+## 7. Current execution checkpoint — 2026-12-14
+
+### Completed
+
+- [x] Recipe image rendering support and Worker/API media fields.
+- [x] Seven photo/attribution files tracked in Git (six WebP variants plus `credits.json`).
+- [x] Production D1 migration 0010 applied for Brik, Ojja, and Makrouna.
+- [x] Production Worker deployed with static assets after explicit owner approval; version `d85300b6-d8cd-4d62-93da-ef79bb5eb2d8`.
+- [x] Production recipe list and Brik detail API return the expected image metadata.
+
+### Immediate next steps
+
+1. [ ] Verify all three production image URLs return `image/webp` and inspect one downloaded file signature.
+2. [ ] Manually test production at desktop and mobile widths in French and Arabic; check cards, details, fallbacks, ingredient labels/units, and cooking mode.
+3. [ ] Start the v0.2 recipe-quality and UI polish audit; fix high-impact issues in small, testable increments.
+4. [ ] Improve ingredient-based discovery after the core recipe experience is stable.
+
+**Current milestone:** Ntaybo v0.2 — complete and trustworthy Tunisian recipe experience.
+
+**Guardrails:** Preserve current architecture, Tunisian-first scope, Arabic/French support, and strict $0 rule. No further production D1 writes or deployments without explicit owner approval.
