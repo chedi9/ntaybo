@@ -522,3 +522,11 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 4. Then improve ingredient-based discovery and only afterward revisit planner enhancements.
 
 No new D1 schema, paid service, or additional production write was introduced in this step.
+
+## 2026-12-14 — Adjustable servings and recipe-detail readability
+
+- Added a bilingual servings stepper to recipe detail pages, bounded to 1–20 servings.
+- Ingredient quantities now scale from default_servings without mutating the recipe payload; displayed values are rounded to two decimal places and use the existing localized unit labels.
+- Improved ingredient grid behavior, preparation-step separators, and long-text wrapping with responsive CSS and logical properties for RTL/LTR.
+- Commits: 1f83e411 (feat: add adjustable recipe servings), 699af80b (style: improve recipe detail readability).
+- Validation status: source changes committed; build and browser QA pending. No production deployment or D1 operation performed.
