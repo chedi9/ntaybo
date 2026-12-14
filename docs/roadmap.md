@@ -275,3 +275,20 @@ Accepted candidates are not yet downloaded or linked. The review workflow curren
 - [ ] Obtain separate approval before any production D1 migration/write, asset deployment, or Worker deployment.
 
 **Current boundary:** accepting a Wikimedia candidate changes only review-ledger state. It does not download or link an image. Strict $0 and real, individually verified, openly licensed food photography remain mandatory.
+
+
+### Accepted-image ingestion — implementation checkpoint (2026-12-14)
+
+- [x] Add a local-only CLI that starts from an explicitly accepted D1 candidate ID, not an arbitrary URL.
+- [x] Re-fetch Commons metadata and compare exact file identity, source page, original URL, license, license URL, and creator with the accepted ledger record.
+- [x] Restrict download and redirects to HTTPS `upload.wikimedia.org`; validate status, content type, byte limit, decoded format, dimensions, and pixel count.
+- [x] Stage optimized 480px/960px WebP files and provenance JSON outside the public asset directory.
+- [x] Separate asset installation from preparation; recheck accepted status and recipe image state before installation.
+- [x] Keep recipe linking separate; the SQL command prints only and never executes.
+- [ ] Owner local syntax and help checks (`py_compile`, `--help`).
+- [ ] Controlled end-to-end test with one accepted local candidate; inspect staged image and attribution before installation.
+- [ ] Verify installed local static assets and manifest; manually review generated SQL.
+- [ ] Add explicit dashboard link workflow only after the CLI is tested and the owner approves its interaction design.
+- [ ] Production D1 writes and deployment remain separately gated by explicit owner approval.
+
+No asset was ingested, no recipe row changed, and no deployment occurred in this implementation checkpoint.
