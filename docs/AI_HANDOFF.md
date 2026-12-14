@@ -420,3 +420,13 @@ The summary JSON is the file to reopen for the confirmed result. Earlier PowerSh
 Keep the existing approved public recipe table unchanged and create a separate archive staging layer preserving original English text, source language/provenance, raw ingredient strings, nullable canonical IDs, mapping method/confidence, and review/publication state. Default archive records to unpublished/pending review. Publish only after source-rights, quality, ingredient, allergen, and localization review. This is a proposal, not an applied migration or approved remote import.
 
 Known follow-up: public ingredient list/parser paths have been observed returning draft catalogue entries. Filter draft_unreviewed entries from public search/parser suggestions until reviewed.
+
+## Current recipe-photo pilot checkpoint — 2026-12-14
+
+- The owner ran `npm install` and `npm run build` locally; Vite build passed and npm reported 0 vulnerabilities.
+- Local untracked assets currently include WebP 480/960 variants for `rec_brik_thon`, `rec_ojja_simple`, and `rec_makrouna_harissa_ton`, plus `credits.json`. Do not delete these. They still need to be committed to GitHub.
+- Production D1 read-only checks confirmed existing image columns `image_reference`, `image_source`, and `image_license`; no schema expansion is necessary.
+- Migration `apps/web/migrations/0010_pilot_recipe_images.sql` is committed on `main` and sets image paths/source/licence for the three pilot recipes. It is not yet applied remotely. Do not apply until the exact image binaries and attribution manifest are committed and paths verified.
+- Current photo sources: Brik — Meriemou, CC BY-SA 4.0, generic Tunisian brik (tuna filling not visually confirmed); Ojja — Una723, CC BY 4.0; Tunisian pasta — KaoutherBed, CC BY-SA 4.0. Attribution manifest must retain author, Commons page, licence URL, and the transformation note (4:3 crop, resize, WebP conversion).
+- No photo is assigned to potato shakshouka yet; do not substitute a mismatched shakshouka image.
+- Next: commit only the six named WebP files and `credits.json`; pull the migration; apply migration 0010 remotely after asset commit; verify D1 rows and production API; then request explicit approval before any Worker deployment.
