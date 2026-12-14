@@ -34,7 +34,7 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MIMES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 HOSTS = {
-    "pixabay": {"images.pixabay.com"},
+    "pixabay": {"images.pixabay.com", "cdn.pixabay.com"},
     "pexels": {"images.pexels.com"},
     "flickr": {"live.staticflickr.com"},
 }
@@ -127,9 +127,15 @@ def fetch_json(url: str, headers: dict[str, str] | None = None):
         return json.loads(response.read(4 * 1024 * 1024))
 
 
+def host_allowed(provider: str, host: str | None) -> bool:
+    if host in HOSTS[provider]:
+        return True
+    return provider == "flickr" and bool(host and re.fullmatch(r"farm[0-9]+\\.staticflickr\\.com", host))
+
+
 def safe_image_url(provider: str, value: str) -> str:
     parsed = urllib.parse.urlparse(value)
-    if parsed.scheme != "https" or parsed.hostname not in HOSTS[provider]:
+    if parsed.scheme != "https" or not host_allowed(provider, parsed.hostname):
         raise ValueError("Image URL is not on the approved HTTPS host for " + provider + ".")
     return value
 
@@ -202,7 +208,7 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
         old = urllib.parse.urlparse(req.full_url)
         new = urllib.parse.urlparse(newurl)
         if (old.scheme != "https" or new.scheme != "https"
-                or old.hostname not in HOSTS[self.provider] or new.hostname not in HOSTS[self.provider]):
+                or not host_allowed(self.provider, old.hostname) or not host_allowed(self.provider, new.hostname)):
             raise urllib.error.HTTPError(newurl, code, "Redirect to an unapproved image host refused.", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -215,7 +221,7 @@ def download_image(url: str, provider: str):
         if response.status != 200:
             raise ValueError("Image download returned HTTP " + str(response.status))
         final_url = urllib.parse.urlparse(response.geturl())
-        if final_url.scheme != "https" or final_url.hostname not in HOSTS[provider]:
+        if final_url.scheme != "https" or not host_allowed(provider, final_url.hostname):
             raise ValueError("Final image host is not approved.")
         content_type = response.headers.get_content_type().lower()
         if content_type not in MIMES:
@@ -295,6 +301,8 @@ def prepare(recipe: str, cid: int, provider: str):
 
 def install(recipe: str, cid: int, provider: str):
     candidate = accepted_candidate(recipe, cid, provider)
+    # Re-check the live provider record again at install time.
+    verify_provider_metadata(candidate, provider)
     destination = stage_folder(recipe, cid, provider)
     record = json.loads((destination / "review.json").read_text(encoding="utf-8"))
     expected = (recipe, cid, provider, str(candidate["provider_file_key"]),
