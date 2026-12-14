@@ -70,3 +70,6 @@ The current product scope in D-013–D-016 supersedes earlier catalogue-size and
 | D-018 | 2026-12-14 | Reuse existing recipe and step image-reference fields before considering schema changes; pilot with five approved Tunisian recipes. | The existing D1 schema already has image reference/source/license fields; avoid unnecessary migrations and keep the $0 architecture. | Active |
 | D-019 | 2026-12-14 | Keep all recipe visuals rights-traceable, optimized, localized with useful alt text, and optional to recipe usability. | Protect content rights, performance, accessibility, and graceful behavior when media is unavailable. | Active |
 
+
+
+| D-020 | 2026-12-14 | Use real dish photographs sourced online for current and future recipes, limited to individually verified openly licensed/public-domain files; keep optimized local copies and full per-file attribution. | Meets the owner's preference while preserving copyright compliance, traceability, performance, and the $0 constraint. | Active |
