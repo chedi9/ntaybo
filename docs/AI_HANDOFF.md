@@ -587,3 +587,9 @@ Step 1 is complete. Next is Step 2: confirm Cloudflare Access account compatibil
 - Dashboard now displays counts, search, filters, and pagination. It uses DOM text nodes for D1 content.
 - `archive_recipes` is explicitly excluded. No migration, candidate search, download, image linkage, or production deployment is part of this step.
 - Next: user must pull and locally verify build, queue counts, filters, search, pagination, and unauthenticated API denial. Only after that proceed to candidate discovery design/implementation.
+
+## Admin image-review workflow update (2026-12-14)
+
+Added migration `0011_recipe_image_review.sql` and protected admin workflow endpoints/UI for the curated `recipes` table only. The workflow persists jobs, Commons candidate metadata, decisions, and append-only events; supports queueing up to 25 missing-image recipes, candidate review, accept/reject, and pause/resume. Wikimedia Commons ImageInfo extmetadata is used for per-file attribution/license metadata. Only CC0/Public domain/CC BY/CC BY-SA allowlisted candidates pass server-side checks.
+
+Acceptance is deliberately not publication: no image is downloaded, optimized, attached, or linked to the recipe. The next implementation step is a separately audited asset-ingestion pipeline with strict host/redirect/byte-signature validation, local optimization, attribution manifest updates, and a final explicit link operation. Migration and all testing remain local-only; no production D1 writes or deploy.
