@@ -185,3 +185,23 @@ Add only when the core product and user feedback justify it:
 - [ ] Deploy only after build success and explicit owner approval.
 
 Implementation commits: 1f83e411, 699af80b. No schema/API changes, D1 writes, or new dependencies.
+---
+
+## Admin recipe image review dashboard — planned (2026-12-14)
+
+<small>Status: direction approved; Step 1 audit not started.</small>
+
+Goal: after recipes are loaded into D1, let the owner run a resumable process that finds real, openly licensed image candidates and requires an explicit decision for every image.
+
+- [ ] Step 1: read-only audit of recipe/image coverage, schema, Worker routes, authentication, static assets, and $0 storage options.
+- [ ] Review audit findings and approve the minimum architecture before implementation.
+- [ ] Add secure admin-only access; the existing Sign in button is not authentication.
+- [ ] Add recipe coverage dashboard and resumable batch/job status.
+- [ ] Search eligible sources and display one candidate with preview and complete rights metadata.
+- [ ] Reject candidate, record rejection, and retrieve the next candidate for that recipe.
+- [ ] Accept exact candidate; validate and download it; optimize local asset; preserve attribution.
+- [ ] Link accepted image to recipe only after successful validation.
+- [ ] Test resume/retry, duplicates, failed downloads, exhausted candidates, and no-image fallback.
+- [ ] Build and QA French/LTR and Arabic/RTL; request separate production approval.
+
+Constraints: strict $0, no AI-generated food photos, no arbitrary search-result downloads or hotlinking, no automatic approval/publication, no paid services/billing activation, and no production D1 writes or deployment without explicit approval. Reuse existing recipe image fields before considering schema changes.
