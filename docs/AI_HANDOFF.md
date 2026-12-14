@@ -687,3 +687,15 @@ Local verification must apply migrations 0011 and 0012 locally, build the web ap
 - Each image provider is isolated. A 403/timeout/other provider error is recorded with its provider name and does not stop other sources. LOC 403 is therefore not a fatal review-job error.
 - The dashboard's Pinterest research button builds a search from the selected recipe and opens Pinterest results in a new tab; no pin URL paste is needed to start research. This is a search-page handoff, not a Pinterest API integration or scraper. Pins remain leads only; locate the original publisher and verify reuse rights.
 - Apply migrations 0011–0013 locally and build before testing. No production migration/deploy or recipe image linking.
+
+
+## Five bilingual local test recipes added — 2026-12-14
+
+Migration `apps/web/migrations/0014_add_five_test_recipes.sql` adds five original Tunisian recipes to the existing `recipes`, `recipe_ingredients`, and `recipe_steps` tables:
+- Lablabi tunisien (`rec_lablabi_test`)
+- Slata mechouia (`rec_slata_mechouia_test`)
+- Couscous tunisien aux légumes (`rec_couscous_legumes_test`)
+- Chorba tunisienne aux lentilles (`rec_chorba_lentilles_test`)
+- Tajine tunisien aux pommes de terre et au thon (`rec_tajine_tunisien_test`)
+
+Each has Arabic/French titles, descriptions, structured ingredient quantities, and three bilingual preparation steps. Ingredient references were checked against migration 0003. They have no image/source claim and no estimated price. Recipe status is `approved` so the local public recipe API and image-review queue can exercise them; the migration is intended for local testing first. Do not apply it to remote D1 or deploy without separate approval. Local verification remains pending.
