@@ -186,7 +186,8 @@ def search(recipe_ids: list[str], extra_queries: list[str] | None) -> None:
                     print(f"Skipping {title}: image validation failed ({exc})", file=sys.stderr)
                     continue
 
-                filename = f"{len(cards) + 1:02d}.image"
+                extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[item["mime"]]
+                filename = f"{len(cards) + 1:02d}.{extension}"
                 (folder / filename).write_bytes(image_bytes)
                 safe = {key: html.escape(str(item.get(key, ""))) for key in
                         ("title", "license", "author", "description", "page", "license_url")}
