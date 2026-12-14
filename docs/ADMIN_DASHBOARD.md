@@ -125,3 +125,25 @@ Required safeguards before reuse:
 5. Present a local preview and attribution summary before any recipe row is changed.
 6. Keep acceptance and image linkage separate. Only a distinct explicit owner action may update `recipes.image_reference`, `image_source`, and `image_license`.
 7. Keep all commands local-only. Do not use `--remote` or deploy without separate approval.
+
+
+## Accepted-candidate asset ingestion tool
+
+The first local-only ingestion utility is `kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py`. It is a separate CLI tool, not yet a dashboard button.
+
+From the repository root:
+
+```bash
+python -m py_compile kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py
+python kitchen-data-factory/scripts/ingest_accepted_recipe_photo.py --help
+```
+
+Workflow:
+1. `prepare REC_ID CANDIDATE_ID` — requires an accepted candidate in local D1, rechecks Commons metadata and license, downloads through a same-host redirect policy, validates bytes and decoded image properties, then stages 480px/960px WebP plus `review.json` outside the public asset directory.
+2. Inspect the staged WebP files and attribution metadata.
+3. `install REC_ID CANDIDATE_ID` — rechecks that the candidate remains accepted and the recipe still has no image, verifies staged hashes, refuses overwrites, and copies the files into `apps/web/public/images/recipes/` while adding `credits.json`. No D1 rows are changed.
+4. `sql REC_ID` — prints a conditional UPDATE statement for human review. It does not execute SQL.
+
+The script's D1 queries explicitly pass `--local`. It does not accept a browser-supplied image URL, does not write image bytes to D1, and does not publish or deploy assets. Pillow is required for image verification and WebP conversion.
+
+**Not yet verified:** run `py_compile`, `--help`, and a controlled test using an accepted local candidate before using this on a real recipe. Do not apply the printed SQL to production or deploy assets without separate approval.
