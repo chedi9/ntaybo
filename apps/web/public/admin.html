@@ -291,9 +291,10 @@
           const title=document.createElement("strong");title.textContent=item.file_title||"Image sans titre";
           const providerName=({wikimedia_commons:"Wikimedia Commons",openverse:"Openverse",library_of_congress:"Library of Congress",pixabay:"Pixabay",pexels:"Pexels",flickr:"Flickr CC",pinterest:"Pinterest"})[item.provider]||item.provider||"Source";
           const meta=document.createElement("small");meta.textContent=providerName+" · "+(item.artist||item.credit||"Auteur non renseigné")+" · "+(item.license_name||item.rights_statement||"Droits à vérifier")+" · "+(Number.isFinite(Number(item.relevance_score))?item.relevance_score+"/100":"");
+          const source=document.createElement("a");source.href=item.file_page_url||"#";source.target="_blank";source.rel="noopener noreferrer";source.textContent="Voir la source · "+providerName;source.style.cssText="display:block;color:#315d3e;font-size:11px;font-weight:750;margin:7px 0;text-decoration:underline";
           const choose=document.createElement("button");choose.type="button";choose.textContent="Examiner cette image";
           choose.addEventListener("click",()=>showCandidate(item));
-          body.append(title,meta,choose);card.append(image,body);grid.append(card);
+          body.append(title,meta,source,choose);card.append(image,body);grid.append(card);
         }
         status.textContent=(data.items||[]).length
           ? (data.total+" candidat(s) en attente · "+(data.items.length)+" affiché(s). Les scores aident au tri, ils ne prouvent pas que le plat est exact.")
