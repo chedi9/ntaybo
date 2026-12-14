@@ -994,6 +994,7 @@ function App() {
           />
         </div>
         <Footer />
+        {showAdminLogin && <AdminLoginDialog lang={lang} onClose={() => setShowAdminLogin(false)} onAuthenticated={() => setAdminAuthenticated(true)} />}
       </main>
     );
   }
@@ -1013,7 +1014,7 @@ function App() {
       <a className="skip-link" href="#content">
         {t.skip}
       </a>
-      <TopBar lang={lang} onToggleLang={toggleLang} />
+      <TopBar lang={lang} onToggleLang={toggleLang} onSignIn={() => setShowAdminLogin(true)} authenticated={adminAuthenticated} />
       <Tabs lang={lang} view={view} onChange={navigateView} />
       <div id="content">
         {view === "archive" ? (
