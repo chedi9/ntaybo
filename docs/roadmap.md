@@ -246,3 +246,15 @@ Constraints: strict $0, no AI-generated food photos, no arbitrary search-result 
 - [ ] Design and implement Wikimedia candidate discovery only after the read-only queue passes local verification.
 
 No production deployment, production D1 write, image download, or image linkage is included in Step 2.
+
+## Admin recipe-image review — current phase
+
+- [x] Read-only curated `recipes` queue.
+- [x] Durable review jobs, candidate records, and append-only decision history (migration 0011).
+- [x] Protected Wikimedia Commons candidate discovery with per-file license metadata.
+- [x] Explicit accept/reject and pause/resume controls.
+- [ ] Local migration/build/browser verification by the owner.
+- [ ] Separate asset-ingestion stage: download only an accepted candidate, validate redirects/host/content type/file signature/size/dimensions, optimize local WebP variants, update attribution manifest, then request a separate explicit image-link action.
+- [ ] Production rate limiting/security review, production migration and deployment only after explicit approval.
+
+Accepted candidates are not yet downloaded or linked. The review workflow currently changes only its own ledger tables; it does not change recipe image fields.
