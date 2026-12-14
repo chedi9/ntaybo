@@ -601,3 +601,12 @@ Step 1 is complete. No application code, D1 schema/data, Access configuration, R
 - Updated `docs/ADMIN_DASHBOARD.md` with API behavior and local test checklist.
 
 Not yet verified by the owner: local build, queue counts, filters/search/pagination, and unauthenticated API denial. No production deployment or D1 writes were performed.
+
+## 2026-12-14 — Persistent Wikimedia candidate review
+
+- Added local migration `0011_recipe_image_review.sql` for review jobs, candidate metadata, and append-only event history.
+- Added session-protected endpoints to queue selected missing-image recipes, search Commons candidates, record explicit accept/reject decisions, inspect job counts/history, and pause/resume.
+- Added dashboard controls for selected recipes and one-at-a-time candidate review.
+- Commons candidates are restricted to known CC0/Public domain/CC BY/CC BY-SA licenses, HTTPS Wikimedia upload URLs, supported raster MIME types, minimum dimensions, and a 20 MB source ceiling.
+- Acceptance does not download or link an image. No production D1 migration or deployment performed.
+- Pending local verification: apply migration 0011 with `--local`, build, then exercise start/search/reject/accept/pause/resume and verify no recipe image fields change.
