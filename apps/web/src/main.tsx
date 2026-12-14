@@ -223,7 +223,7 @@ function formatIngredientUnit(quantity: number, unit: string, lang: Lang): strin
   return localized ? localized[lang] : unit;
 }
 
-function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }) {
+function TopBar({ lang, onToggleLang, onSignIn, authenticated }: { lang: Lang; onToggleLang: () => void; onSignIn: () => void; authenticated: boolean }) {
   const t = COPY[lang];
   return (
     <header className="topbar">
@@ -242,8 +242,8 @@ function TopBar({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }
           <Icon name="globe" />
           {t.langSwitch}
         </button>
-        <button type="button" className="btn btn-secondary btn-sm">
-          {t.signIn}
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onSignIn}>
+          {authenticated ? (lang === "ar" ? "لوحة الإدارة" : "Administration") : t.signIn}
         </button>
       </div>
     </header>
@@ -669,6 +669,59 @@ function CookingMode({
   );
 }
 
+
+function AdminLoginDialog({ lang, onClose, onAuthenticated }: { lang: Lang; onClose: () => void; onAuthenticated: () => void }) {
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const copy = lang === "ar"
+    ? { title: "دخول الإدارة", label: "كلمة المرور", submit: "دخول", cancel: "إلغاء", failed: "تعذّر تسجيل الدخول. تحقّق من كلمة المرور وحاول مجدداً." }
+    : { title: "Accès administrateur", label: "Mot de passe", submit: "Se connecter", cancel: "Annuler", failed: "Connexion impossible. Vérifie le mot de passe et réessaie." };
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!password || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/v1/admin/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!response.ok) throw new Error("Login failed");
+      const result = await response.json() as { authenticated?: boolean };
+      if (!result.authenticated) throw new Error("Login failed");
+      onAuthenticated();
+      onClose();
+    } catch {
+      setError(copy.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-login-title" dir={lang === "ar" ? "rtl" : "ltr"}>
+        <button type="button" className="admin-dialog-close" onClick={onClose} aria-label={copy.cancel}>×</button>
+        <p className="eyebrow">Ntaybo</p>
+        <h2 id="admin-login-title">{copy.title}</h2>
+        <form onSubmit={submit}>
+          <label className="field-label" htmlFor="admin-password">{copy.label}</label>
+          <input id="admin-password" className="input" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required autoFocus />
+          {error && <p className="admin-login-error" role="alert">{error}</p>}
+          <div className="admin-dialog-actions">
+            <button type="button" className="btn btn-text" onClick={onClose}>{copy.cancel}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy || !password}>{busy ? "…" : copy.submit}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 function App() {
   const initialRoute = parseHash(typeof window !== "undefined" ? window.location.hash : "");
   const [lang, setLang] = useState<Lang>("fr");
@@ -689,8 +742,19 @@ function App() {
   const [cooking, setCooking] = useState(initialRoute.cooking);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   const t = COPY[lang];
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/admin/session", { credentials: "same-origin" })
+      .then((response) => response.ok ? response.json() : { authenticated: false })
+      .then((data: { authenticated?: boolean }) => { if (active) setAdminAuthenticated(Boolean(data.authenticated)); })
+      .catch(() => { if (active) setAdminAuthenticated(false); });
+    return () => { active = false; };
+  }, []);
   const detailIdRef = useRef<string | null>(null);
   detailIdRef.current = detail?.id ?? null;
   const recipeErrorRef = useRef(t.recipeError);
@@ -914,7 +978,7 @@ function App() {
         <a className="skip-link" href="#content">
           {t.skip}
         </a>
-        <TopBar lang={lang} onToggleLang={toggleLang} />
+        <TopBar lang={lang} onToggleLang={toggleLang} onSignIn={() => setShowAdminLogin(true)} authenticated={adminAuthenticated} />
         <div id="content">
           <RecipeDetailView
             recipe={detail}
@@ -1237,6 +1301,7 @@ function App() {
         )}
       </div>
       <Footer />
+      {showAdminLogin && <AdminLoginDialog lang={lang} onClose={() => setShowAdminLogin(false)} onAuthenticated={() => setAdminAuthenticated(true)} />}
     </main>
   );
 }
