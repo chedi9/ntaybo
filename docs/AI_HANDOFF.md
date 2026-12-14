@@ -33,6 +33,20 @@
 4. Add visual cards and detail page on local development; build and manually test French and Arabic.
 5. Only after review, separately seek approval for production deployment or any live D1 write.
 
+
+
+### Owner decision — internet-sourced recipe photography (2026-12-14)
+
+- The owner prefers real photographs sourced from the internet for the current recipes and all future dishes; do not ask the owner to photograph dishes and do not substitute AI-generated food images.
+- Source only individually verified openly licensed/public-domain files. Wikimedia Commons is the initial source, not an automatic guarantee that every result is reusable.
+- Inspect the exact file page, license, license URL, author/credit, and whether the photograph actually depicts the Ntaybo recipe. Reject non-commercial, no-derivatives, unclear, missing, or unsupported licensing/attribution.
+- Store optimized local WebP copies; do not hotlink source thumbnails. Preserve exact source-page URL, author/credit, license name and license URL, source file title, and transformations in `apps/web/public/images/recipes/credits.json`.
+- New tool: `kitchen-data-factory/scripts/source_recipe_photos.py`. It searches Commons, creates a local HTML review page, downloads a manually selected exact file, optimizes 480px/960px WebP variants, records attribution, and prints (never executes) SQL. Search candidates are not approved assets.
+- The tool is deliberately conservative: allowlist CC0, public-domain marks, CC BY and CC BY-SA variants; require a source page and license URL; require an author for attribution licenses; validate downloaded image bytes; reject unsupported formats and undersized originals. Re-check the actual Commons page before selecting.
+- Initial photo scope is the four currently verified approved Tunisian recipes: `rec_brik_thon`, `rec_ojja_simple`, `rec_makrouna_harissa_ton`, and `rec_shakshouka_potato`. The fifth pilot recipe is not yet approved; do not use the Mediterranean omelette to pad the Tunisian set.
+- Ingredient photos can be added in a separate pass after dish photos; keep a distinct manifest and source/license record for every ingredient image.
+- No photo assets have yet been selected, downloaded, committed, or written to D1. No migration, live D1 write, or deployment is authorized by this decision.
+
 ## Visual recipe experience — current direction (2026-12-14)
 
 The owner selected a **mixed visual direction**, starting with recipe discovery and recipe detail pages:
