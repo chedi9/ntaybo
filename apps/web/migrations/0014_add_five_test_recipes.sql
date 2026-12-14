@@ -53,89 +53,57 @@ INSERT OR IGNORE INTO recipes (
   'Ntaybo — recette originale de test', NULL, 'approved'
 );
 
--- Lablabi
-INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order)
-SELECT 'rec_lablabi_test', v.ingredient_id, v.quantity, v.unit, v.optional, v.sort_order FROM (
-  SELECT 'ing_chickpeas' ingredient_id, 300 quantity, 'g' unit, 0 optional, 1 sort_order UNION ALL
-  SELECT 'ing_bread', 2, 'piece', 0, 2 UNION ALL
-  SELECT 'ing_garlic', 3, 'clove', 0, 3 UNION ALL
-  SELECT 'ing_harissa', 1, 'tbsp', 0, 4 UNION ALL
-  SELECT 'ing_cumin', 1, 'tsp', 0, 5 UNION ALL
-  SELECT 'ing_olive_oil', 2, 'tbsp', 0, 6 UNION ALL
-  SELECT 'ing_lemon', 1, 'piece', 0, 7 UNION ALL
-  SELECT 'ing_salt', 1, 'tsp', 0, 8 UNION ALL
-  SELECT 'ing_water', 1000, 'ml', 0, 9
-) v WHERE NOT EXISTS (
-  SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id='rec_lablabi_test' AND ri.ingredient_id=v.ingredient_id
-);
-
--- Slata mechouia
-INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order)
-SELECT 'rec_slata_mechouia_test', v.ingredient_id, v.quantity, v.unit, v.optional, v.sort_order FROM (
-  SELECT 'ing_tomato' ingredient_id, 3 quantity, 'piece' unit, 0 optional, 1 sort_order UNION ALL
-  SELECT 'ing_pepper', 3, 'piece', 0, 2 UNION ALL
-  SELECT 'ing_onion', 1, 'piece', 0, 3 UNION ALL
-  SELECT 'ing_garlic', 2, 'clove', 0, 4 UNION ALL
-  SELECT 'ing_olive_oil', 2, 'tbsp', 0, 5 UNION ALL
-  SELECT 'ing_lemon', 1, 'piece', 0, 6 UNION ALL
-  SELECT 'ing_tuna', 100, 'g', 1, 7 UNION ALL
-  SELECT 'ing_egg', 2, 'piece', 1, 8 UNION ALL
-  SELECT 'ing_salt', 1, 'tsp', 0, 9
-) v WHERE NOT EXISTS (
-  SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id='rec_slata_mechouia_test' AND ri.ingredient_id=v.ingredient_id
-);
-
--- Tunisian vegetable couscous
-INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order)
-SELECT 'rec_couscous_legumes_test', v.ingredient_id, v.quantity, v.unit, v.optional, v.sort_order FROM (
-  SELECT 'ing_couscous' ingredient_id, 350 quantity, 'g' unit, 0 optional, 1 sort_order UNION ALL
-  SELECT 'ing_chickpeas', 150, 'g', 0, 2 UNION ALL
-  SELECT 'ing_carrot', 2, 'piece', 0, 3 UNION ALL
-  SELECT 'ing_turnip', 2, 'piece', 0, 4 UNION ALL
-  SELECT 'ing_potato', 2, 'piece', 0, 5 UNION ALL
-  SELECT 'ing_onion', 1, 'piece', 0, 6 UNION ALL
-  SELECT 'ing_tomato_paste', 2, 'tbsp', 0, 7 UNION ALL
-  SELECT 'ing_harissa', 1, 'tbsp', 0, 8 UNION ALL
-  SELECT 'ing_olive_oil', 2, 'tbsp', 0, 9 UNION ALL
-  SELECT 'ing_coriander', 1, 'tsp', 0, 10 UNION ALL
-  SELECT 'ing_salt', 1, 'tsp', 0, 11 UNION ALL
-  SELECT 'ing_water', 900, 'ml', 0, 12
-) v WHERE NOT EXISTS (
-  SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id='rec_couscous_legumes_test' AND ri.ingredient_id=v.ingredient_id
-);
-
--- Lentil chorba
-INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order)
-SELECT 'rec_chorba_lentilles_test', v.ingredient_id, v.quantity, v.unit, v.optional, v.sort_order FROM (
-  SELECT 'ing_lentils' ingredient_id, 250 quantity, 'g' unit, 0 optional, 1 sort_order UNION ALL
-  SELECT 'ing_onion', 1, 'piece', 0, 2 UNION ALL
-  SELECT 'ing_garlic', 2, 'clove', 0, 3 UNION ALL
-  SELECT 'ing_tomato_paste', 2, 'tbsp', 0, 4 UNION ALL
-  SELECT 'ing_celery', 1, 'piece', 0, 5 UNION ALL
-  SELECT 'ing_harissa', 1, 'tbsp', 0, 6 UNION ALL
-  SELECT 'ing_cumin', 1, 'tsp', 0, 7 UNION ALL
-  SELECT 'ing_caraway', 0.5, 'tsp', 0, 8 UNION ALL
-  SELECT 'ing_olive_oil', 2, 'tbsp', 0, 9 UNION ALL
-  SELECT 'ing_salt', 1, 'tsp', 0, 10 UNION ALL
-  SELECT 'ing_water', 1200, 'ml', 0, 11
-) v WHERE NOT EXISTS (
-  SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id='rec_chorba_lentilles_test' AND ri.ingredient_id=v.ingredient_id
-);
-
--- Tunisian tajine
-INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order)
-SELECT 'rec_tajine_tunisien_test', v.ingredient_id, v.quantity, v.unit, v.optional, v.sort_order FROM (
-  SELECT 'ing_egg' ingredient_id, 6 quantity, 'piece' unit, 0 optional, 1 sort_order UNION ALL
-  SELECT 'ing_potato', 2, 'piece', 0, 2 UNION ALL
-  SELECT 'ing_tuna', 150, 'g', 0, 3 UNION ALL
-  SELECT 'ing_parsley', 0.5, 'bunch', 0, 4 UNION ALL
-  SELECT 'ing_onion', 1, 'piece', 0, 5 UNION ALL
-  SELECT 'ing_black_pepper', 0.5, 'tsp', 0, 6 UNION ALL
-  SELECT 'ing_olive_oil', 1, 'tbsp', 0, 7 UNION ALL
-  SELECT 'ing_salt', 0.5, 'tsp', 0, 8
-) v WHERE NOT EXISTS (
-  SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id='rec_tajine_tunisien_test' AND ri.ingredient_id=v.ingredient_id
-);
+-- Ingredient rows use one multi-row VALUES statement (no compound SELECT limit).
+INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, is_optional, sort_order) VALUES
+('rec_lablabi_test', 'ing_chickpeas', 300, 'g', 0, 1),
+('rec_lablabi_test', 'ing_bread', 2, 'piece', 0, 2),
+('rec_lablabi_test', 'ing_garlic', 3, 'clove', 0, 3),
+('rec_lablabi_test', 'ing_harissa', 1, 'tbsp', 0, 4),
+('rec_lablabi_test', 'ing_cumin', 1, 'tsp', 0, 5),
+('rec_lablabi_test', 'ing_olive_oil', 2, 'tbsp', 0, 6),
+('rec_lablabi_test', 'ing_lemon', 1, 'piece', 0, 7),
+('rec_lablabi_test', 'ing_salt', 1, 'tsp', 0, 8),
+('rec_lablabi_test', 'ing_water', 1000, 'ml', 0, 9),
+('rec_slata_mechouia_test', 'ing_tomato', 3, 'piece', 0, 1),
+('rec_slata_mechouia_test', 'ing_pepper', 3, 'piece', 0, 2),
+('rec_slata_mechouia_test', 'ing_onion', 1, 'piece', 0, 3),
+('rec_slata_mechouia_test', 'ing_garlic', 2, 'clove', 0, 4),
+('rec_slata_mechouia_test', 'ing_olive_oil', 2, 'tbsp', 0, 5),
+('rec_slata_mechouia_test', 'ing_lemon', 1, 'piece', 0, 6),
+('rec_slata_mechouia_test', 'ing_tuna', 100, 'g', 1, 7),
+('rec_slata_mechouia_test', 'ing_egg', 2, 'piece', 1, 8),
+('rec_slata_mechouia_test', 'ing_salt', 1, 'tsp', 0, 9),
+('rec_couscous_legumes_test', 'ing_couscous', 350, 'g', 0, 1),
+('rec_couscous_legumes_test', 'ing_chickpeas', 150, 'g', 0, 2),
+('rec_couscous_legumes_test', 'ing_carrot', 2, 'piece', 0, 3),
+('rec_couscous_legumes_test', 'ing_turnip', 2, 'piece', 0, 4),
+('rec_couscous_legumes_test', 'ing_potato', 2, 'piece', 0, 5),
+('rec_couscous_legumes_test', 'ing_onion', 1, 'piece', 0, 6),
+('rec_couscous_legumes_test', 'ing_tomato_paste', 2, 'tbsp', 0, 7),
+('rec_couscous_legumes_test', 'ing_harissa', 1, 'tbsp', 0, 8),
+('rec_couscous_legumes_test', 'ing_olive_oil', 2, 'tbsp', 0, 9),
+('rec_couscous_legumes_test', 'ing_coriander', 1, 'tsp', 0, 10),
+('rec_couscous_legumes_test', 'ing_salt', 1, 'tsp', 0, 11),
+('rec_couscous_legumes_test', 'ing_water', 900, 'ml', 0, 12),
+('rec_chorba_lentilles_test', 'ing_lentils', 250, 'g', 0, 1),
+('rec_chorba_lentilles_test', 'ing_onion', 1, 'piece', 0, 2),
+('rec_chorba_lentilles_test', 'ing_garlic', 2, 'clove', 0, 3),
+('rec_chorba_lentilles_test', 'ing_tomato_paste', 2, 'tbsp', 0, 4),
+('rec_chorba_lentilles_test', 'ing_celery', 1, 'piece', 0, 5),
+('rec_chorba_lentilles_test', 'ing_harissa', 1, 'tbsp', 0, 6),
+('rec_chorba_lentilles_test', 'ing_cumin', 1, 'tsp', 0, 7),
+('rec_chorba_lentilles_test', 'ing_caraway', 0.5, 'tsp', 0, 8),
+('rec_chorba_lentilles_test', 'ing_olive_oil', 2, 'tbsp', 0, 9),
+('rec_chorba_lentilles_test', 'ing_salt', 1, 'tsp', 0, 10),
+('rec_chorba_lentilles_test', 'ing_water', 1200, 'ml', 0, 11),
+('rec_tajine_tunisien_test', 'ing_egg', 6, 'piece', 0, 1),
+('rec_tajine_tunisien_test', 'ing_potato', 2, 'piece', 0, 2),
+('rec_tajine_tunisien_test', 'ing_tuna', 150, 'g', 0, 3),
+('rec_tajine_tunisien_test', 'ing_parsley', 0.5, 'bunch', 0, 4),
+('rec_tajine_tunisien_test', 'ing_onion', 1, 'piece', 0, 5),
+('rec_tajine_tunisien_test', 'ing_black_pepper', 0.5, 'tsp', 0, 6),
+('rec_tajine_tunisien_test', 'ing_olive_oil', 1, 'tbsp', 0, 7),
+('rec_tajine_tunisien_test', 'ing_salt', 0.5, 'tsp', 0, 8);
 
 INSERT OR IGNORE INTO recipe_steps (recipe_id, step_number, instruction_ar, instruction_fr, duration_minutes) VALUES
 ('rec_lablabi_test', 1, 'إذا استُعمل الحمص الجاف، يُنقع ليلة كاملة ثم يُطهى حتى يطرى. يمكن استعمال الحمص المطبوخ لتقصير الوقت.', 'Si vous utilisez des pois chiches secs, faites-les tremper toute une nuit puis cuire jusqu’à ce qu’ils soient tendres. Des pois chiches déjà cuits permettent de gagner du temps.', 25),
