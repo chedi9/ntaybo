@@ -1021,3 +1021,52 @@ The owner prefers real photographs sourced from the internet for current and fut
 - Image assets are optimized and do not cause large startup downloads.
 - Written ingredients and instructions remain complete and usable without images.
 - The five-recipe pilot passes local build and manual bilingual QA before any production release.
+## 26. Admin Recipe Image Review Dashboard
+
+### 26.1 Purpose
+
+After recipe records are imported into D1, an authorized administrator can run a resumable workflow to find, review, and attach real photographs to recipes. The administrator—not the search system—makes every image decision.
+
+### 26.2 Workflow
+
+1. Query recipes that have no approved image, with filters/batches and coverage totals.
+2. Start or resume a candidate-search job.
+3. Present one candidate at a time with preview, recipe context, exact source/file page, author/credit, license name and URL, and file metadata.
+4. On rejection, persist the rejection and request another eligible candidate for that same recipe.
+5. On acceptance, bind approval to the exact candidate revision/file, download it, validate bytes/type/dimensions/size, optimize local delivery variants, record full attribution, and link the resulting asset to the recipe.
+6. Preserve job state and decision history across sessions. Allow pause/resume and safe retry after failures.
+7. If no acceptable candidate remains, leave the recipe without an image and show that state; do not substitute an unrelated image.
+
+### 26.3 Rights and content policy
+
+- Search Wikimedia Commons initially; other sources require separate evaluation.
+- Allow only individually verified public-domain/CC0, CC BY, or CC BY-SA licenses compatible with the intended use and transformations.
+- Reject NC, ND, missing/unclear rights, unsupported licenses, missing required author attribution, and images that do not actually depict the relevant recipe.
+- Search-result snippets and filenames are not proof of rights or subject accuracy.
+- Store the exact source page, file title, author/credit, license name and URL, and transformation record.
+- Use local optimized copies; never hotlink source thumbnails. No AI-generated food photographs.
+- Image absence must not block recipe browsing, publication, or cooking.
+
+### 26.4 Security, storage, and architecture
+
+- Retain React + TypeScript + Vite, Cloudflare Worker, and D1 unless the audit demonstrates a need to change.
+- Admin dashboard and all administrative endpoints require real authentication and authorization. The current decorative Sign in button does not provide security.
+- Restrict remote source hosts; validate URL, redirects, content type, file signature, dimensions, and size. Prevent SSRF and arbitrary remote fetches. Treat external metadata as untrusted content.
+- Do not store image binaries in D1. Evaluate existing static asset delivery for the pilot and a genuinely no-cost object-storage option for scale; do not enable billing or accept unbounded overage exposure.
+- Reuse `recipes.image_reference`, `recipes.image_source`, and `recipes.image_license` where possible. Add minimal queue metadata only after schema and workflow audit.
+- Strict $0 policy applies. No paid API, storage, subscription, domain, or billing activation.
+
+### 26.5 Acceptance criteria
+
+- No candidate is linked or made public before explicit owner acceptance.
+- Rejecting a candidate persists the decision and presents a different eligible candidate for the same recipe.
+- Accepting applies only to the exact reviewed candidate and only after download validation succeeds.
+- Jobs are resumable; repeated actions do not duplicate assets or lose decisions.
+- Complete rights metadata is retained and inspectable.
+- Invalid, unsafe, oversized, unsupported, or irrelevant images are rejected safely.
+- Arabic RTL and French LTR work throughout the admin experience.
+- Recipes without accepted images continue to work normally.
+
+### 26.6 Delivery phases
+
+Implementation begins with a read-only audit of recipe coverage, existing image fields, Worker routing, admin-authentication options, asset limits, and no-cost storage. Findings must be reviewed before coding. No production D1 writes or deployment are implied by this specification.
