@@ -93,13 +93,14 @@
         <p class="eyebrow">Validation manuelle</p>
         <h3 style="margin:0 0 8px">Candidat courant</h3>
         <p class="queue-status" id="candidate-status">Sélectionnez un lot pour examiner un candidat.</p>
+        <button id="job-pause" type="button" disabled>Pause / reprise</button>
         <div id="candidate-content" hidden>
           <img class="candidate-preview" id="candidate-image" alt="Aperçu du candidat Wikimedia">
           <div class="candidate-meta" id="candidate-meta"></div>
           <div class="candidate-actions">
             <button class="accept" id="candidate-accept" type="button">Accepter ce candidat</button>
             <button class="reject" id="candidate-reject" type="button">Rejeter et afficher le suivant</button>
-            <button id="job-pause" type="button">Mettre en pause</button>
+            
           </div>
         </div>
         <h4 style="margin:22px 0 8px">Historique récent</h4>
@@ -173,6 +174,7 @@
 
     async function openReviewJob(recipeId){
       activeReviewRecipe=recipeId;activeCandidate=null;
+      document.getElementById("job-pause").disabled=false;
       document.getElementById("candidate-content").hidden=true;
       document.getElementById("candidate-status").textContent="Recherche et chargement des candidats…";
       try{
