@@ -1,4 +1,54 @@
-# Ntaybo AI Handoff
+# Ntaybo — Current Owner Direction (2026-12-14)
+
+> **This section is authoritative and supersedes conflicting older launch plans below.** Older checkpoints are retained as history, not as current instructions.
+
+## Current mission
+
+Build Ntaybo as a Tunisian cooking platform first: a polished, useful Arabic/French menu and a trustworthy starter catalogue of Tunisian recipes. Do not make a huge international archive or a 2,000-recipe launch set a prerequisite.
+
+## MVP scope
+
+1. Tunisian recipes only in the first public catalogue.
+2. Target approximately 1,000 distinct recipes over time, produced in separate, manageable ChatGPT-assisted batches. The number is a long-term content target, not a launch gate.
+3. Start with a smaller reviewed set and publish when it is useful and coherent. Never pad the catalogue with duplicates, fabricated recipes, invented regional provenance, or unsupported claims.
+4. Arabic and French from the beginning, with correct RTL/LTR behavior.
+5. Prioritize the menu and core experience: home/discovery, recipe search, categories, recipe details with complete instructions, favorites, and clear empty/loading/error states.
+6. Keep ingredient-based discovery if the existing implementation is stable, but do not let a perfect ingredient catalogue or matcher block recipe browsing and cooking.
+7. Defer advanced meal planning, shopping lists, budgeting, international cuisines, photo recognition, large-scale archive imports, and additional database domains until a real need is established.
+
+## Recipe generation and editorial policy
+
+- Generate content in separate, bounded outputs/batches (recommended 25–50 records per batch), then validate and review each batch before importing.
+- Use a versioned structured format compatible with the existing recipe model wherever possible. Required fields should include a stable ID, Arabic and French names, description, category, ingredients with quantities/units, ordered preparation steps, prep/cook time where known, servings, difficulty, and source/provenance or an explicit original-content designation.
+- Include regional attribution only when supported. Record variants as variants rather than silently treating them as separate canonical dishes.
+- Detect exact and near-duplicates across batches. Do not invent citations, source URLs, contributors, licenses, nutrition facts, cooking times, or health claims.
+- Human review is required before publication. Machine-generated content is draft content until checked for culinary plausibility, quantities, safety, language quality, and completeness.
+- Allergen data must be treated conservatively. Never describe a recipe as allergen-free based only on missing metadata or translation/matching results.
+- Images and video are optional. Do not block recipe publication on media assets; use only assets with suitable rights and attribution.
+
+## Data and engineering rules
+
+- Inspect and reuse the current schema, API, and UI before proposing migrations or redesigns.
+- Do not build additional tables pre-emptively. Add schema only when a specific MVP feature requires it and document why.
+- Preserve the Open Recipe Archive, translation outputs, importer, and data-quality work. Mark them deferred; do not delete or overwrite them as part of this scope change.
+- No archive-wide translation, archive import, bulk migration, live D1 mutation, or production deployment is authorized by this vision update.
+- Work on main only unless the owner explicitly changes that preference. Preserve unrelated/untracked local work; never use git add .
+- Strict $0 rule remains active. No paid APIs, subscriptions, billing activation, paid hosting, or domains without explicit owner approval.
+
+## Immediate sequence
+
+1. Reconcile the current menu and navigation with the Tunisian-only MVP.
+2. Inspect the existing recipe schema and identify the minimum viable content contract; avoid schema redesign unless necessary.
+3. Define and validate one small recipe batch end-to-end.
+4. Generate subsequent batches, deduplicate globally, review, and import incrementally.
+5. Complete the bilingual recipe browsing and detail experience.
+6. Run local validation/build/tests before considering any production release. Deployment and live D1 changes require separate explicit approval.
+
+## Current status note
+
+The previous 2,000-recipe Wikibooks plan, Korean/Asian/global launch target, and 54,843-record archive are historical/deferred workstreams. Their prior scripts and outputs may be preserved, but they are not the current MVP plan. Do not run their publication scripts as the next action.
+
+---
 
 ## Latest session checkpoint — 2026-12-13 — 2,000 complete recipe launch
 
