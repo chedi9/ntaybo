@@ -494,3 +494,31 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 - Added migration `0010_pilot_recipe_images.sql` to populate those existing fields for Brik, Ojja, and Makrouna. It has been committed to `main` but has NOT been applied to production. Apply only after the corresponding image binaries and attribution manifest are committed and verified.
 - Verified Commons source records: Brik by Meriemou (CC BY-SA 4.0), Ojja by Una723 (CC BY 4.0), and Tunisian pasta by KaoutherBed (CC BY-SA 4.0). Brik photograph is a generic Tunisian brik and does not verify the tuna filling; use descriptive alt text that does not claim the filling is visible. Pasta photograph is categorized as Tunisian pasta but does not confirm this exact tuna/harissa variation.
 - No deployment occurred. Worker deployment remains separately gated by explicit owner approval.
+
+
+## 2026-12-14 — Recipe-photo pilot deployed; v0.2 experience phase started
+
+### Completed
+
+- Owner confirmed all seven recipe-photo assets are tracked in Git: six optimized WebP variants and `apps/web/public/images/recipes/credits.json`.
+- Production D1 migration `0010_pilot_recipe_images.sql` was applied successfully. It assigns verified image paths, source pages, and licenses to `rec_brik_thon`, `rec_ojja_simple`, and `rec_makrouna_harissa_ton`; `rec_shakshouka_potato` intentionally remains without an image.
+- Production recipe-list and Brik-detail API responses returned the expected image metadata and localized ingredient names.
+- Owner explicitly authorized production deployment. `npm run deploy` completed successfully from `apps/web`; Cloudflare uploaded 10 new/modified static assets, including all recipe images and the attribution manifest.
+- Deployed Worker: `ntaybo-web`; version `d85300b6-d8cd-4d62-93da-ef79bb5eb2d8`; production URL `https://ntaybo-web.awichichedi9.workers.dev`.
+- Production build passed with Vite 8.4.1 (24 modules transformed).
+
+### Verification still required
+
+- Before deployment, the image URL returned `200 text/html`, which was the SPA fallback and not a valid image. The deployment output confirms the files were uploaded, but post-deploy image content-type/byte verification has not yet been supplied.
+- Verify all three `*-960.webp` URLs return `200` with `content-type: image/webp`; download one and confirm its file signature.
+- Manually inspect recipe cards and detail pages in French and Arabic at desktop and mobile widths, including the missing-photo fallback for potato shakshouka.
+- Do not claim the visual/browser QA is complete until those checks pass.
+
+### Next milestone — v0.2 recipe experience
+
+1. Finish post-deploy image and bilingual responsive verification.
+2. Audit the five current recipe cards/detail pages for hierarchy, image behavior, metadata density, ingredient labels/units, and instruction readability.
+3. Fix the highest-impact recipe-quality/localization issues without changing architecture or adding paid dependencies.
+4. Then improve ingredient-based discovery and only afterward revisit planner enhancements.
+
+No new D1 schema, paid service, or additional production write was introduced in this step.
