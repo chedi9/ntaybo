@@ -584,3 +584,26 @@ dialog.sheet::backdrop { background: rgb(38 53 45 / 0.55); }
   .ingredient-list .tag-optional { grid-column: 2; justify-self: start; }
   .card-heading-row { align-items: flex-start; }
 }
+
+
+/* ---------- Admin authentication dialog -------------------------------- */
+.admin-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 20px; background: rgb(30 40 34 / .62);
+}
+.admin-dialog {
+  position: relative; width: min(440px, 100%); padding: var(--s-6);
+  border: 1px solid var(--line); border-radius: var(--r-xl);
+  background: var(--cream); box-shadow: var(--shadow-md);
+}
+.admin-dialog h2 { margin-block: var(--s-2) var(--s-5); font-size: 1.65rem; }
+.admin-dialog form { display: grid; gap: var(--s-3); }
+.admin-dialog .input { width: 100%; min-height: var(--tap); }
+.admin-dialog-close {
+  position: absolute; inset-block-start: 12px; inset-inline-end: 12px;
+  width: 40px; height: 40px; border: 1px solid var(--line-strong);
+  border-radius: 50%; background: var(--white); color: var(--olive);
+  font: inherit; font-size: 1.5rem; cursor: pointer;
+}
+.admin-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--s-2); margin-block-start: var(--s-2); }
+.admin-login-error { color: var(--error-ink); font-weight: 700; }
