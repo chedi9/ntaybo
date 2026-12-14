@@ -36,6 +36,9 @@ interface RecipeRow {
   default_servings: number;
   estimated_cost_tnd: number | null;
   cost_note: string | null;
+  image_reference: string | null;
+  image_source: string | null;
+  image_license: string | null;
   source_name: string;
   review_status: string;
 }
@@ -47,6 +50,8 @@ interface RecipeIngredientRow {
   unit: string | null;
   is_optional: number;
   sort_order: number;
+  name_ar?: string | null;
+  name_fr?: string | null;
 }
 
 interface RecipeStepRow {
@@ -55,6 +60,7 @@ interface RecipeStepRow {
   instruction_ar: string;
   instruction_fr: string;
   duration_minutes: number | null;
+  image_reference: string | null;
 }
 
 interface RecipeCategoryRow {
@@ -327,7 +333,7 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
     env.DB.prepare("SELECT ingredient_id, allergen_id FROM ingredient_allergens").all<IngredientAllergenRow>(),
     env.DB.prepare(
       "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, " +
-        "origin_country, prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+        "origin_country, prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, image_reference, image_source, image_license, source_name, review_status " +
         "FROM recipes WHERE review_status = 'approved'",
     ).all<RecipeRow>(),
     env.DB.prepare(
@@ -367,6 +373,9 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
     total_minutes: number;
     default_servings: number;
     estimated_cost_tnd: number | null;
+    image_reference: string | null;
+    image_source: string | null;
+    image_license: string | null;
     allergens: string[];
     coverage: number;
     missing_ingredients: Array<{ ingredient_id: string; name_ar: string; name_fr: string }>;
@@ -426,6 +435,9 @@ async function handleMatchRecipes(request: Request, env: Env): Promise<Response>
       total_minutes: totalMinutes,
       default_servings: recipe.default_servings,
       estimated_cost_tnd: recipe.estimated_cost_tnd,
+      image_reference: recipe.image_reference,
+      image_source: recipe.image_source,
+      image_license: recipe.image_license,
       allergens: [...recipeAllergens].sort(),
       coverage,
       missing_ingredients: missing,
@@ -524,7 +536,7 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
 
   const recipe = await env.DB.prepare(
     "SELECT id, slug, title_ar, title_fr, description_ar, description_fr, cuisine, difficulty, origin_country, " +
-      "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, source_name, review_status " +
+      "prep_minutes, cook_minutes, default_servings, estimated_cost_tnd, cost_note, image_reference, image_source, image_license, source_name, review_status " +
       "FROM recipes WHERE id = ? AND review_status = 'approved'",
   )
     .bind(trimmedId)
@@ -541,12 +553,14 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
     { results: videos },
   ] = await Promise.all([
     env.DB.prepare(
-      "SELECT DISTINCT ingredient_id, quantity, unit, is_optional, sort_order FROM recipe_ingredients WHERE recipe_id = ? ORDER BY sort_order ASC",
+      "SELECT DISTINCT ri.ingredient_id, ri.quantity, ri.unit, ri.is_optional, ri.sort_order, i.name_ar, i.name_fr " +
+        "FROM recipe_ingredients ri LEFT JOIN ingredients i ON i.id = ri.ingredient_id " +
+        "WHERE ri.recipe_id = ? ORDER BY ri.sort_order ASC",
     )
       .bind(trimmedId)
       .all<RecipeIngredientRow>(),
     env.DB.prepare(
-      "SELECT step_number, instruction_ar, instruction_fr, duration_minutes FROM recipe_steps WHERE recipe_id = ? ORDER BY step_number ASC",
+      "SELECT step_number, instruction_ar, instruction_fr, duration_minutes, image_reference FROM recipe_steps WHERE recipe_id = ? ORDER BY step_number ASC",
     )
       .bind(trimmedId)
       .all<RecipeStepRow>(),
@@ -568,6 +582,8 @@ async function handleGetRecipe(recipeId: string, env: Env): Promise<Response> {
       quantity: i.quantity,
       unit: i.unit,
       is_optional: Boolean(i.is_optional),
+      name_ar: i.name_ar ?? i.ingredient_id,
+      name_fr: i.name_fr ?? i.ingredient_id,
     })),
     steps,
     videos: videos.map((v) => ({ title: v.title, url: v.canonical_url })),
