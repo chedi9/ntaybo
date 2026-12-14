@@ -209,6 +209,80 @@ function recordFailedAdminLogin(ip: string): void {
   failedAdminLogins.set(ip, state);
 }
 
+
+async function handleAdminRecipeImageQueue(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) {
+    return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  }
+
+  const url = new URL(request.url);
+  const rawLimit = Number(url.searchParams.get("limit") ?? "25");
+  const rawOffset = Number(url.searchParams.get("offset") ?? "0");
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(50, Math.trunc(rawLimit))) : 25;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(100000, Math.trunc(rawOffset))) : 0;
+  const query = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
+  const imageStatus = url.searchParams.get("image_status") ?? "missing";
+
+  if (!["all", "missing", "has-image"].includes(imageStatus)) {
+    return adminJsonResponse({ error: "Invalid image_status filter." }, 400);
+  }
+
+  const imageCondition = imageStatus === "missing"
+    ? "(image_reference IS NULL OR TRIM(image_reference) = '')"
+    : imageStatus === "has-image"
+      ? "(image_reference IS NOT NULL AND TRIM(image_reference) <> '')"
+      : "1 = 1";
+  const searchCondition = query
+    ? " AND (instr(LOWER(id), LOWER(?)) > 0 OR instr(LOWER(slug), LOWER(?)) > 0 OR instr(LOWER(title_fr), LOWER(?)) > 0 OR instr(title_ar, ?) > 0)"
+    : "";
+  const searchParams = query ? [query, query, query, query] : [];
+
+  try {
+    const [stats, count, rows] = await Promise.all([
+      env.DB.prepare(
+        "SELECT COUNT(*) AS total, " +
+        "SUM(CASE WHEN image_reference IS NOT NULL AND TRIM(image_reference) <> '' THEN 1 ELSE 0 END) AS with_image, " +
+        "SUM(CASE WHEN image_reference IS NULL OR TRIM(image_reference) = '' THEN 1 ELSE 0 END) AS without_image " +
+        "FROM recipes"
+      ).first<{ total: number; with_image: number | null; without_image: number | null }>(),
+      env.DB.prepare(
+        `SELECT COUNT(*) AS total FROM recipes WHERE ${imageCondition}${searchCondition}`
+      ).bind(...searchParams).first<{ total: number }>(),
+      env.DB.prepare(
+        "SELECT id, slug, title_ar, title_fr, review_status, image_reference, image_source, image_license " +
+        `FROM recipes WHERE ${imageCondition}${searchCondition} ` +
+        "ORDER BY CASE WHEN image_reference IS NULL OR TRIM(image_reference) = '' THEN 0 ELSE 1 END, updated_at DESC, id ASC " +
+        "LIMIT ? OFFSET ?"
+      ).bind(...searchParams, limit, offset).all<{
+        id: string;
+        slug: string;
+        title_ar: string;
+        title_fr: string;
+        review_status: string;
+        image_reference: string | null;
+        image_source: string | null;
+        image_license: string | null;
+      }>(),
+    ]);
+
+    return adminJsonResponse({
+      stats: {
+        total: stats?.total ?? 0,
+        with_image: stats?.with_image ?? 0,
+        without_image: stats?.without_image ?? 0,
+      },
+      count: count?.total ?? 0,
+      limit,
+      offset,
+      image_status: imageStatus,
+      query,
+      items: rows.results,
+    });
+  } catch {
+    return adminJsonResponse({ error: "Unable to load the recipe image queue." }, 500);
+  }
+}
+
 async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
@@ -237,6 +311,10 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
 
   if (path === "/api/v1/admin/session" && request.method === "GET") {
     return adminJsonResponse({ authenticated: await isValidAdminSession(request, env.ADMIN_SESSION_SECRET) });
+  }
+
+  if (path === "/api/v1/admin/recipes/image-queue" && request.method === "GET") {
+    return handleAdminRecipeImageQueue(request, env);
   }
 
   return adminJsonResponse({ error: "Not found." }, 404);
