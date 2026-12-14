@@ -443,7 +443,16 @@ async function getRecipeImageSearchProfile(recipeId: string, env: Env): Promise<
   const rows = await env.DB.prepare(
     "SELECT i.name_fr AS fr, i.name_ar AS ar, i.canonical_name AS canonical FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? AND ri.is_optional = 0 AND i.is_pantry_staple = 0 ORDER BY ri.sort_order ASC LIMIT 10"
   ).bind(recipeId).all<{ fr: string; ar: string; canonical: string }>();
-  return { titleFr: recipe.title_fr, titleAr: recipe.title_ar, cuisine: recipe.cuisine || "", ingredients: rows.results ?? [] };
+  return {
+    titleFr: typeof recipe.title_fr === "string" ? recipe.title_fr : "",
+    titleAr: typeof recipe.title_ar === "string" ? recipe.title_ar : "",
+    cuisine: typeof recipe.cuisine === "string" ? recipe.cuisine : "",
+    ingredients: (rows.results ?? []).map((row) => ({
+      fr: typeof row.fr === "string" ? row.fr : "",
+      ar: typeof row.ar === "string" ? row.ar : "",
+      canonical: typeof row.canonical === "string" ? row.canonical : ""
+    }))
+  };
 }
 
 function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: string): string[] {
