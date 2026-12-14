@@ -15,8 +15,8 @@
 
 - [x] Product name: Ntaybo. Visual identity remains tracked separately.
 - [ ] Whether account creation is needed for any pilot feature (guest-first by default).
-- [ ] Exact recipe catalogue size for the pilot (planning target: ~150).
-- [ ] Recipe sourcing and content licensing strategy.
+- [x] Initial catalogue scope: Tunisian cuisine only; grow toward ~1,000 distinct recipes incrementally. A smaller reviewed set may launch first.
+- [ ] Final content sourcing policy for sourced/creator recipes versus clearly labeled original editorial recipes.
 - [ ] Whether meal planner is in the pilot or first post-pilot update.
 - [ ] Pilot distribution method (no-cost Android APK distribution vs. Play Store).
 
@@ -53,3 +53,15 @@ Cloudflare Free limits recorded 2026-12-11: 500 MB per D1 database, 5 GB account
 
  
 **Authoritative full-run report:** C:\Users\awich\ntaybo_reports\open_recipe_archive_v3\archive_import_summary_v3.json. Companion files in the same directory: archive_recipes_staging_v3.csv, archive_unmatched_ingredients_v3.csv, and archive_collection_coverage_v3.csv. The headline report records the measured 70.16% mapping result.
+
+
+## Product scope reset — 2026-12-14
+
+| ID | Date | Decision | Rationale | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| D-013 | 2026-12-14 | Launch Tunisian cuisine first; grow toward approximately 1,000 distinct recipes in separate reviewed batches. A smaller useful catalogue may launch earlier. | Avoid making a massive database the launch blocker; focus on a polished menu and trustworthy core experience. | Active |
+| D-014 | 2026-12-14 | Defer international cuisines, the large historical archive, archive-wide translation/import, and additional database domains. Preserve existing work without making it part of the MVP critical path. | Reduce scope and avoid repeating costly, unfinished bulk-data workflows. | Active |
+| D-015 | 2026-12-14 | Treat AI-generated recipe records as drafts until validated, deduplicated, and editorially reviewed. | Prevent fabricated provenance, duplicate entries, implausible quantities, and unsafe or misleading content. | Active |
+| D-016 | 2026-12-14 | Prioritize the bilingual Arabic/French menu, recipe discovery, categories, details, and favorites; add planner/shopping/budget features progressively. | Deliver a useful product before expanding feature and schema complexity. | Active |
+
+The current product scope in D-013–D-016 supersedes earlier catalogue-size and international-launch suggestions. The $0 rule and all production-change approval boundaries remain unchanged.
