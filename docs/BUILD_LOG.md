@@ -485,3 +485,12 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 - Fixed the Vite local archive-preview middleware so missing ignored preview data is handled as a clear 404 response rather than an unhandled rejected promise on a clean clone.
 - Added a candidate research ledger. Initial Commons candidates: Brik `File:Brika tunisia.jpg` (Meriemou, CC BY-SA 4.0); Ojja `File:Tunisian Ojja.jpg` (Una723, CC BY 4.0); Tunisian pasta `File:Pate tunisienne.jpg` (KaoutherBed, CC BY-SA 4.0). Potato shakshouka still needs a more accurate photo; the researched chakchouka variant contains mushrooms/olives and is not approved for that recipe.
 - These are code commits, not a validated release: build/typecheck and browser QA remain pending on the owner's local checkout. No image binaries or credit manifest were committed. No live D1 write, migration, or deployment.
+
+## 2026-12-14 — Pilot recipe photo integration checkpoint
+
+- Local owner checkout reports a successful `npm install` (0 vulnerabilities) and `npm run build` (Vite build passed).
+- Three optimized WebP image pairs exist locally (480×360 and 960×720; approximately 400 KB total): Brik, Ojja, and Tunisian pasta. The potato shakshouka image remains intentionally absent pending a matching, licensed photograph.
+- Read-only production D1 inspection confirmed the four pilot recipe ingredient lists and confirmed that `recipes.image_reference`, `image_source`, and `image_license` already exist. No schema change is required.
+- Added migration `0010_pilot_recipe_images.sql` to populate those existing fields for Brik, Ojja, and Makrouna. It has been committed to `main` but has NOT been applied to production. Apply only after the corresponding image binaries and attribution manifest are committed and verified.
+- Verified Commons source records: Brik by Meriemou (CC BY-SA 4.0), Ojja by Una723 (CC BY 4.0), and Tunisian pasta by KaoutherBed (CC BY-SA 4.0). Brik photograph is a generic Tunisian brik and does not verify the tuna filling; use descriptive alt text that does not claim the filling is visible. Pasta photograph is categorized as Tunisian pasta but does not confirm this exact tuna/harissa variation.
+- No deployment occurred. Worker deployment remains separately gated by explicit owner approval.
