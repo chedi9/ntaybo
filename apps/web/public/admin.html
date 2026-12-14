@@ -31,8 +31,8 @@
     .openverse-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
     .openverse-pagination button{padding:8px 12px}
     .pinterest-panel{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}.pinterest-panel h3{font-size:15px;margin:0 0 6px}.pinterest-form{display:flex;gap:8px;margin-top:10px}.pinterest-form input{flex:1;min-width:0;border:1px solid #dfe5da;border-radius:10px;padding:10px;background:#fff}.pinterest-embed{margin-top:12px;max-height:620px;overflow:auto}.pinterest-embed blockquote{margin:0 auto}.pinterest-help{font-size:12px;color:#748071;line-height:1.5;margin:8px 0 0}.access-error{max-width:560px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:27px}.access-error p{color:#6d786a;line-height:1.6}footer{margin-top:28px;padding-top:16px;border-top:1px solid #e1e5dc;color:#899287;font-size:11px}[hidden]{display:none!important}
-    @media(max-width:800px){.shell{padding:17px 14px 36px}.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:16px}.review-card{min-height:0}}
-    @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.header-actions{gap:7px}.status{font-size:11px}.header-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr}.toolbar input,.toolbar select,.toolbar button{grid-column:1;grid-row:auto}.candidate-meta{grid-template-columns:1fr}}
+    @media(max-width:800px){.shell{padding:17px 14px 36px}.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:16px}.review-card{min-height:0}.openverse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:420px){.openverse-grid{grid-template-columns:1fr}.openverse-item img{height:190px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.header-actions{gap:7px}.status{font-size:11px}.header-actions button{padding:8px 10px;font-size:12px}.toolbar{grid-template-columns:1fr}.toolbar input,.toolbar select,.toolbar button{grid-column:1;grid-row:auto}.candidate-meta{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -178,8 +178,6 @@
       image.alt=candidate.file_title||"Image candidate";
       image.hidden=!(candidate.thumbnail_url||candidate.original_url);
       const meta=document.getElementById("candidate-meta");meta.replaceChildren();
-      let matchReasons=candidate.match_reasons||[];
-      if(typeof matchReasons==="string"){try{matchReasons=JSON.parse(matchReasons);}catch{matchReasons=[matchReasons];}}
       const fields=[
         ["Source",candidate.provider||"Wikimedia Commons"],
         ["Auteur",candidate.artist||candidate.credit],
@@ -216,7 +214,7 @@
       try{
         const data=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+
           "/openverse-gallery?page="+page);
-        openversePage=data.page||page;openversePageCount=data.page_count||openversePage;
+        openversePage=data.page||page;openversePageCount=data.page_count||Math.ceil((data.result_count||0)/12)||openversePage;
         document.getElementById("openverse-page-label").textContent="Page "+openversePage+
           (openversePageCount?" / "+openversePageCount:"");
         for(const item of data.items||[]){
