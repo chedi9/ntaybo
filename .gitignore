@@ -8,6 +8,8 @@ ENV/
 .pytest_cache/
 
 # Environment & Secrets
+.dev.vars
+.dev.vars.*
 .env
 .env.local
 *.pem
