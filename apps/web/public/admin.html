@@ -18,7 +18,7 @@
     .review-card{min-height:430px}.review-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.candidate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f5f7f2;color:#667263;font-size:13px;line-height:1.5}.candidate-preview{display:block;width:100%;height:230px;object-fit:contain;background:#f4f5f1;border-radius:12px;margin:14px 0}.candidate-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;color:#596658;font-size:12px}.candidate-meta div{padding:9px 10px;border:1px solid #edf0eb;border-radius:9px;overflow-wrap:anywhere}.candidate-meta a{grid-column:1/-1;color:#315d3e;font-weight:700}.candidate-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.candidate-actions button{flex:1}.accept{background:#294b35;color:#fff}.reject{background:#f7e9e5;color:#873e2f}.secondary-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary-actions button{font-size:12px;padding:8px 11px}
     details{border-top:1px solid #edf0eb;margin-top:16px;padding-top:12px}summary{cursor:pointer;color:#526451;font-size:13px;font-weight:750}details .job-list{display:grid;gap:8px;margin-top:12px;max-height:240px;overflow:auto}.job{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #e8ebe5;border-radius:10px}.job strong{font-size:13px}.job small{display:block;color:#899287;margin-top:3px;font-size:11px}.job button{padding:8px 11px;font-size:12px}.history{max-height:180px;overflow:auto;color:#748071;font-size:11px;line-height:1.6;margin-top:10px}.history div{padding:5px 0;border-bottom:1px solid #f0f2ed}
     .notice{margin-top:12px;padding:10px 12px;background:#fbf6ed;border-radius:10px;color:#6f604b;font-size:12px;line-height:1.5}
-    .pinterest-panel{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fff}.pinterest-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pinterest-actions input{flex:1;min-width:220px;padding:10px;border:1px solid #dfe5da;border-radius:9px;font:inherit}.pinterest-panel .helper{margin:6px 0 0}.pinterest-preview{width:100%;max-width:520px;min-height:300px;border:0;margin-top:12px}\n    .openverse-gallery{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}
+    .pinterest-panel{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fff}.pinterest-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pinterest-actions input{flex:1;min-width:220px;padding:10px;border:1px solid #dfe5da;border-radius:9px;font:inherit}.pinterest-panel .helper{margin:6px 0 0}.pinterest-preview{width:100%;max-width:520px;min-height:300px;border:0;margin-top:12px}\n    .openverse-gallery{margin-top:16px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fbfcfa}.source-filter{min-height:38px;border:1px solid #dfe5da;border-radius:9px;padding:7px 10px;background:white;color:#26372b}.manual-sources{margin-top:14px;padding:14px;border:1px solid #e8ebe5;border-radius:12px;background:#fff}.manual-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.manual-source-link{display:block;padding:11px;border:1px solid #e8ebe5;border-radius:10px;color:#315d3e;text-decoration:none;font-size:13px;font-weight:750}.manual-source-link small{display:block;color:#748071;font-weight:500;font-size:11px;margin-top:3px}.source-note{font-size:12px;color:#748071;line-height:1.5;margin-top:10px}
     .openverse-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .openverse-gallery h3{font-size:15px;margin:0 0 5px}
     .openverse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -118,17 +118,42 @@
           <p class="gallery-help" id="pinterest-status" role="status" aria-live="polite">Pinterest est utilisé pour la découverte. L’image doit être vérifiée auprès de sa source originale avant import.</p>
           <div id="pinterest-pin-preview"></div>
         </section>
-        <section class="openverse-gallery" id="openverse-gallery" aria-label="Suggestions d’images">
+        <section class="openverse-gallery" id="openverse-gallery" aria-label="Galerie multi-sources">
           <div class="openverse-gallery-head">
-            <div><h3>Suggestions d’images</h3><p class="helper">Images proposées pour cette recette. Vérifie le plat, l’auteur et la licence avant toute utilisation.</p></div>
-            <span class="gallery-help" id="openverse-page-label">Page 1</span>
+            <div><h3>Galerie multi-sources</h3><p class="helper">Toutes les images trouvées sont réunies ici. Filtre par source, ouvre l’original et vérifie les droits.</p></div>
+            <select class="source-filter" id="source-filter" aria-label="Filtrer par source">
+              <option value="all">Toutes les sources</option>
+              <option value="wikimedia_commons">Wikimedia Commons</option>
+              <option value="openverse">Openverse</option>
+              <option value="library_of_congress">Library of Congress</option>
+              <option value="pixabay">Pixabay</option>
+              <option value="pexels">Pexels</option>
+              <option value="flickr">Flickr CC</option>
+            </select>
           </div>
-          <p class="gallery-help" id="openverse-status" role="status" aria-live="polite">Les suggestions se chargeront automatiquement après la sélection d’une recette.</p>
+          <p class="gallery-help" id="openverse-status" role="status" aria-live="polite">Les résultats de toutes les sources configurées apparaîtront ici après la recherche.</p>
           <div class="openverse-grid" id="openverse-grid"></div>
           <div class="openverse-pagination">
             <button id="openverse-prev" type="button" disabled>Précédentes</button>
+            <span class="gallery-help" id="openverse-page-label">Page 1</span>
             <button id="openverse-next" type="button" disabled>Photos suivantes</button>
           </div>
+        </section>
+        <section class="manual-sources" aria-label="Sources à explorer manuellement">
+          <h3 style="font-size:15px;margin:0 0 5px">Autres bibliothèques à explorer</h3>
+          <p class="helper">Ces sites n’offrent pas tous une API de recherche réutilisable. Ouvre leur recherche, télécharge uniquement une photo dont la licence autorise l’usage dans Ntaybo, puis conserve sa page source et ses crédits. Aucun scraping n’est effectué.</p>
+          <div class="pinterest-actions">
+            <input id="manual-source-query" type="search" maxlength="120" placeholder="Nom du plat : ojja tunisienne, brik, lablabi…" aria-label="Plat à rechercher sur les autres bibliothèques">
+            <button id="manual-source-search" type="button">Rechercher sur les sites</button>
+          </div>
+          <div class="manual-source-grid" id="manual-source-grid">
+            <a class="manual-source-link" href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash<small>Recherche manuelle · API non utilisée pour le téléchargement local</small></a>
+            <a class="manual-source-link" href="https://www.foodiesfeed.com/" target="_blank" rel="noopener noreferrer">Foodiesfeed<small>Recherche manuelle · licence CC0-style</small></a>
+            <a class="manual-source-link" href="https://scatterjar.com/" target="_blank" rel="noopener noreferrer">Scatter Jar<small>Recherche manuelle · pas de redistribution autonome</small></a>
+            <a class="manual-source-link" href="https://www.freefoodphotos.com/" target="_blank" rel="noopener noreferrer">Free Food Photos<small>Recherche manuelle · attribution à vérifier</small></a>
+            <a class="manual-source-link" href="https://kaboompics.com/" target="_blank" rel="noopener noreferrer">Kaboompics<small>Recherche manuelle · Standard License uniquement</small></a>
+          </div>
+          <p class="source-note">Pexels, Flickr et Pixabay apparaissent dans la galerie automatique dès que leurs clés API sont configurées côté Worker. Pexels ne délivre actuellement plus de nouvelles clés. Flickr exige une autorisation préalable pour un usage commercial. Unsplash API exige le hotlinking et le suivi des téléchargements ; elle n’est donc pas utilisée par le téléchargeur local de Ntaybo.</p>
         </section>
         <p class="notice">Les images viennent d’un index de médias sous licences ouvertes. Les informations de licence sont déclaratives : vérifie toujours la page d’origine et la pertinence visuelle. Une suggestion n’est jamais publiée automatiquement.</p>
         <details>
@@ -225,36 +250,39 @@
 
     async function loadOpenverseGallery(page){
       if(!activeReviewRecipe)return;
-      const gallery=document.getElementById("openverse-gallery");
       const status=document.getElementById("openverse-status");
       const grid=document.getElementById("openverse-grid");
       const next=document.getElementById("openverse-next");
       const prev=document.getElementById("openverse-prev");
-      gallery.hidden=false;status.textContent="Recherche d’images sous licences réutilisables…";
+      const provider=document.getElementById("source-filter").value;
+      const pageSize=18;
+      const offset=(page-1)*pageSize;
+      status.textContent="Chargement des images depuis les sources sélectionnées…";
       grid.replaceChildren();next.disabled=true;prev.disabled=true;
       try{
         const data=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+
-          "/openverse-gallery?page="+page);
-        openversePage=data.page||page;openversePageCount=data.page_count||Math.ceil((data.result_count||0)/12)||openversePage;
-        document.getElementById("openverse-page-label").textContent="Page "+openversePage+
-          (openversePageCount?" / "+openversePageCount:"");
+          "/gallery?provider="+encodeURIComponent(provider)+"&offset="+offset+"&limit="+pageSize);
+        openversePage=page;
+        openversePageCount=Math.max(1,Math.ceil((data.total||0)/pageSize));
+        document.getElementById("openverse-page-label").textContent="Page "+openversePage+" / "+openversePageCount;
         for(const item of data.items||[]){
           const card=document.createElement("article");card.className="openverse-item";
-          const image=document.createElement("img");image.src=item.thumbnail_url||item.original_url||"";image.alt=item.file_title||"Openverse image";image.loading="lazy";
-          image.onerror=()=>{if(image.dataset.fallbackTried!=="1" && item.original_url && item.original_url!==image.src){image.dataset.fallbackTried="1";image.src=item.original_url;return;}image.hidden=true;const note=document.createElement("p");note.className="gallery-help";note.textContent="Aperçu indisponible · ouvre la source pour vérifier cette image.";image.insertAdjacentElement("afterend",note);};
+          const image=document.createElement("img");image.src=item.thumbnail_url||item.original_url||"";image.alt=item.file_title||"Photo de recette";image.loading="lazy";
+          image.onerror=()=>{if(image.dataset.fallbackTried!=="1" && item.original_url && item.original_url!==image.src){image.dataset.fallbackTried="1";image.src=item.original_url;return;}image.hidden=true;const note=document.createElement("p");note.className="gallery-help";note.textContent="Aperçu indisponible · ouvre la page source.";image.insertAdjacentElement("afterend",note);};
           const body=document.createElement("div");body.className="openverse-item-body";
           const title=document.createElement("strong");title.textContent=item.file_title||"Image sans titre";
-          const meta=document.createElement("small");meta.textContent=(item.artist||"Auteur non renseigné")+" · "+(item.license_name||"Licence à vérifier");
-          const choose=document.createElement("button");choose.type="button";choose.textContent="Choisir cette photo";
-          choose.addEventListener("click",()=>showCandidate({...item,provider:"openverse"}));
+          const providerName=({wikimedia_commons:"Wikimedia Commons",openverse:"Openverse",library_of_congress:"Library of Congress",pixabay:"Pixabay",pexels:"Pexels",flickr:"Flickr CC",pinterest:"Pinterest"})[item.provider]||item.provider||"Source";
+          const meta=document.createElement("small");meta.textContent=providerName+" · "+(item.artist||item.credit||"Auteur non renseigné")+" · "+(item.license_name||item.rights_statement||"Droits à vérifier")+" · "+(Number.isFinite(Number(item.relevance_score))?item.relevance_score+"/100":"");
+          const choose=document.createElement("button");choose.type="button";choose.textContent="Examiner cette image";
+          choose.addEventListener("click",()=>showCandidate(item));
           body.append(title,meta,choose);card.append(image,body);grid.append(card);
         }
         status.textContent=(data.items||[]).length
-          ? (data.items.length+" images affichées · requête : "+data.query+". Les licences sont déclarées par la source ; contrôle chaque image.")
-          : "Aucune image trouvée sur cette page. Essaie une autre recette ou consulte la page suivante.";
-        next.disabled=!openversePageCount||openversePage>=openversePageCount;
-        prev.disabled=openversePage<=1;
-      }catch(error){status.textContent=error.message||"La recherche Openverse a échoué.";}
+          ? (data.total+" candidat(s) en attente · "+(data.items.length)+" affiché(s). Les scores aident au tri, ils ne prouvent pas que le plat est exact.")
+          : "Aucun candidat en attente pour cette source. Lance une recherche ou change le filtre.";
+        next.disabled=offset+pageSize>=(data.total||0);
+        prev.disabled=page<=1;
+      }catch(error){status.textContent=error.message||"Le chargement multi-sources a échoué.";}
     }
 
     async function loadReviewJobs(){
@@ -361,6 +389,25 @@
 
     document.getElementById("openverse-prev").addEventListener("click",()=>loadOpenverseGallery(Math.max(1,openversePage-1)));
     document.getElementById("openverse-next").addEventListener("click",()=>loadOpenverseGallery(Math.min(openversePageCount,openversePage+1)));
+    document.getElementById("source-filter").addEventListener("change",()=>loadOpenverseGallery(1));
+    document.getElementById("manual-source-search").addEventListener("click",()=>{
+      const q=document.getElementById("manual-source-query").value.trim();
+      if(!q){document.getElementById("openverse-status").textContent="Saisis d’abord le nom du plat à rechercher.";return;}
+      const searches=[
+        ["Unsplash","https://unsplash.com/s/photos/"+encodeURIComponent(q)],
+        ["Foodiesfeed","https://www.foodiesfeed.com/?s="+encodeURIComponent(q)],
+        ["Scatter Jar","https://scatterjar.com/?s="+encodeURIComponent(q)],
+        ["Free Food Photos","https://www.freefoodphotos.com/?s="+encodeURIComponent(q)],
+        ["Kaboompics","https://kaboompics.com/gallery?search="+encodeURIComponent(q)]
+      ];
+      const grid=document.getElementById("manual-source-grid");grid.replaceChildren();
+      for(const [name,url] of searches){
+        const a=document.createElement("a");a.className="manual-source-link";a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+        const title=document.createElement("span");title.textContent=name;
+        const detail=document.createElement("small");detail.textContent="Ouvrir les résultats pour « "+q+" »";
+        a.append(title,detail);grid.append(a);
+      }
+    });
 
     async function checkSession(){
       try{
