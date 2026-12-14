@@ -530,3 +530,25 @@ No new D1 schema, paid service, or additional production write was introduced in
 - Improved ingredient grid behavior, preparation-step separators, and long-text wrapping with responsive CSS and logical properties for RTL/LTR.
 - Commits: 1f83e411 (feat: add adjustable recipe servings), 699af80b (style: improve recipe detail readability).
 - Validation status: source changes committed; build and browser QA pending. No production deployment or D1 operation performed.
+---
+
+## 2026-12-14 — Admin recipe image review dashboard planning
+
+**Type:** Requirements and implementation plan only. No code, schema, database, storage, or deployment changes.
+
+Owner requirement:
+- Once recipes are uploaded to D1, the owner can start a recipe-image sourcing job from an admin dashboard.
+- Each candidate is previewed and must be explicitly accepted or rejected.
+- Rejection records the candidate and retrieves another candidate for the same recipe.
+- Acceptance downloads/validates/optimizes the exact reviewed file, records attribution, and links it to the recipe.
+- The process is resumable and reports queue/job states.
+
+Documented safeguards:
+- Real, individually verified openly licensed photos only; no AI food imagery, arbitrary search-result downloads, or hotlinking.
+- Preserve exact source, file title, author/credit, license name/URL, and transformations.
+- No candidate is published or linked before owner acceptance.
+- Protect admin UI and endpoints; existing Sign in button is not authentication.
+- Strict $0 remains; no billing activation, paid storage/API/subscription/domain.
+- Reuse existing recipe image fields; defer schema changes until the read-only audit proves a need.
+
+**Next action:** Step 1 read-only audit of D1 image coverage, schema, Worker routing, authentication feasibility, static asset constraints, and no-cost storage options. No production writes or deployment.
