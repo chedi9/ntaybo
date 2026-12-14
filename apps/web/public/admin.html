@@ -199,6 +199,11 @@
         if(data.candidate){
           activeCandidate=data.candidate;
           document.getElementById("candidate-content").hidden=false;
+          document.getElementById("candidate-accept").disabled=
+            data.candidate.provider==="pinterest" || !data.candidate.license_url;
+          document.getElementById("candidate-accept").title=
+            data.candidate.provider==="pinterest" ? "Pinterest is reference-only; verify the original source and license." :
+            !data.candidate.license_url ? "A verified reusable license URL is required before acceptance." : "";
           const image=document.getElementById("candidate-image");
           image.src=data.candidate.thumbnail_url||data.candidate.original_url;
           image.alt=data.candidate.file_title||"Image candidate";
