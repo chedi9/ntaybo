@@ -47,6 +47,15 @@
 - Ingredient photos can be added in a separate pass after dish photos; keep a distinct manifest and source/license record for every ingredient image.
 - No photo assets have yet been selected, downloaded, committed, or written to D1. No migration, live D1 write, or deployment is authorized by this decision.
 
+## Current implementation checkpoint — 2026-12-14 (photo sourcing + UI wiring)
+
+- Added `kitchen-data-factory/scripts/source_recipe_photos.py` and `kitchen-data-factory/data/recipe_images/CANDIDATES.md`. The script searches Wikimedia Commons, builds a local review page, validates openly reusable license metadata and image bytes, downloads a manually selected exact file, writes optimized WebP variants, records attribution, and prints SQL only.
+- Owner's permanent rule: real internet-sourced dish photos for current and future recipes; no AI-generated food photos, arbitrary downloads, hotlinking, or unverified licenses. Verify each Commons file page and author/license/source individually.
+- Candidate research (not yet selected/downloaded): Brik — `File:Brika tunisia.jpg` (Meriemou, CC BY-SA 4.0); Ojja — `File:Tunisian Ojja.jpg` (Una723, CC BY 4.0); Makrouna — `File:Pate tunisienne.jpg` (KaoutherBed, CC BY-SA 4.0); potato shakshouka has no exact visual match yet. The latter candidate file depicts a mushroom/olive chakchouka variant and must remain on hold.
+- Implemented Worker match/detail image metadata projections, recipe-step image reference, localized ingredient-name join in detail, API response types, and recipe card/detail image rendering with bilingual placeholders. Fixed the Vite dev preview plugin so a clean clone without the ignored preview JSON returns a clear 404 for that preview route instead of leaving an unhandled rejected read promise.
+- These code changes have not yet been built or manually tested in this session. The owner must pull `main`, run `npm run build` in `apps/web`, and report errors before proceeding.
+- No candidate photo binaries have been committed; no `credits.json` exists until the owner runs the picker locally. No D1 writes/migrations or deployment were performed.
+
 ## Visual recipe experience — current direction (2026-12-14)
 
 The owner selected a **mixed visual direction**, starting with recipe discovery and recipe detail pages:
