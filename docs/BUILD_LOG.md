@@ -452,3 +452,17 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 
 - Documentation-only scope update. No recipe data was generated/imported, no schema or migration was changed, no live D1 database was modified, and no deployment was performed.
 - Strict $0 rule and main-only preference remain active.
+
+
+## 2026-12-14 — Production recovery and visual recipe direction
+
+- Owner pulled `main` updates on Kali, installed dependencies, restored Wrangler authentication, passed the Vite production build, and deployed Worker `ntaybo-web` (version `bba9c2db-e048-40cd-bb15-01c8d82bfe17`) to the existing Cloudflare deployment. This was a Worker/static-assets deployment, not a D1 migration.
+- Diagnosed production recipe-match and recipe-detail HTTP 500s from Worker tail: D1 lacked `recipes.origin_country`, which the deployed Worker selected. Remote migration listing showed `0006`–`0009` pending. Owner explicitly approved applying the four pending migrations.
+- Before the deduplication migration, read-only inspection checked 36 duplicate groups / 72 rows. Each duplicate pair matched on quantity, unit, optional flag, and sort order. The final conflict count reported by the owner was zero.
+- Owner subsequently reported the web app working and affected recipe API requests returning HTTP 200. The final migration-list output was not captured in the conversation; verify it if operational confirmation is needed. No additional deployment was requested.
+- Owner shared Gemini's UI review: fix language leakage and French unit pluralization; reduce recipe-card badge clutter; speed up ingredient entry; clarify planner budget and slot behavior; clarify shopping-list completion; add cooking-mode exit and actionable timers.
+- Owner selected mixed visuals (real food photography plus reusable illustrated cooking actions), starting with recipe cards and recipe detail pages.
+- Repository inspection found existing D1 media fields: `recipes.image_reference`, `image_source`, `image_license`, and `recipe_steps.image_reference`. The current Worker projections and frontend types/components do not yet expose/render those references. Recipe detail currently displays raw ingredient IDs instead of localized names. No image schema change is currently justified.
+- Next implementation is a read-only media/rights inventory, then Worker/API/UI wiring and a five-approved-Tunisian-recipe pilot. Preserve Arabic RTL/French LTR, alt text, fallbacks, optimized local static assets, and the $0 rule.
+- No new image assets, schema changes, or additional D1 mutations were made as part of this documentation update.
+
