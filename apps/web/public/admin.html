@@ -161,7 +161,17 @@
         !candidate.license_url ? "Une licence réutilisable vérifiable est requise avant acceptation." : "";
       const image=document.getElementById("candidate-image");
       const previewUrl=candidate.thumbnail_url||candidate.original_url||"";
+      image.onerror=()=>{
+        if(image.dataset.fallbackTried!=="1" && candidate.original_url && candidate.original_url!==image.src){
+          image.dataset.fallbackTried="1";image.src=candidate.original_url;return;
+        }
+        image.hidden=true;
+        const note=document.createElement("p");note.className="gallery-help";note.textContent="Aperçu indisponible depuis la source. Ouvre la page source pour examiner l’image.";
+        image.insertAdjacentElement("afterend",note);
+      };
+      image.dataset.fallbackTried="0";
       if(previewUrl) image.src=previewUrl;
+      else if(candidate.original_url) image.src=candidate.original_url;
       else image.removeAttribute("src");
       image.alt=candidate.file_title||"Image candidate";
       image.hidden=!previewUrl;
@@ -206,7 +216,8 @@
           (openversePageCount?" / "+openversePageCount:"");
         for(const item of data.items||[]){
           const card=document.createElement("article");card.className="openverse-item";
-          const image=document.createElement("img");image.src=item.thumbnail_url||"";image.alt=item.file_title||"Openverse image";image.loading="lazy";
+          const image=document.createElement("img");image.src=item.thumbnail_url||item.original_url||"";image.alt=item.file_title||"Openverse image";image.loading="lazy";
+          image.onerror=()=>{if(image.dataset.fallbackTried!=="1" && item.original_url && item.original_url!==image.src){image.dataset.fallbackTried="1";image.src=item.original_url;return;}image.hidden=true;const note=document.createElement("p");note.className="gallery-help";note.textContent="Aperçu indisponible · ouvre la source pour vérifier cette image.";image.insertAdjacentElement("afterend",note);};
           const body=document.createElement("div");body.className="openverse-item-body";
           const title=document.createElement("strong");title.textContent=item.file_title||"Image sans titre";
           const meta=document.createElement("small");meta.textContent=(item.artist||"Auteur non renseigné")+" · "+(item.license_name||"Licence à vérifier");
