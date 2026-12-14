@@ -101,3 +101,18 @@ The owner wants an admin dashboard that can search for recipe images after recip
 
 ### Implementation sequencing
 Work one step at a time. First perform a read-only audit of database coverage, schema, Worker routes, authentication options, and storage constraints. Report the result and proposed minimal design before coding. Each later phase requires its own review; production changes require separate explicit approval.
+
+### Step 1 audit outcome — 2026-12-14
+
+Production D1 has 5 recipes: 3 with image references and 2 missing (60% coverage).
+
+Recommended, not yet implemented:
+- Cloudflare Access Free for the single-owner admin boundary, protecting only admin UI/API paths; Worker independently validates Access JWT.
+- One minimal D1 review-queue table; reuse existing recipe image columns for final linkage.
+- Wikimedia Commons as the initial candidate source.
+- Local Python download/validation/optimization into existing static assets for the initial ~1,000-recipe catalogue. Workers Free currently allows 20,000 files/version and 25 MiB/file; two variants per recipe fit this target. This does not scale to the deferred 54,843-recipe archive.
+- Do not select R2 yet: its free monthly allowance is useful, but usage beyond it is billable and conflicts with the no-overage $0 rule.
+
+Cloudflare Access Free is advertised for teams under 50 users and can protect Worker applications. Account-specific enrollment, exact Worker path behavior, and payment requirements still need verification before activation. No Access app was created.
+
+Next: implement protected admin routes and JWT verification only after account compatibility is confirmed. No production changes.
