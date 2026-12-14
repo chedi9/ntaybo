@@ -234,3 +234,15 @@ Constraints: strict $0, no AI-generated food photos, no arbitrary search-result 
 - Login throttling is currently per-isolate only and is defense-in-depth, not production-grade distributed rate limiting. Do not expose production login until an appropriate edge rate limit is in place and security testing is complete.
 - No secrets configured, no production deployment, and no D1 writes performed.
 - Next: local build and auth-flow tests, then implement the protected admin dashboard and candidate review workflow.
+
+### Step 2 progress — read-only admin recipe queue (2026-12-14)
+
+- [x] Local admin login/session flow and protected dashboard shell implemented.
+- [x] Add authenticated, read-only recipe image queue endpoint for the curated `recipes` table.
+- [x] Display total, missing-image, and existing-image counts.
+- [x] Add missing/has-image/all filters, search, refresh, and pagination.
+- [x] Keep archive_recipes excluded and avoid schema changes.
+- [ ] Owner local verification of build, queue data, filters, search, pagination, and unauthenticated endpoint denial.
+- [ ] Design and implement Wikimedia candidate discovery only after the read-only queue passes local verification.
+
+No production deployment, production D1 write, image download, or image linkage is included in Step 2.
