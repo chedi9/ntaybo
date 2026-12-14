@@ -360,7 +360,8 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
   if (!job) throw new Error("Review job not found.");
   if (job.status === "paused" || job.status === "accepted" || job.status === "exhausted") return;
 
-  const searchQuery = (recipe.title_fr + " " + (recipe.cuisine || "Tunisian food")).trim().slice(0, 180);
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const searchQuery = recipeImageSearchTerms(profile, recipeId)[0].slice(0, 180);
   const api = new URL("https://commons.wikimedia.org/w/api.php");
   api.searchParams.set("action", "query");
   api.searchParams.set("generator", "search");
@@ -400,10 +401,12 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
     if (!allowedCommonsLicense(licenseName) || !["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)) continue;
     const fileKey = (page.title ?? "").replace(/^File:/i, "").trim();
     if (!fileKey) continue;
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_candidates (recipe_id, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
+    const description = commonsText(meta.ImageDescription?.value);
+    const relevance = scoreRecipeImageCandidate(profile, page.title ?? "", description);
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_candidates (recipe_id, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
       .bind(recipeId, fileKey, page.title ?? ("File:" + fileKey), info.descriptionurl, info.url, info.thumburl,
-        commonsText(meta.ImageDescription?.value), commonsText(meta.Artist?.value), commonsText(meta.Credit?.value),
-        licenseName, licenseUrl, info.mime ?? null, info.width ?? null, info.height ?? null)
+        description, commonsText(meta.Artist?.value), commonsText(meta.Credit?.value),
+        licenseName, licenseUrl, info.mime ?? null, info.width ?? null, info.height ?? null, relevance.score, JSON.stringify(relevance.reasons))
       .first<{ id: number }>();
     if (inserted) {
       await addImageReviewEvent(env, recipeId, "candidate_discovered", inserted.id, { file_title: page.title, license_name: licenseName });
@@ -431,18 +434,63 @@ function safeExternalHttpsUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
+type RecipeImageSearchProfile = { titleFr: string; titleAr: string; cuisine: string; ingredients: Array<{ fr: string; ar: string; canonical: string }> };
+
+async function getRecipeImageSearchProfile(recipeId: string, env: Env): Promise<RecipeImageSearchProfile> {
+  const recipe = await env.DB.prepare("SELECT title_fr, title_ar, cuisine FROM recipes WHERE id = ?")
+    .bind(recipeId).first<{ title_fr: string; title_ar: string; cuisine: string }>();
+  if (!recipe) throw new Error("Recipe not found.");
+  const rows = await env.DB.prepare(
+    "SELECT i.name_fr AS fr, i.name_ar AS ar, i.canonical_name AS canonical FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? AND ri.is_optional = 0 AND i.is_pantry_staple = 0 ORDER BY ri.sort_order ASC LIMIT 10"
+  ).bind(recipeId).all<{ fr: string; ar: string; canonical: string }>();
+  return { titleFr: recipe.title_fr, titleAr: recipe.title_ar, cuisine: recipe.cuisine || "", ingredients: rows.results ?? [] };
+}
+
+function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: string): string[] {
+  const aliases: Record<string, string> = {
+    rec_shakshouka_potato: "Tunisian shakshuka potatoes tomato",
+    rec_chicken_omelette_cheese: "chicken cheese omelette",
+    rec_brik_thon: "Tunisian tuna brik egg pastry",
+    rec_ojja_simple: "Tunisian ojja tomato eggs",
+    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna"
+  };
+  const ingredientTerms = profile.ingredients.slice(0, 4).map(x => x.fr).filter(Boolean).join(" ");
+  const terms = [
+    profile.titleFr + " " + profile.cuisine,
+    profile.titleAr,
+    aliases[recipeId],
+    [aliases[recipeId] || profile.titleFr, ingredientTerms].filter(Boolean).join(" ")
+  ];
+  return [...new Set(terms.map(x => x.trim()).filter(x => x.length >= 3))].slice(0, 4);
+}
+
+function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string): { score: number; reasons: string[] } {
+  const haystack = normalizeText(title + " " + description);
+  const titleFr = normalizeText(profile.titleFr);
+  const titleAr = normalizeText(profile.titleAr);
+  let score = 0;
+  const reasons: string[] = [];
+  if (titleFr && haystack.includes(titleFr)) { score += 35; reasons.push("French recipe title"); }
+  if (titleAr && haystack.includes(titleAr)) { score += 35; reasons.push("Arabic recipe title"); }
+  let ingredientMatches = 0;
+  for (const ingredient of profile.ingredients) {
+    const names = [ingredient.fr, ingredient.ar, ingredient.canonical].map(normalizeText).filter(x => x.length >= 3);
+    if (names.some(name => haystack.includes(name))) {
+      ingredientMatches++;
+      if (ingredientMatches <= 5) reasons.push("ingredient: " + (ingredient.fr || ingredient.ar));
+    }
+  }
+  score += Math.min(ingredientMatches, 5) * 10;
+  if (profile.cuisine && haystack.includes(normalizeText(profile.cuisine))) { score += 10; reasons.push("cuisine"); }
+  return { score: Math.min(score, 100), reasons };
+}
+
 async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<number> {
   const recipe = await env.DB.prepare("SELECT id, title_fr, title_ar, cuisine FROM recipes WHERE id = ?")
     .bind(recipeId).first<{ id: string; title_fr: string; title_ar: string; cuisine: string }>();
   if (!recipe) return 0;
-  const aliases: Record<string, string> = {
-    rec_shakshouka_potato: "Tunisian shakshuka potato tomato",
-    rec_chicken_omelette_cheese: "chicken cheese omelette",
-    rec_brik_thon: "Tunisian brik tuna",
-    rec_ojja_simple: "Tunisian ojja tomato",
-    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna"
-  };
-  const terms = [...new Set([recipe.title_fr, recipe.title_ar, aliases[recipe.id]].filter(Boolean))].slice(0, 3);
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const terms = recipeImageSearchTerms(profile, recipe.id);
   let saved = 0;
   for (const term of terms) {
     const url = new URL("https://api.openverse.org/v1/images/");
@@ -464,13 +512,16 @@ async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<
       const licenseName = license === "pdm" ? "Public Domain Mark" : license.toUpperCase() + (version ? " " + version : "");
       const licenseUrl = safeExternalHttpsUrl(item.license_url);
       if (!licenseUrl) continue;
-      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, download_allowed) VALUES (?, 'openverse', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0) RETURNING id")
-        .bind(recipeId, key, String(item.title ?? "Openverse image").slice(0, 500), page, original, preview,
-          String(item.title ?? "").slice(0, 1000), String(item.creator ?? "").slice(0, 500),
+      const title = String(item.title ?? "Openverse image").slice(0, 500);
+      const description = String(item.title ?? "").slice(0, 1000);
+      const relevance = scoreRecipeImageCandidate(profile, title, description);
+      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons, download_allowed) VALUES (?, 'openverse', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0) RETURNING id")
+        .bind(recipeId, key, title, page, original, preview,
+          description, String(item.creator ?? "").slice(0, 500),
           String(item.attribution ?? "").slice(0, 1000), licenseName, licenseUrl,
           typeof item.filetype === "string" ? item.filetype : null,
           Number.isFinite(Number(item.width)) ? Number(item.width) : null,
-          Number.isFinite(Number(item.height)) ? Number(item.height) : null)
+          Number.isFinite(Number(item.height)) ? Number(item.height) : null, relevance.score, JSON.stringify(relevance.reasons))
         .first<{ id: number }>();
       if (inserted) { await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "openverse", candidate_id: inserted.id }); saved++; }
     }
@@ -479,11 +530,9 @@ async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<
 }
 
 async function discoverLocCandidates(recipeId: string, env: Env): Promise<number> {
-  const recipe = await env.DB.prepare("SELECT title_fr, title_ar FROM recipes WHERE id = ?")
-    .bind(recipeId).first<{ title_fr: string; title_ar: string }>();
-  if (!recipe) return 0;
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
   const url = new URL("https://www.loc.gov/photos/");
-  url.searchParams.set("q", recipe.title_fr + " OR " + recipe.title_ar);
+  url.searchParams.set("q", recipeImageSearchTerms(profile, recipeId).slice(0, 2).join(" OR "));
   url.searchParams.set("fo", "json");
   url.searchParams.set("c", "20");
   const response = await fetch(url.toString(), { headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.2 (https://github.com/chedi9/ntaybo)" } });
@@ -496,10 +545,13 @@ async function discoverLocCandidates(recipeId: string, env: Env): Promise<number
     const preview = safeExternalHttpsUrl(item.image);
     if (!key || !page || !preview) continue;
     const rights = Array.isArray(item.rights) ? item.rights.map(String).join("; ") : String(item.rights ?? "");
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, thumbnail_url, description, artist, credit, rights_statement, license_name, download_allowed) VALUES (?, 'library_of_congress', ?, ?, ?, ?, ?, ?, ?, ?, 'Rights require item-level verification', 0) RETURNING id")
-      .bind(recipeId, key, String(item.title ?? "Library of Congress item").slice(0, 500), page, preview,
-        String(item.description ?? "").slice(0, 1000), String(item.contributor ?? "").slice(0, 500),
-        String(item.contributor ?? "").slice(0, 500), rights.slice(0, 1000))
+    const title = String(item.title ?? "Library of Congress item").slice(0, 500);
+    const description = String(item.description ?? "").slice(0, 1000);
+    const relevance = scoreRecipeImageCandidate(profile, title, description);
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, thumbnail_url, description, artist, credit, rights_statement, license_name, relevance_score, match_reasons, download_allowed) VALUES (?, 'library_of_congress', ?, ?, ?, ?, ?, ?, ?, ?, 'Rights require item-level verification', ?, ?, 0) RETURNING id")
+      .bind(recipeId, key, title, page, preview,
+        description, String(item.contributor ?? "").slice(0, 500),
+        String(item.contributor ?? "").slice(0, 500), rights.slice(0, 1000), relevance.score, JSON.stringify(relevance.reasons))
       .first<{ id: number }>();
     if (inserted) { await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "library_of_congress", candidate_id: inserted.id, rights_statement: rights.slice(0, 200) }); saved++; }
   }
