@@ -143,3 +143,14 @@ Add only when the core product and user feedback justify it:
 ---
 
 **Roadmap rule:** A smaller, trustworthy Tunisian recipe experience is better than an unfinished massive database. Ship the useful core first; expand only when the product needs it.
+
+### Recipe-photo pilot — current execution state
+
+- [x] Build frontend recipe-card/detail image support and API fields.
+- [x] Verify production schema already contains image reference/source/licence columns.
+- [x] Prepare migration `0010_pilot_recipe_images.sql` for three sourced pilot photos (committed, not yet applied).
+- [ ] Commit the six WebP files and `credits.json` from the owner's local checkout.
+- [ ] Apply migration 0010 to remote D1 only after asset commit.
+- [ ] Verify recipe API image fields and browser rendering in Arabic and French.
+- [ ] Source a matching licensed potato-shakshouka photo; leave the slot empty until then.
+- [ ] Obtain separate explicit approval before deploying the Worker.
