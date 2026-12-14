@@ -469,3 +469,13 @@ Known follow-up: public ingredient list/parser paths have been observed returnin
 - Current photo sources: Brik — Meriemou, CC BY-SA 4.0, generic Tunisian brik (tuna filling not visually confirmed); Ojja — Una723, CC BY 4.0; Tunisian pasta — KaoutherBed, CC BY-SA 4.0. Attribution manifest must retain author, Commons page, licence URL, and the transformation note (4:3 crop, resize, WebP conversion).
 - No photo is assigned to potato shakshouka yet; do not substitute a mismatched shakshouka image.
 - Next: commit only the six named WebP files and `credits.json`; pull the migration; apply migration 0010 remotely after asset commit; verify D1 rows and production API; then request explicit approval before any Worker deployment.
+
+
+## 2026-12-14 — Recipe detail usability increment
+
+- Added a client-side servings control to recipe details. Users can decrease/increase servings (bounded from 1 to 20); ingredient quantities scale proportionally from the recipe's default servings.
+- Scaled quantities are rounded to two decimal places and continue through the existing bilingual unit formatter. This is presentation-only state: no API contract, recipe data, database schema, or D1 data is changed.
+- Improved ingredient/step layout with responsive quantity columns, clearer step separators, and better long-text wrapping for Arabic RTL and French LTR.
+- Changes are committed directly to main: 1f83e411 (frontend behavior) and 699af80b (styles).
+- Build and browser QA have NOT yet been run for this increment. Owner should pull, run npm run build from apps/web, visually inspect French/Arabic at desktop/mobile, then deploy only after the build passes.
+- No deployment, D1 write, migration, paid dependency, or external service was used for this increment.
