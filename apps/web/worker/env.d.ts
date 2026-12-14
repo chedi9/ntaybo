@@ -17,4 +17,7 @@ export interface Env {
   ASSETS: AssetsFetcher;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
+  PIXABAY_API_KEY?: string;
+  PEXELS_API_KEY?: string;
+  FLICKR_API_KEY?: string;
 }
