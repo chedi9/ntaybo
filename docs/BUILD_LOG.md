@@ -476,3 +476,12 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 - Updated AI handoff, SDD, README, decision register (D-020), and roadmap with the permanent sourcing policy and review workflow.
 - Initial verified Tunisian set remains four recipes: Brik au thon, Ojja, Makrouna, and potato shakshouka. The Mediterranean omelette is not a fifth Tunisian recipe and must not be used to pad the pilot.
 - This commit adds the sourcing tool and documentation only. No candidate has been approved or downloaded, no image asset has been committed, no D1 migration/write was performed, and no deployment occurred.
+
+
+## 2026-12-14 — Recipe image data path and initial Commons research
+
+- Added Worker match/detail projections for the existing `recipes.image_reference`, `image_source`, and `image_license` fields; detail now includes step `image_reference` and localized ingredient names via the existing `ingredients` table.
+- Extended frontend API types and added reusable recipe image rendering with responsive card/detail slots, lazy loading, and localized missing-image fallbacks. Category browsing now carries image metadata into the same card component.
+- Fixed the Vite local archive-preview middleware so missing ignored preview data is handled as a clear 404 response rather than an unhandled rejected promise on a clean clone.
+- Added a candidate research ledger. Initial Commons candidates: Brik `File:Brika tunisia.jpg` (Meriemou, CC BY-SA 4.0); Ojja `File:Tunisian Ojja.jpg` (Una723, CC BY 4.0); Tunisian pasta `File:Pate tunisienne.jpg` (KaoutherBed, CC BY-SA 4.0). Potato shakshouka still needs a more accurate photo; the researched chakchouka variant contains mushrooms/olives and is not approved for that recipe.
+- These are code commits, not a validated release: build/typecheck and browser QA remain pending on the owner's local checkout. No image binaries or credit manifest were committed. No live D1 write, migration, or deployment.
