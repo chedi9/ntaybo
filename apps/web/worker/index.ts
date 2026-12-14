@@ -410,6 +410,8 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
       saved += 1;
     }
   }
+  const latestJob = await env.DB.prepare("SELECT status FROM recipe_image_review_jobs WHERE recipe_id = ?").bind(recipeId).first<{ status: string }>();
+  if (latestJob?.status === "paused") return;
   const continuation = data.continue?.gsrcontinue ?? null;
   const pending = await env.DB.prepare("SELECT id FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
     .bind(recipeId).first<{ id: number }>();
