@@ -565,18 +565,32 @@ async function handleCurrentImageCandidate(recipeId: string, request: Request, e
     let job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
       .bind(recipeId).first<{ status: string; last_error: string | null }>();
     if (!job) return adminJsonResponse({ error: "Review job not found." }, 404);
-    let candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+    let candidate = await env.DB.prepare("SELECT *, 'wikimedia_commons' AS provider FROM recipe_image_review_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
-    if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY id ASC LIMIT 1")
+    if (!candidate) candidate = await env.DB.prepare("SELECT * FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND review_status = 'pending' ORDER BY relevance_score DESC, id ASC LIMIT 1")
       .bind(recipeId).first<Record<string, unknown>>();
     if (!candidate && job.status !== "paused" && job.status !== "accepted") {
-      if (job.status !== "exhausted") await discoverCommonsCandidates(recipeId, env);
       const providerSearchDone = await env.DB.prepare("SELECT id FROM recipe_image_review_events WHERE recipe_id = ? AND action = 'candidate_discovered' AND details_json LIKE '%provider_search_complete%' LIMIT 1")
         .bind(recipeId).first<{ id: number }>();
       if (!providerSearchDone) {
-        const openverseSaved = await discoverOpenverseCandidates(recipeId, env);
-        const locSaved = await discoverLocCandidates(recipeId, env);
-        await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider_search_complete: true, openverse_saved: openverseSaved, library_of_congress_saved: locSaved });
+        const providerResults: Record<string, unknown> = {};
+        const runProvider = async (name: string, task: () => Promise<unknown>) => {
+          try { providerResults[name] = { status: "ok", result: await task() }; }
+          catch (error) {
+            const message = error instanceof Error ? error.message.slice(0, 240) : "Provider request failed.";
+            providerResults[name] = { status: "unavailable", error: message };
+            await addImageReviewEvent(env, recipeId, "error", null, { provider: name, message, isolated: true });
+          }
+        };
+        await runProvider("wikimedia_commons", async () => {
+          if (job!.status !== "exhausted") await discoverCommonsCandidates(recipeId, env);
+          return "completed";
+        });
+        await runProvider("openverse", () => discoverOpenverseCandidates(recipeId, env));
+        // LOC currently returns 403 from the Worker edge. Keep it isolated and
+        // record the failure rather than blocking the other providers.
+        await runProvider("library_of_congress", () => discoverLocCandidates(recipeId, env));
+        await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider_search_complete: true, provider_results: providerResults });
       }
       job = await env.DB.prepare("SELECT status, last_error FROM recipe_image_review_jobs WHERE recipe_id = ?")
         .bind(recipeId).first<{ status: string; last_error: string | null }>();
@@ -633,6 +647,22 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
   return adminJsonResponse({ saved: true, decision, candidate_id: candidate.id, image_linked: false });
 }
 
+
+async function handlePinterestResearch(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  const profile = await getRecipeImageSearchProfile(recipeId, env);
+  const terms = recipeImageSearchTerms(profile, recipeId);
+  const ingredientQuery = profile.ingredients.slice(0, 4).map(x => x.fr || x.ar).filter(Boolean).join(" ");
+  const query = [terms[2] || profile.titleFr, ingredientQuery, "recipe food photography"].filter(Boolean).join(" ").slice(0, 240);
+  const searchUrl = "https://www.pinterest.com/search/pins/?q=" + encodeURIComponent(query);
+  await addImageReviewEvent(env, recipeId, "candidate_discovered", null, {
+    provider: "pinterest", action: "research_search_opened", query, search_url: searchUrl,
+    note: "Pinterest search results are visual research leads only; pin content is not a reuse license."
+  });
+  return adminJsonResponse({ provider: "pinterest", query, search_url: searchUrl, rights_note: "Pinterest results are research leads only. Verify the original publisher and reuse license before using any image." });
+}
 
 async function handlePinterestReference(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
@@ -711,6 +741,8 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const pinterestResearchMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/pinterest-research$/i);
+  if (pinterestResearchMatch && request.method === "POST") return handlePinterestResearch(pinterestResearchMatch[1], request, env);
   const pinterestMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/pinterest-reference$/i);
   if (pinterestMatch && request.method === "POST") return handlePinterestReference(pinterestMatch[1], request, env);
   const controlMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/(pause|resume)$/i);
