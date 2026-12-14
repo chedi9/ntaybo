@@ -328,8 +328,9 @@
         const result=await adminFetch("/api/v1/admin/image-review/start",{
           method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipe_ids:ids})
         });
-        document.getElementById("queue-status").textContent="Recherche lancée pour "+result.queued+" recette(s). Ouvre une recette dans « Reprendre une recherche précédente » pour examiner les images.";
+        document.getElementById("queue-status").textContent="Recherche lancée. La première recette s'ouvre automatiquement.";
         await loadReviewJobs();
+        await openReviewJob(ids[0]);
       }catch(error){document.getElementById("queue-status").textContent=error.message;}
       finally{button.disabled=false;}
     });
