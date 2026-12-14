@@ -205,3 +205,11 @@ Goal: after recipes are loaded into D1, let the owner run a resumable process th
 - [ ] Build and QA French/LTR and Arabic/RTL; request separate production approval.
 
 Constraints: strict $0, no AI-generated food photos, no arbitrary search-result downloads or hotlinking, no automatic approval/publication, no paid services/billing activation, and no production D1 writes or deployment without explicit approval. Reuse existing recipe image fields before considering schema changes.
+### Step 1 audit progress — 2026-12-14
+
+- [x] Inspect current Worker/frontend for admin authentication and route protection: none found; the visible Sign in control is not authentication.
+- [x] Inspect existing recipe image fields and static asset binding: reusable metadata columns and existing static asset path are present.
+- [x] Check current frontend dependencies: no image sourcing/storage/auth package is installed.
+- [ ] Query live D1 recipe count and image coverage (read-only).
+- [ ] Verify account-specific no-cost authentication and storage options; do not enable billing.
+- [ ] Present the complete audit and proposed minimal design before coding.
