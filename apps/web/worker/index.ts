@@ -683,6 +683,76 @@ async function handleImageCandidateDecision(recipeId: string, candidateId: strin
 }
 
 
+async function handleOpenverseGallery(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  const job = await env.DB.prepare("SELECT recipe_id FROM recipe_image_review_jobs WHERE recipe_id = ?")
+    .bind(recipeId).first<{ recipe_id: string }>();
+  if (!job) return adminJsonResponse({ error: "Start a review job for this recipe first." }, 404);
+
+  const url = new URL(request.url);
+  const rawPage = Number(url.searchParams.get("page") ?? "1");
+  const page = Number.isInteger(rawPage) ? Math.max(1, Math.min(100, rawPage)) : 1;
+  try {
+    const profile = await getRecipeImageSearchProfile(recipeId, env);
+    const terms = recipeImageSearchTerms(profile, recipeId);
+    const query = terms[2] || terms[0] || profile.titleFr || profile.titleAr;
+    if (!query) return adminJsonResponse({ error: "No search terms are available for this recipe." }, 422);
+    const api = new URL("https://api.openverse.org/v1/images/");
+    api.searchParams.set("q", query);
+    api.searchParams.set("page", String(page));
+    api.searchParams.set("page_size", "12");
+    api.searchParams.set("license", "cc0,by,by-sa,pdm");
+    const response = await fetch(api.toString(), {
+      headers: { "Accept": "application/json", "User-Agent": "NtayboRecipeImageReview/0.3 (https://github.com/chedi9/ntaybo)" }
+    });
+    if (!response.ok) throw new Error("Openverse returned HTTP " + response.status + ".");
+    const data = await response.json() as { result_count?: number; page_count?: number; results?: Array<Record<string, unknown>> };
+    const items: Array<Record<string, unknown>> = [];
+    for (const item of data.results ?? []) {
+      const key = String(item.id ?? "");
+      const sourcePage = safeExternalHttpsUrl(item.foreign_landing_url);
+      const thumbnail = safeExternalHttpsUrl(item.thumbnail);
+      const original = safeExternalHttpsUrl(item.url);
+      const license = String(item.license ?? "").toLowerCase();
+      const version = String(item.license_version ?? "");
+      if (!key || !sourcePage || !thumbnail || !original || !["cc0", "by", "by-sa", "pdm"].includes(license)) continue;
+      if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) continue;
+      const licenseUrl = safeExternalHttpsUrl(item.license_url);
+      if (!licenseUrl) continue;
+      const licenseName = license === "pdm" ? "Public Domain Mark" : license.toUpperCase() + (version ? " " + version : "");
+      const title = String(item.title ?? "Openverse image").slice(0, 500);
+      const description = title;
+      const tags = Array.isArray(item.tags) ? item.tags.map((tag: unknown) =>
+        typeof tag === "string" ? tag : String((tag as Record<string, unknown>)?.name ?? "")
+      ).join(" ") : "";
+      const relevance = scoreRecipeImageCandidate(profile, title, description + " " + tags, recipeId);
+      const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons, download_allowed) VALUES (?, 'openverse', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0) RETURNING id")
+        .bind(recipeId, key, title, sourcePage, original, thumbnail, description,
+          String(item.creator ?? "").slice(0, 500), String(item.attribution ?? "").slice(0, 1000),
+          licenseName, licenseUrl, typeof item.filetype === "string" ? item.filetype : null,
+          Number.isFinite(Number(item.width)) ? Number(item.width) : null,
+          Number.isFinite(Number(item.height)) ? Number(item.height) : null,
+          relevance.score, JSON.stringify(relevance.reasons))
+        .first<{ id: number }>();
+      const existing = inserted ?? await env.DB.prepare("SELECT id FROM recipe_image_review_external_candidates WHERE recipe_id = ? AND provider = 'openverse' AND provider_file_key = ?")
+        .bind(recipeId, key).first<{ id: number }>();
+      if (!existing) continue;
+      const candidate = await env.DB.prepare("SELECT id, provider, file_title, file_page_url, original_url, thumbnail_url, artist, credit, license_name, license_url, relevance_score, match_reasons, review_status FROM recipe_image_review_external_candidates WHERE id = ? AND recipe_id = ?")
+        .bind(existing.id, recipeId).first<Record<string, unknown>>();
+      if (candidate) items.push(candidate);
+    }
+    await addImageReviewEvent(env, recipeId, "openverse_gallery_loaded", null, {
+      provider: "openverse", query, page, returned: items.length,
+      note: "Openverse discovery only; image reuse still requires per-image rights and visual review."
+    });
+    return adminJsonResponse({ provider: "openverse", query, page, page_count: data.page_count ?? null, result_count: data.result_count ?? null, items });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Openverse search failed.";
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
 async function handlePinterestResearch(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
@@ -772,6 +842,8 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
 
   if (path === "/api/v1/admin/image-review/start" && request.method === "POST") return handleStartImageReview(request, env);
   if (path === "/api/v1/admin/image-review/jobs" && request.method === "GET") return handleImageReviewJobs(request, env);
+  const openverseGalleryMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/openverse-gallery$/i);
+  if (openverseGalleryMatch && request.method === "GET") return handleOpenverseGallery(openverseGalleryMatch[1], request, env);
   const currentMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/current$/i);
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
