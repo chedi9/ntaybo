@@ -1,6 +1,22 @@
-# Ntaybo — Cooking Assistant App (Tunisia-First, Arabic & French)
+# Ntaybo — Tunisian Cooking Platform
 
-Ntaybo is a free, Tunisia-first cooking web/Android assistant that helps people turn ingredients they already have into meals they want to cook—built under a strict **$0 spending rule**.
+Ntaybo is a free, Tunisia-first cooking platform. The first release focuses on a useful, carefully curated collection of Tunisian recipes and a polished Arabic/French cooking experience. The catalogue will grow incrementally; a massive international database is not a launch requirement. The project follows a strict **$0 spending rule**.
+
+
+## Current Product Direction — Tunisian Cuisine First
+
+**MVP goal:** launch a useful Tunisian cooking experience before expanding the catalogue or database.
+
+- Start with Tunisian recipes only. The long-term planning target is approximately 1,000 distinct recipes, generated and reviewed in separate batches; this is not a launch gate.
+- Begin with a smaller, high-quality catalogue that is genuinely usable. Do not create duplicates or invent regional authenticity to meet a number.
+- Support Arabic (RTL) and French (LTR) from the beginning.
+- Prioritize a clear home screen, recipe search, categories, recipe details, favorites, and a reliable cooking flow.
+- Add meal planning, shopping lists, budgeting, broader ingredient coverage, and international cuisines progressively when each is justified by user needs.
+- Keep the existing data factory and archive work preserved, but deferred. Do not let archive imports, translation of the historical archive, or a large schema project block the MVP.
+- Generate recipe content in bounded batches, validate structure and duplicates, and require editorial review before publication. Preserve provenance and rights information; do not fabricate sources, claims, or nutrition/allergen guarantees.
+- Reuse the current schema and infrastructure where practical. Add or change tables only for a concrete MVP requirement.
+
+See [the current roadmap](docs/roadmap.md), [decision register](docs/DECISIONS.md), and [AI handoff](docs/AI_HANDOFF.md) for the authoritative scope.
 
 ## Project Structure
 
