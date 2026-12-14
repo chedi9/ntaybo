@@ -576,3 +576,14 @@ Step 1 is complete. Next is Step 2: confirm Cloudflare Access account compatibil
 - Login throttling is currently per-isolate only and is defense-in-depth, not production-grade distributed rate limiting. Do not expose production login until an appropriate edge rate limit is in place and security testing is complete.
 - No secrets configured, no production deployment, and no D1 writes performed.
 - Next: local build and auth-flow tests, then implement the protected admin dashboard and candidate review workflow.
+
+### Admin dashboard and recipe queue — current state (2026-12-14)
+
+- The authenticated dashboard shell is served at `/admin` (built from `apps/web/public/admin.html`).
+- Local password authentication is implemented with an 8-hour HMAC-signed HttpOnly cookie. This is local/pilot authentication, not production-hardened access control.
+- Added `GET /api/v1/admin/recipes/image-queue`, which independently verifies the admin session and performs read-only queries against `recipes`.
+- Supported query parameters: `image_status=missing|has-image|all`, `q`, `limit` (1–50), `offset`.
+- Response includes global counts and paginated recipe rows with both language titles and existing image metadata.
+- Dashboard now displays counts, search, filters, and pagination. It uses DOM text nodes for D1 content.
+- `archive_recipes` is explicitly excluded. No migration, candidate search, download, image linkage, or production deployment is part of this step.
+- Next: user must pull and locally verify build, queue counts, filters, search, pagination, and unauthenticated API denial. Only after that proceed to candidate discovery design/implementation.
