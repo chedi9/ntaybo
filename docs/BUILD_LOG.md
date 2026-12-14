@@ -552,3 +552,15 @@ Documented safeguards:
 - Reuse existing recipe image fields; defer schema changes until the read-only audit proves a need.
 
 **Next action:** Step 1 read-only audit of D1 image coverage, schema, Worker routing, authentication feasibility, static asset constraints, and no-cost storage options. No production writes or deployment.
+### 2026-12-14 — Image dashboard Step 1: preliminary code audit
+
+Read-only repository inspection completed:
+- No admin authentication/authorization middleware or admin routes found in the Worker.
+- Existing frontend Sign in control is not connected to authentication.
+- Worker API currently has public routes and wildcard CORS; this is not admin protection.
+- Existing recipe image fields can hold the approved asset reference, source, and license.
+- Static assets are served from the existing Vite/Cloudflare Worker asset directory.
+- No image search, processing, authentication, or object-storage package is currently present.
+- Account-specific Cloudflare Access/R2 capability and cost status remain unverified.
+
+No files outside documentation, dependencies, schema, D1 data, or production deployment were changed by this audit. Live D1 coverage query remains pending.
