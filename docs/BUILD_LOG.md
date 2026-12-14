@@ -430,3 +430,25 @@ The full v3 run generated local staging/report files only. No remote D1 rows wer
 - Local preview requested. Vite could not bind on `0.0.0.0:5173` or `127.0.0.1:5173` in the managed shell (`listen EPERM`). Owner can start from their terminal with `cd apps/web && npm run dev -- --host 127.0.0.1` and open `http://127.0.0.1:5173`.
 - **Not yet fetched/imported/deployed.** This shell has DNS resolution failure for external datasets. Wrangler is also unauthenticated (`npx wrangler whoami` requests `wrangler login`). No remote DB write or deploy. `python3 -m py_compile script/prepare_wikibooks_recipes.py`, `bash -n script/publish_wikibooks_recipes.sh`, `npm run build`, and `npx wrangler deploy --dry-run --outdir /tmp/ntaybo-wrangler-dry-run` passed; no tests were run.
 - Handoff: `docs/AI_HANDOFF.md`. Next action: `cd apps/web && npx wrangler login`, then from repo root run `bash script/publish_wikibooks_recipes.sh` in an internet-connected terminal. Verify count and sample methods/attribution live.
+
+
+## 2026-12-14 — Tunisian-first MVP direction
+
+### Owner decision
+
+- Replaced the immediate large-database / 2,000-recipe international launch objective with a Tunisian-cuisine-first MVP.
+- The long-term catalogue target is approximately 1,000 distinct Tunisian recipes, generated in separate manageable batches. This is not a launch blocker; a smaller reviewed catalogue can launch first.
+- The first product priority is a good bilingual Arabic/French menu and dependable recipe browsing/details, not completing a massive database or expanding every data domain.
+- International recipes, the large Open Recipe Archive, archive-wide translation/import, advanced planning, shopping/budgeting extensions, and other database tables are deferred until later needs justify them.
+- Existing archive, translation, importer, and data-quality work must be preserved, not deleted.
+
+### Content safeguards
+
+- Generate structured recipe batches (recommended 25–50 records per output), validate and deduplicate across batches, and review before publication.
+- Do not invent regional provenance, sources, licenses, nutrition/allergen guarantees, or cooking facts. Treat generated content as draft until editorially checked.
+- Keep Arabic/French aligned and retain provenance/rights information where source material is used.
+
+### Boundaries
+
+- Documentation-only scope update. No recipe data was generated/imported, no schema or migration was changed, no live D1 database was modified, and no deployment was performed.
+- Strict $0 rule and main-only preference remain active.
