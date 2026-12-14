@@ -10,6 +10,7 @@ Ntaybo is a free, Tunisia-first cooking platform. The first release focuses on a
 - Start with Tunisian recipes only. The long-term planning target is approximately 1,000 distinct recipes, generated and reviewed in separate batches; this is not a launch gate.
 - Begin with a smaller, high-quality catalogue that is genuinely usable. Do not create duplicates or invent regional authenticity to meet a number.
 - Support Arabic (RTL) and French (LTR) from the beginning.
+- Adopt a mixed visual recipe direction: real dish/ingredient photography plus reusable cooking-action illustrations. Start with recipe cards and detail pages, using rights-traceable, optimized assets; images supplement localized text.
 - Prioritize a clear home screen, recipe search, categories, recipe details, favorites, and a reliable cooking flow.
 - Add meal planning, shopping lists, budgeting, broader ingredient coverage, and international cuisines progressively when each is justified by user needs.
 - Keep the existing data factory and archive work preserved, but deferred. Do not let archive imports, translation of the historical archive, or a large schema project block the MVP.
@@ -62,3 +63,8 @@ npm run dev -- --host 0.0.0.0
 ```
 
 Open the local URL printed by Vite. Keep both terminals running while using the app. If Antigravity's forwarded page loads but API calls fail, check that FastAPI is still running on port `8000`.
+
+
+## Visual Recipe Direction
+
+The selected direction is mixed: real food photography for dishes and ingredients, with a small reusable set of cooking-action illustrations. The first scope is recipe discovery cards and recipe detail pages, piloted on five approved Tunisian recipes. Reuse the existing recipe/step image-reference fields before considering schema changes. See [the roadmap](docs/roadmap.md) and [AI handoff](docs/AI_HANDOFF.md). All media must be rights-traceable, optimized, accessible, optional to recipe usability, and compatible with the strict $0 rule.
