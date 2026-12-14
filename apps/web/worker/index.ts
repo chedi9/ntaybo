@@ -719,7 +719,7 @@ async function handlePinterestReference(recipeId: string, request: Request, env:
   if (!inserted) return adminJsonResponse({ error: "This Pinterest reference is already in the review queue." }, 409);
   await addImageReviewEvent(env, recipeId, "candidate_discovered", null, { provider: "pinterest", external_candidate_id: inserted.id, reference_only: true });
   await env.DB.prepare("UPDATE recipe_image_review_jobs SET status = 'reviewing', updated_at = CURRENT_TIMESTAMP WHERE recipe_id = ? AND status <> 'paused'").bind(recipeId).first();
-  return adminJsonResponse({ saved: true, candidate_id: inserted.id, provider: "pinterest", download_allowed: false });
+  return adminJsonResponse({ saved: true, candidate_id: inserted.id, provider: "pinterest", pin_url: normalized, download_allowed: false, rights_verified: false });
 }
 
 async function handleImageReviewJobControl(recipeId: string, action: "pause" | "resume", request: Request, env: Env): Promise<Response> {
