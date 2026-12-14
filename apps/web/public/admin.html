@@ -105,10 +105,23 @@
           </div>
         </div>
         <div class="secondary-actions">
-          <button class="primary" id="openverse-search" type="button" disabled>Voir des idées</button>
-          <button id="pinterest-research" type="button" disabled>Recherche Pinterest</button>
+          <button class="primary" id="pinterest-research" type="button" disabled>1 · Trouver des idées sur Pinterest</button>
           <button id="job-pause" type="button" disabled>Mettre en pause</button>
         </div>
+        <section class="pinterest-panel" aria-label="Pinterest inspiration">
+          <h3>2 · Ajouter une idée à cette recette</h3>
+          <p class="pinterest-help">Ouvre Pinterest, choisis une photo qui correspond au plat, puis colle le lien du Pin public ici. Ntaybo l’affichera et gardera la référence avec la recette.</p>
+          <form class="pinterest-form" id="pinterest-pin-form">
+            <input id="pinterest-pin-url" type="url" inputmode="url" autocomplete="url" placeholder="https://www.pinterest.com/pin/…" aria-label="Lien Pinterest" required>
+            <button class="primary" id="pinterest-pin-submit" type="submit">Ajouter le Pin</button>
+          </form>
+          <p class="pinterest-help" id="pinterest-pin-status" role="status" aria-live="polite">La référence est enregistrée dans l’historique. Pour publier une photo, il faut retrouver l’image originale et vérifier ses droits.</p>
+          <div class="pinterest-embed" id="pinterest-embed"></div>
+        </section>
+        <details class="openverse-fallback">
+          <summary>Autres images : recherche Openverse</summary>
+          <p class="pinterest-help">Alternative si Pinterest ne donne pas de résultat adapté. Images déclarées CC0, CC BY, CC BY-SA ou domaine public ; vérifie toujours la source.</p>
+          <button id="openverse-search" type="button" disabled>Rechercher des images sous licence</button>
         <section class="openverse-gallery" id="openverse-gallery" hidden aria-label="Images sous licences réutilisables">
           <div class="openverse-gallery-head">
             <div><h3>Images proposées par Openverse</h3><p class="pinterest-help">12 images par page. Vérifie le plat, l’auteur et la licence avant de choisir.</p></div>
@@ -121,17 +134,8 @@
             <button id="openverse-next" type="button" disabled>Photos suivantes</button>
           </div>
         </section>
-        <section class="pinterest-panel" aria-label="Pinterest inspiration">
-          <h3>Explorer un Pin dans Ntaybo</h3>
-          <p class="pinterest-help">Ouvre d’abord la recherche Pinterest, puis colle ici le lien d’un Pin public pour l’afficher dans ce tableau de bord.</p>
-          <form class="pinterest-form" id="pinterest-pin-form">
-            <input id="pinterest-pin-url" type="url" inputmode="url" autocomplete="url" placeholder="https://www.pinterest.com/pin/…" aria-label="Lien Pinterest" required>
-            <button class="primary" id="pinterest-pin-submit" type="submit">Afficher</button>
-          </form>
-          <p class="pinterest-help" id="pinterest-pin-status" role="status" aria-live="polite">L’intégration affiche le Pin depuis Pinterest. Elle ne télécharge pas l’image et ne donne aucun droit de réutilisation.</p>
-          <div class="pinterest-embed" id="pinterest-embed"></div>
-        </section>
-        <p class="notice">Une image acceptée n'est pas encore publiée. Sa source et sa licence doivent être vérifiées avant toute utilisation.</p>
+        </details>
+        <p class="notice">Pinterest sert de source principale d’inspiration. Un Pin ne prouve pas les droits d’utilisation : seule une photo dont la source originale et la licence sont vérifiées peut être intégrée à Ntaybo.</p>
         <details>
           <summary>Détails techniques et historique</summary>
           <div class="history" id="candidate-history">Aucun historique chargé.</div>
@@ -198,7 +202,9 @@
         meta.append(license);
       }
       document.getElementById("candidate-status").textContent=
-        "Photo sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
+        candidate.provider==="pinterest"
+          ? "Référence Pinterest enregistrée. Elle ne peut pas être acceptée comme fichier image : retrouve la source originale et vérifie ses droits."
+          : "Photo sélectionnée pour vérification. L’acceptation ne télécharge ni ne publie l’image.";
       document.getElementById("candidate-content").scrollIntoView({behavior:"smooth",block:"nearest"});
     }
 
@@ -229,7 +235,7 @@
         }
         status.textContent=(data.items||[]).length
           ? (data.items.length+" images affichées · requête : "+data.query+". Les licences sont déclarées par la source ; contrôle chaque image.")
-          : "Aucune image trouvée sur cette page. Essaie les pages suivantes ou la recherche Pinterest.";
+          : "Aucune image trouvée sur cette page. Essaie une autre recette ou reviens à Pinterest.";
         next.disabled=!openversePageCount||openversePage>=openversePageCount;
         prev.disabled=openversePage<=1;
       }catch(error){status.textContent=error.message||"La recherche Openverse a échoué.";}
@@ -352,7 +358,7 @@
       const button=document.getElementById("pinterest-pin-submit");
       const status=document.getElementById("pinterest-pin-status");
       const host=document.getElementById("pinterest-embed");
-      button.disabled=true;status.textContent="Vérification du lien Pinterest…";host.replaceChildren();
+      button.disabled=true;status.textContent="Ajout de la référence Pinterest…";host.replaceChildren();
       try{
         const result=await adminFetch("/api/v1/admin/image-review/"+encodeURIComponent(activeReviewRecipe)+"/pinterest-reference",{
           method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin_url:input.value})
@@ -361,7 +367,7 @@
         const link=document.createElement("a");link.setAttribute("data-pin-do","embedPin");link.href=result.pin_url;
         link.textContent="Afficher ce Pin sur Pinterest";quote.append(link);host.append(quote);
         await loadPinterestWidget();
-        status.textContent="Pin ajouté à l’historique de cette recette et affiché via le widget officiel Pinterest. Il reste une référence, pas une image approuvée.";
+        status.textContent="Pin ajouté à cette recette et affiché depuis Pinterest. Pour utiliser la photo, ouvre le Pin et retrouve le site d’origine ; la référence seule ne donne pas de droit de réutilisation.";
         input.value="";
         await openReviewJob(activeReviewRecipe);
       }catch(error){status.textContent=error.message||"Impossible d’afficher ce Pin.";}
