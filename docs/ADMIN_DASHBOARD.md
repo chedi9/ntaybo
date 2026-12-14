@@ -246,3 +246,18 @@ npx wrangler dev --local
 Apply only the already-required review migrations to local D1 (never use `--remote`). Open `/admin`, start or resume a review job, choose **Voir des idées**, inspect page 1, load the next page, select a result, and verify its source and license links appear in the review panel. Test accept and skip, and confirm neither action changes `recipes.image_reference` or creates public image files. Keep Pinterest research/Pin embed working independently.
 
 No production D1 operation, production migration, deployment, paid service, or image publication is part of this change.
+
+
+## Pinterest-first recipe photo workflow (2026-12-14)
+
+Pinterest is now the primary visual discovery action in the image-review dashboard:
+1. Select a recipe and start its review job.
+2. Open the recipe-specific Pinterest search.
+3. Paste a public Pin URL into the adjacent form to embed and record that reference against the recipe.
+4. Follow the Pin to its original publisher and verify the exact image licence or obtain permission before using the photo.
+
+The Openverse gallery is now a secondary, collapsed fallback rather than a competing primary action. Its Worker request retries once for transient HTTP 429/5xx and network failures, uses a 10-second request timeout, and reports provider failures separately from storage failures.
+
+**Rights boundary:** Pinterest is the primary inspiration source, not an image licence or a direct download source. A Pin cannot be accepted as a recipe image. The dashboard intentionally does not scrape Pinterest, extract image URLs, or copy Pin media into public assets. Only independently verified original files with compatible reuse rights can be applied to recipes.
+
+Local verification: pull `main`, run `npm run build` in `apps/web`, start `npx wrangler dev --local`, open `/admin`, start a review, use the Pinterest-first button, paste a public Pin URL, and confirm the embed and history entry. Then open the collapsed Openverse fallback and test the retry/error message. No production D1 operation, migration, or deployment is included.
