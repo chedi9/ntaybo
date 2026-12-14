@@ -184,7 +184,13 @@ def verify_provider_metadata(candidate: dict, provider: str):
         owner = photo.get("owner") or {}
         owner_id = str(owner.get("nsid") or "")
         page = "https://www.flickr.com/photos/" + owner_id + "/" + file_id
-        artist = str(owner.get("username") or owner.get("realname") or "")
+        artist_values = {
+            str(owner.get("username") or "").strip(),
+            str(owner.get("realname") or "").strip(),
+        } - {""}
+        artist = str(candidate.get("artist") or "").strip()
+        if artist not in artist_values:
+            raise ValueError("Flickr photographer identity changed or cannot be verified.")
         sizes = fetch_json(base + urllib.parse.urlencode({"method": "flickr.photos.getSizes", **common}))
         size_rows = (sizes.get("sizes") or {}).get("size") or []
         original = next((row.get("source") for row in size_rows if row.get("source") == expected_url), "")
@@ -195,7 +201,7 @@ def verify_provider_metadata(candidate: dict, provider: str):
     safe_image_url(provider, expected_url)
     if license_name != candidate.get("license_name") or license_url != candidate.get("license_url"):
         raise ValueError("The source license changed since the candidate was reviewed.")
-    if (candidate.get("artist") or "") != artist:
+    if provider != "flickr" and (candidate.get("artist") or "") != artist:
         raise ValueError("Photographer metadata changed since review.")
     return {"url": expected_url, "artist": artist, "license": license_name,
             "license_url": license_url, "page": page, "mime": mime}
