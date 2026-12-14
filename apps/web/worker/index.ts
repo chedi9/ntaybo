@@ -402,7 +402,7 @@ async function discoverCommonsCandidates(recipeId: string, env: Env): Promise<vo
     const fileKey = (page.title ?? "").replace(/^File:/i, "").trim();
     if (!fileKey) continue;
     const description = commonsText(meta.ImageDescription?.value);
-    const relevance = scoreRecipeImageCandidate(profile, page.title ?? "", description);
+    const relevance = scoreRecipeImageCandidate(profile, page.title ?? "", description, recipeId);
     const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_candidates (recipe_id, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
       .bind(recipeId, fileKey, page.title ?? ("File:" + fileKey), info.descriptionurl, info.url, info.thumburl,
         description, commonsText(meta.Artist?.value), commonsText(meta.Credit?.value),
@@ -464,14 +464,26 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
   return [...new Set(terms.map(x => x.trim()).filter(x => x.length >= 3))].slice(0, 4);
 }
 
-function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string): { score: number; reasons: string[] } {
+function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string, recipeId: string): { score: number; reasons: string[] } {
   const haystack = normalizeText(title + " " + description);
-  const titleFr = normalizeText(profile.titleFr);
-  const titleAr = normalizeText(profile.titleAr);
+  const aliases: Record<string, string> = {
+    rec_shakshouka_potato: "Tunisian shakshuka potatoes tomato",
+    rec_chicken_omelette_cheese: "chicken cheese omelette",
+    rec_brik_thon: "Tunisian tuna brik egg pastry",
+    rec_ojja_simple: "Tunisian ojja tomato eggs",
+    rec_makrouna_harissa_ton: "Tunisian pasta harissa tuna"
+  };
   let score = 0;
   const reasons: string[] = [];
-  if (titleFr && haystack.includes(titleFr)) { score += 35; reasons.push("French recipe title"); }
-  if (titleAr && haystack.includes(titleAr)) { score += 35; reasons.push("Arabic recipe title"); }
+  const tokens = (value: string) => normalizeText(value).split(" ").filter(x => x.length > 2 && !["the","and","with","aux","des","les","une","tunisian"].includes(x));
+  const hayTokens = new Set(tokens(haystack));
+  const titleTokens = new Set([...tokens(profile.titleFr), ...tokens(profile.titleAr)]);
+  const aliasTokens = new Set(tokens(aliases[recipeId] || ""));
+  const titleHits = [...titleTokens].filter(x => hayTokens.has(x)).length;
+  const aliasHits = [...aliasTokens].filter(x => hayTokens.has(x)).length;
+  score += Math.min(titleHits, 5) * 5 + Math.min(aliasHits, 5) * 5;
+  if (titleHits >= 2) reasons.push("recipe-title terms: " + titleHits);
+  if (aliasHits >= 2) reasons.push("dish-alias terms: " + aliasHits);
   let ingredientMatches = 0;
   for (const ingredient of profile.ingredients) {
     const names = [ingredient.fr, ingredient.ar, ingredient.canonical].map(normalizeText).filter(x => x.length >= 3);
@@ -514,7 +526,7 @@ async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<
       if (!licenseUrl) continue;
       const title = String(item.title ?? "Openverse image").slice(0, 500);
       const description = String(item.title ?? "").slice(0, 1000);
-      const relevance = scoreRecipeImageCandidate(profile, title, description);
+      const relevance = scoreRecipeImageCandidate(profile, title, description + " " + (Array.isArray(item.tags) ? item.tags.map((tag: unknown) => typeof tag === "string" ? tag : String((tag as Record<string, unknown>).name ?? "")).join(" ") : ""), recipeId);
       const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, original_url, thumbnail_url, description, artist, credit, license_name, license_url, mime_type, width, height, relevance_score, match_reasons, download_allowed) VALUES (?, 'openverse', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0) RETURNING id")
         .bind(recipeId, key, title, page, original, preview,
           description, String(item.creator ?? "").slice(0, 500),
@@ -547,7 +559,7 @@ async function discoverLocCandidates(recipeId: string, env: Env): Promise<number
     const rights = Array.isArray(item.rights) ? item.rights.map(String).join("; ") : String(item.rights ?? "");
     const title = String(item.title ?? "Library of Congress item").slice(0, 500);
     const description = String(item.description ?? "").slice(0, 1000);
-    const relevance = scoreRecipeImageCandidate(profile, title, description);
+    const relevance = scoreRecipeImageCandidate(profile, title, description, recipeId);
     const inserted = await env.DB.prepare("INSERT OR IGNORE INTO recipe_image_review_external_candidates (recipe_id, provider, provider_file_key, file_title, file_page_url, thumbnail_url, description, artist, credit, rights_statement, license_name, relevance_score, match_reasons, download_allowed) VALUES (?, 'library_of_congress', ?, ?, ?, ?, ?, ?, ?, ?, 'Rights require item-level verification', ?, ?, 0) RETURNING id")
       .bind(recipeId, key, title, page, preview,
         description, String(item.contributor ?? "").slice(0, 500),
