@@ -768,8 +768,8 @@ async function handleOpenverseGallery(recipeId: string, request: Request, env: E
         .bind(existing.id, recipeId).first<Record<string, unknown>>();
       if (candidate) items.push(candidate);
     }
-    await addImageReviewEvent(env, recipeId, "openverse_gallery_loaded", null, {
-      provider: "openverse", query, page, returned: items.length,
+    await addImageReviewEvent(env, recipeId, "candidate_discovered", null, {
+      provider: "openverse", operation: "gallery_loaded", query, page, returned: items.length,
       note: "Openverse discovery only; image reuse still requires per-image rights and visual review."
     });
     return adminJsonResponse({ provider: "openverse", query, page, page_count: data.page_count ?? null, result_count: data.result_count ?? null, items });
