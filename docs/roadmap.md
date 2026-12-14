@@ -176,3 +176,12 @@ Add only when the core product and user feedback justify it:
 **Current milestone:** Ntaybo v0.2 — complete and trustworthy Tunisian recipe experience.
 
 **Guardrails:** Preserve current architecture, Tunisian-first scope, Arabic/French support, and strict $0 rule. No further production D1 writes or deployments without explicit owner approval.
+
+### 2026-12-14 — Recipe detail usability increment
+
+- [x] Add a bilingual servings control to recipe details (1–20 servings) and scale displayed ingredient quantities proportionally from the default recipe yield.
+- [x] Improve responsive ingredient quantity layout, cooking-step separation, and long-text wrapping for Arabic RTL/French LTR.
+- [ ] Run production build and visually QA detail pages at desktop/mobile widths in both languages.
+- [ ] Deploy only after build success and explicit owner approval.
+
+Implementation commits: 1f83e411, 699af80b. No schema/API changes, D1 writes, or new dependencies.
