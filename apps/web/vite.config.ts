@@ -10,7 +10,14 @@ function localArchivePreview(): Plugin {
     apply: "serve",
     configureServer(server) {
       const previewPath = resolve(server.config.root, "../../kitchen-data-factory/data/imports/local_recipe_preview_2000.json");
-      const recordsPromise = readFile(previewPath, "utf-8").then((raw) => JSON.parse(raw) as Array<Record<string, unknown>>);
+      const recordsPromise = readFile(previewPath, "utf-8")
+        .then((raw) => JSON.parse(raw) as Array<Record<string, unknown>>)
+        .catch((error: unknown) => {
+          if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+            return null;
+          }
+          throw error;
+        });
       server.middlewares.use((request, response, next) => {
         const url = new URL(request.url ?? "/", "http://localhost");
         const prefix = "/__dev/archive/recipes";
@@ -21,6 +28,14 @@ function localArchivePreview(): Plugin {
         void recordsPromise.then((records) => {
           response.setHeader("Content-Type", "application/json; charset=utf-8");
           response.setHeader("Cache-Control", "no-store");
+          if (records === null) {
+            response.statusCode = 404;
+            response.end(JSON.stringify({
+              error: "Local archive preview data is not present in this checkout.",
+              hint: "Generate kitchen-data-factory/data/imports/local_recipe_preview_2000.json or use the normal API routes.",
+            }));
+            return;
+          }
           const id = decodeURIComponent(url.pathname.slice(prefix.length).replace(/^\//, ""));
           if (id) {
             const record = records.find((item) => item.id === id);
