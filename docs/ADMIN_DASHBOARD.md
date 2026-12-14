@@ -268,3 +268,56 @@ Local verification: pull `main`, run `npm run build` in `apps/web`, start `npx w
 Pinterest controls and embeds have been removed from the primary review interface. When an administrator opens a recipe review, the dashboard automatically requests a page of Openverse suggestions and displays image previews, creator, declared licence, and source link directly in the page. Pagination remains available. Selecting a suggestion opens the existing candidate verification panel; no image is downloaded, attached, or published by this action.
 
 The gallery endpoint checks that local migrations 0012 and 0013 are present before querying the external-candidate ledger. If the schema is incomplete, it returns a clear local-migration instruction instead of a generic database error. Apply pending migrations locally from apps/web with: npx wrangler d1 migrations apply ntaybo-db --local. Never use --remote for this verification.
+
+
+## Multi-source recipe photo dashboard — 2026-12-15
+
+The admin page now groups pending candidates from the legacy Commons/Openverse/Library of Congress/Pinterest ledgers and the new provider-specific ledger in one gallery. The gallery can be filtered by source and displays creator, license and relevance information. Relevance scores are sorting hints only.
+
+### Automated discovery and staged download
+
+- Wikimedia Commons: existing API discovery and the existing accepted-photo ingestion script.
+- Openverse: existing API discovery and review. Its aggregated image URLs are not included in the new provider-specific downloader.
+- Pixabay: official API search when `PIXABAY_API_KEY` is configured. Candidate source and creator are recorded. The API requires Pixabay to be identified in search results and limits systematic/bulk downloading; only individually selected and accepted photos should be staged.
+- Pexels: official API search when `PEXELS_API_KEY` is configured. New API key issuance is currently paused; an existing key can still be configured. Show the photographer and link to Pexels.
+- Flickr: official API search when `FLICKR_API_KEY` is configured. Only CC0, Public Domain Mark, CC BY and CC BY-SA results are discovered. Flickr requires prior permission for commercial API use; obtain that permission before using it for an ad-supported/commercial Ntaybo release.
+
+The new local downloader is `kitchen-data-factory/scripts/ingest_accepted_multisource_recipe_photo.py`. The dashboard provides a copyable prepare command for Wikimedia Commons, Pixabay, Pexels and Flickr candidates. The downloader re-fetches the provider record, checks that the photo URL, creator and license still match the accepted candidate, validates the image host, file type, size and decoded image, then stages 480px/960px WebP files outside the public asset folder. The separate `install` command writes local public assets and `credits.json`; `sql` prints a conditional local-D1 statement. None of these commands writes D1 or deploys.
+
+### Manual discovery sources
+
+The dashboard links to Unsplash, Foodiesfeed, Scatter Jar, Free Food Photos and Kaboompics. These sites do not currently have a supported Ntaybo integration in this workflow, so the dashboard opens their websites instead of scraping their pages or pretending they have APIs.
+
+- Unsplash API is not used for local downloads: its API guidelines require API-returned hotlinked image URLs and a download-tracking request. Manual website downloads must follow the photo's Unsplash license.
+- Foodiesfeed describes its free photos as CC0-equivalent for personal/commercial projects, but does not permit repackaging the images as a competing image library or standalone downloads.
+- Scatter Jar permits commercial use and edits but prohibits redistribution as a downloadable stock-photo collection.
+- Free Food Photos: check the individual site's terms and attribution requirements before use.
+- Kaboompics: use only photos marked Standard License; exclude Editorial Use Only. Where Ntaybo's in-app use is not clearly covered by the specific photo terms, obtain written permission first.
+
+### Local setup and verification
+
+From the repository root, pull `main`, then create `apps/web/.dev.vars` locally with any API keys you already have. Never commit that file.
+
+```dotenv
+PIXABAY_API_KEY=your_free_pixabay_key
+PEXELS_API_KEY=your_existing_pexels_key
+FLICKR_API_KEY=your_flickr_key
+```
+
+Then from `apps/web`:
+
+```bash
+npx wrangler d1 migrations apply ntaybo-db --local
+npm run build
+npx wrangler dev --local
+```
+
+Migration `0015_multisource_image_providers.sql` is local-only until separately approved. Do not use `--remote`, `wrangler secret put`, or deploy as part of this phase. No production D1 migration or deployment was performed.
+
+### Important boundaries
+
+- Accepting an image records the review decision. It does not itself download, attach, or publish the file.
+- Automatic local staging is currently supported for Commons, Pixabay, Pexels and Flickr only.
+- Openverse and Library of Congress remain review-only in this downloader. Pinterest remains a discovery/reference source only.
+- Unsplash, Foodiesfeed, Scatter Jar, Free Food Photos and Kaboompics are manual discovery links only; there is no scraping or bulk downloading.
+- No API key, subscription, paid service, production write or deployment was added.

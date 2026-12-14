@@ -675,3 +675,15 @@ Added migration `apps/web/migrations/0014_add_five_test_recipes.sql` with five o
 ### Migration 0014 SQL correction
 
 The first local application attempt exposed a SQLite `too many terms in compound SELECT` error in the ingredient inserts. The migration was corrected to use one multi-row `VALUES` insert instead of compound SELECTs. The corrected migration is committed; the owner should pull and retry locally. The failed attempt did not establish that the recipes were inserted. No remote database was touched.
+
+
+## 2026-12-15 — Multi-source recipe photo dashboard
+
+- Added migration `0015_multisource_image_providers.sql` for a provider-neutral Pixabay/Pexels/Flickr candidate ledger without rebuilding the legacy tables.
+- Added optional Worker secret bindings for Pixabay, Pexels and Flickr; keys are never exposed to the browser.
+- Added isolated official API discovery adapters for Pixabay, Pexels and Flickr, preserving source page, original/thumbnail URLs, creator, license and recipe-relevance metadata.
+- Added a combined pending-candidate gallery endpoint and connected the dashboard's filterable gallery.
+- Added manual discovery links for Unsplash, Foodiesfeed, Scatter Jar, Free Food Photos and Kaboompics. No HTML scraping is used for sites without supported APIs.
+- Added `ingest_accepted_multisource_recipe_photo.py` for individually accepted Pixabay/Pexels/Flickr candidates. It rechecks provider metadata, verifies approved image hosts and image bytes, stages optimized WebP variants, records attribution, and prints SQL rather than changing D1.
+- The dashboard now offers a copyable local prepare command for Commons and the new API-backed providers.
+- Local D1 migration, build and manual browser tests remain to be run by the owner. No remote migration, production D1 write, secret upload or deployment was performed.

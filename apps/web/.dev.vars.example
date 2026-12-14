@@ -1,0 +1,5 @@
+# Optional free image-provider API keys for local Worker development.
+# Copy the needed entries to apps/web/.dev.vars. Never commit real keys.
+PIXABAY_API_KEY=your_free_pixabay_key
+PEXELS_API_KEY=your_existing_pexels_key
+FLICKR_API_KEY=your_flickr_key
