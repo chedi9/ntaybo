@@ -217,3 +217,32 @@ Local verification:
 5. Confirm no recipe image fields or public assets change.
 
 No remote D1 migration, production write, or deployment is part of this change.
+
+
+## Openverse photo gallery inside the review dashboard
+
+The review card now has a **Voir des idées** action that opens a paginated Openverse gallery inside Ntaybo. It shows up to 12 image previews per page, with the declared creator and license, and a **Choisir cette photo** action. Previous/next controls request additional pages from Openverse; results are saved as pending Openverse candidates in the existing external-candidate review ledger.
+
+- Worker endpoint: `GET /api/v1/admin/image-review/:recipeId/openverse-gallery?page=1`.
+- Requires a valid admin session and an existing review job.
+- Uses the recipe's curated search alias/title and ingredient-aware search profile.
+- Requests only CC0, CC BY, CC BY-SA, and Public Domain Mark results; unknown, NC, and ND results are excluded.
+- The Worker validates HTTPS source/preview URLs and requires a license URL and supported license/version before saving a candidate.
+- Choosing a gallery result loads it into the existing single-image review panel. The administrator can then accept or skip it; accepted means a review decision only.
+- The existing Pinterest search and official Pin embed remain separate inspiration tools. Pinterest results are not copied into the Openverse gallery and do not establish reuse rights.
+
+**Rights boundary:** Openverse is a discovery index, not a guarantee that an image is correctly licensed or depicts the exact recipe. Inspect the original source page, creator, exact license terms, and visual suitability before acceptance. Acceptance still does not download, optimize, attach, or publish the image. The current accepted-photo ingestion utility remains Wikimedia Commons-only.
+
+### Local verification
+
+From the repository root, update `main`, then:
+
+```bash
+cd apps/web
+npm run build
+npx wrangler dev --local
+```
+
+Apply only the already-required review migrations to local D1 (never use `--remote`). Open `/admin`, start or resume a review job, choose **Voir des idées**, inspect page 1, load the next page, select a result, and verify its source and license links appear in the review panel. Test accept and skip, and confirm neither action changes `recipes.image_reference` or creates public image files. Keep Pinterest research/Pin embed working independently.
+
+No production D1 operation, production migration, deployment, paid service, or image publication is part of this change.
