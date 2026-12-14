@@ -964,3 +964,47 @@ Public ingredient search and parser suggestions must exclude draft catalogue ent
 Free-tier limits recorded on 2026-12-11: 500 MB per database, 5 GB account-wide storage, 100,000 rows written/day, and 5 million rows read/day. The archive represents at least 446,112 recipe + ingredient rows before steps, metadata, and relation rows. A resumable multi-day import may be required. Final database size is unknown and must be measured from a local SQLite build; compressed ZIP size (~80 MB) is not a reliable storage estimate.
 
 No archive-specific migration has been applied to live D1. No archive rows have been imported. A remote import requires explicit owner approval and a verified backup. The strict $0 spending rule remains in force.
+
+
+## 25. Visual Recipe Media (2026-12-14)
+
+### 25.1 Product direction
+
+The selected visual direction is mixed:
+- Real food photography for finished dishes and ingredient recognition.
+- A small reusable illustration set for common cooking actions.
+- Localized written instructions remain available alongside visuals; imagery must not become the only instruction channel.
+
+The first implementation scope is recipe discovery cards and recipe detail pages. Begin with a five-approved-Tunisian-recipe pilot, including Brik au thon.
+
+### 25.2 Existing schema and API reuse
+
+The initial D1 schema already defines:
+- `recipes.image_reference`
+- `recipes.image_source`
+- `recipes.image_license`
+- `recipe_steps.image_reference`
+
+The current Worker match/detail projections and frontend types/components do not yet expose/render all these fields. The recipe detail currently displays raw ingredient IDs instead of localized ingredient names. Ingredient rows do not currently define an image field.
+
+Implementation should first inventory existing references and rights metadata, then expose existing recipe/step media fields through Worker responses and frontend types. Resolve ingredient names through the existing ingredient catalogue using the active language. A static local ingredient-image manifest keyed by canonical ingredient ID is acceptable for the initial pilot. Do not add a database table, column, or migration unless the audit proves a concrete requirement.
+
+### 25.3 Asset and rights requirements
+
+- Prefer original/owner-created assets and verified public-domain or appropriately licensed media.
+- Record image source and license; do not assume archive image rights or scrape arbitrary search results.
+- Initially evaluate optimized static assets under `apps/web/public/images/` using the existing Vite/Worker static asset delivery path. Confirm deployment asset limits before scaling.
+- Use responsive dimensions, lazy loading where appropriate, meaningful French/Arabic alt text, and graceful placeholders/fallbacks.
+- Missing images must never block recipe browsing, publication, or cooking.
+- Images do not establish culinary authenticity, nutrition, food safety, or allergen status.
+- No paid image APIs, storage, subscriptions, or other paid dependencies under the current $0 policy.
+
+### 25.4 Acceptance criteria
+
+- Recipe cards and detail pages render valid images when available and a deliberate fallback when absent.
+- French LTR and Arabic RTL layouts remain correct.
+- Ingredient names are localized; raw internal ingredient IDs are not shown to users.
+- Image source/license metadata remains traceable.
+- Image assets are optimized and do not cause large startup downloads.
+- Written ingredients and instructions remain complete and usable without images.
+- The five-recipe pilot passes local build and manual bilingual QA before any production release.
