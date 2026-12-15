@@ -323,18 +323,29 @@ function RecipeImage({
   alt,
   lang,
   className,
+  source,
+  license,
 }: {
   src?: string | null;
   alt: string;
   lang: Lang;
   className: string;
+  source?: string | null;
+  license?: string | null;
 }) {
   const [failed, setFailed] = useState(false);
   const pinterestPinId = typeof src === "string"
     ? src.match(/^https:\/\/(?:www\.)?pinterest\.com\/pin\/([0-9]+)\/?$/i)?.[1]
     : undefined;
+  const safeSource = typeof source === "string" && /^https:\/\//i.test(source) ? source : null;
+  const licenseUrl = typeof license === "string" ? license.match(/https:\/\/[^\s|]+/)?.[0] : undefined;
+  const licenseLabel = licenseUrl && license
+    ? license.replace(licenseUrl, "").replace(/\s*\|\s*$/, "").trim()
+    : license || "";
+
+  let imageNode: ReactNode;
   if (pinterestPinId) {
-    return (
+    imageNode = (
       <div className={className + " recipe-image-pinterest-frame"}>
         <iframe
           title={alt + " — Pinterest"}
@@ -344,24 +355,43 @@ function RecipeImage({
         />
       </div>
     );
-  }
-  if (!src || failed) {
+  } else if (!src || failed) {
     const fallback = lang === "ar" ? "الصورة غير متاحة" : "Photo indisponible";
-    return (
+    imageNode = (
       <div className={"recipe-image-placeholder " + className} role="img" aria-label={alt + " — " + fallback}>
         <span>{fallback}</span>
       </div>
     );
+  } else {
+    imageNode = (
+      <img
+        className={className}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    );
   }
+
   return (
-    <img
-      className={className}
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
+    <>
+      {imageNode}
+      {safeSource && (
+        <p className="recipe-image-credit">
+          <a href={safeSource} target="_blank" rel="noopener noreferrer">
+            {lang === "ar" ? "مصدر الصورة" : "Source de la photo"}
+          </a>
+          {licenseLabel && <span>{licenseLabel}</span>}
+          {licenseUrl && (
+            <a href={licenseUrl} target="_blank" rel="noopener noreferrer">
+              {lang === "ar" ? "الرخصة" : "Licence"}
+            </a>
+          )}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -383,7 +413,7 @@ function RecipeCard({
 
   return (
     <article className="recipe-card">
-      <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-card-image" />
+      <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-card-image" source={recipe.image_source} license={recipe.image_license} />
       <div className="meta-row">
         <span className="meta-chip">
           <Icon name="clock" />
@@ -477,7 +507,7 @@ function RecipeDetailView({
         {t.backResults}
       </button>
       <div className="detail-hero">
-        <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-detail-image" />
+        <RecipeImage src={recipe.image_reference} alt={primaryTitle} lang={lang} className="recipe-detail-image" source={recipe.image_source} license={recipe.image_license} />
         <p className="verified">
           <Icon name="checkCircle" />
           {t.verifiedRecipe} · {recipe.source_name ?? "Ntaybo"}
