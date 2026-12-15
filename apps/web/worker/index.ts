@@ -1038,13 +1038,13 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
     for (const item of data.results ?? []) {
       const id = typeof item.id === "string" ? item.id : "";
       const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
-      const imageUrl = safeExternalHttpsUrl(item.thumbnail);
-      const originalUrl = safeExternalHttpsUrl(item.url);
+      const imageUrl = safeExternalHttpsUrl(item.url);
+      const originalUrl = imageUrl;
       const license = String(item.license ?? "").toLowerCase();
       const version = String(item.license_version ?? "");
       const licenseUrl = safeExternalHttpsUrl(item.license_url);
 
-      if (!id || !sourceUrl || !imageUrl || !originalUrl || !licenseUrl ||
+      if (!id || !sourceUrl || !imageUrl || !licenseUrl ||
           !["cc0", "pdm", "by", "by-sa"].includes(license)) continue;
       if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) continue;
 
