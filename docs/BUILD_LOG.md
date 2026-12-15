@@ -717,3 +717,13 @@ No schema migration, paid service, production write, or deployment is involved.
 ## Openverse thumbnail 424 fallback (2026-12-15)
 
 Some Openverse thumbnail proxy requests return HTTP 424 with `Thumbnail unavailable from provider` (including a current Wikimedia thumbnail sizing issue). The primary gallery preview now uses the original direct media URL from the Openverse image record, while the thumbnail endpoint is optional metadata and no longer a reason to discard a candidate. The browser uses the standard strict-origin-when-cross-origin referrer policy instead of suppressing the referrer entirely. Cover selection still re-fetches and verifies the image detail record, then stores the direct media URL and attribution fields. No image bytes are proxied, downloaded, or stored by this change.
+
+
+## 2026-12-15 — Pixabay added to the combined recipe-photo gallery
+
+- Added official optional Pixabay API search to the existing `/admin` page. Pinterest, Openverse, and Pixabay now share one gallery, up to 10 results from each source.
+- Added 20 Tunisian dish aliases with Arabic/French title matching and paired English/French search phrases.
+- Pixabay candidate filtering requires photo type, food category, landscape orientation, and 1000×650 minimum dimensions. Candidate ranking uses text relevance, resolution and popularity indicators.
+- Search result payloads are cached for 24 hours. The API key remains server-side.
+- Pixabay selection is recorded as an accepted local candidate; the UI provides one import command which revalidates, downloads only the selected photo, generates WebP variants, keeps attribution, builds the app, and updates LOCAL D1. No remote D1 or deployment.
+- The existing Pinterest/Openverse flow and old multi-source dashboard are preserved.
