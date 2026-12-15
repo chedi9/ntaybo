@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Images Pinterest — Ntaybo</title>
+  <title>Images des recettes — Ntaybo</title>
   <style>
     :root{font-family:Inter,"Nunito Sans",system-ui,sans-serif;color:#203126;background:#f5f7f2;font-synthesis:none;text-rendering:optimizeLegibility}
     *{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:#e9eee7;color:#294331;font-weight:750;cursor:pointer}button:hover{filter:brightness(.97)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a06c;outline-offset:3px}
@@ -25,9 +25,9 @@
       </div>
     </header>
     <section class="intro">
-      <p class="eyebrow">Administration · Pinterest Partner Search</p>
+      <p class="eyebrow">Administration · Galerie d’images multi-sources</p>
       <h1>Choisir une photo pour chaque recette</h1>
-      <p>Choisis une recette. Ntaybo cherche jusqu’à 20 Pins officiels et affiche leurs aperçus ici. Clique sur « Mettre en couverture » sous la photo choisie : Ntaybo enregistre le lien du Pin, sans télécharger l’image.</p>
+      <p>Choisis une recette. Ntaybo charge jusqu’à 10 Pins Pinterest et 10 photos Openverse dans une seule galerie. Clique sur « Mettre en couverture » pour associer la photo à la recette, avec sa source et sa licence.</p>
     </section>
 
     <section class="panel">
@@ -99,7 +99,6 @@
     let bookmarks=[null];
     let pinPageIndex=0;
     let lastSearchCountry="US";
-    let openversePageCount=0;
 
     async function adminFetch(path,options={}){
       const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...options});
@@ -186,7 +185,7 @@
       document.getElementById("next-pins").disabled=true;
       document.getElementById("next-pins-bottom").disabled=true;
       document.getElementById("prev-pins").disabled=true;
-      bookmarks=[null];pinPageIndex=0;openversePageCount=0;
+      bookmarks=[null];pinPageIndex=0;
       setStatus("search-status",message||"Lance une recherche combinée.");
     }
 
@@ -202,7 +201,7 @@
       if(!selectedRecipe)return;
       const country=document.getElementById("search-country").value;
       if(pageIndex===0){
-        bookmarks=[null];pinPageIndex=0;lastSearchCountry=country;openversePageCount=0;
+        bookmarks=[null];pinPageIndex=0;lastSearchCountry=country;
       }else if(country!==lastSearchCountry){
         clearGallery("La région a changé. Relance la recherche.");
         return;
@@ -238,10 +237,8 @@
         }
         if(openverseResult.status==="fulfilled"){
           openverseData=openverseResult.value;
-          openversePageCount=Number(openverseData.page_count||0);
         }else{
           errors.push("Openverse : "+(openverseResult.reason&&openverseResult.reason.message||"source indisponible"));
-          openversePageCount=0;
         }
 
         const pinItems=pinData&&Array.isArray(pinData.items)?pinData.items.slice(0,10).map(item=>({...item,provider:"pinterest"})):[];
