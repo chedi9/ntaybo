@@ -687,3 +687,12 @@ The first local application attempt exposed a SQLite `too many terms in compound
 - Added `ingest_accepted_multisource_recipe_photo.py` for individually accepted Pixabay/Pexels/Flickr candidates. It rechecks provider metadata, verifies approved image hosts and image bytes, stages optimized WebP variants, records attribution, and prints SQL rather than changing D1.
 - The dashboard now offers a copyable local prepare command for Commons and the new API-backed providers.
 - Local D1 migration, build and manual browser tests remain to be run by the owner. No remote migration, production D1 write, secret upload or deployment was performed.
+
+
+## Pinterest Partner Pins visual selection gallery (2026-12-15)
+
+Replaced the Pinterest bookmarklet/manual URL workflow on `/admin` with an in-dashboard Pinterest Partner Pins gallery. For the selected recipe, the Worker makes an authenticated call to Pinterest's official beta endpoint and requests 20 Pins per page. The dashboard displays image previews, title/description, Pin link, region selector, and pagination. **Mettre en couverture** writes only the canonical Pin URL to the recipe's image fields; there is no image download or local storage. When a recipe gets a cover, the admin queue automatically selects the next recipe.
+
+Configuration: `PINTEREST_ACCESS_TOKEN` is server-only and belongs in the untracked `apps/web/.dev.vars` for local work. Never commit or paste a real token. Pinterest says Search Partner Pins requires app beta approval and OAuth scopes `boards:read` and `pins:read`. Pinterest's endpoint does not support Tunisia; selectable countries are AU, CA, GB, IE, NZ and US. This is explicitly shown in the dashboard.
+
+The multi-source dashboard is retained at `/admin/multisource`. No remote D1 change, production deployment, image download, or public image-file creation is part of this change. Local build and live API verification remain required, using a fresh non-exposed token.
