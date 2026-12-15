@@ -727,3 +727,12 @@ Some Openverse thumbnail proxy requests return HTTP 424 with `Thumbnail unavaila
 - Search result payloads are cached for 24 hours. The API key remains server-side.
 - Pixabay selection is recorded as an accepted local candidate; the UI provides one import command which revalidates, downloads only the selected photo, generates WebP variants, keeps attribution, builds the app, and updates LOCAL D1. No remote D1 or deployment.
 - The existing Pinterest/Openverse flow and old multi-source dashboard are preserved.
+
+
+## 2026-12-15 — Preview errors and pending Pinterest Partner Search
+
+- Added an explicit `PINTEREST_PARTNER_SEARCH_ENABLED` gate. It defaults to disabled, returns a non-error status to the gallery, and avoids repeated upstream calls while Pinterest Partner Search approval is pending.
+- Openverse's own `/thumb/` proxy is no longer sent to the browser because it can return HTTP 424 error content that Chromium blocks as an image.
+- For Openverse originals on `upload.wikimedia.org`, the gallery now derives a native 500px Wikimedia thumbnail URL on `thumb.wikimedia.org`. Original URL and attribution validation are unchanged.
+- Non-Wikimedia media hosts can still reject direct browser previews. The exact full Request URL and response Content-Type are needed to diagnose any remaining ORB failures.
+- No image bytes are downloaded by the preview change. No deploy or remote D1 operation.
