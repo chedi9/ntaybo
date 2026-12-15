@@ -369,3 +369,14 @@ The Worker reads `PINTEREST_ACCESS_TOKEN` only from its server environment. For 
 Pinterest documents Search Partner Pins as a beta endpoint not available to all apps. The token needs `boards:read` and `pins:read`. The endpoint requires `country_code`, and the only documented values are `AU`, `CA`, `GB`, `IE`, `NZ` and `US`; Tunisia is not supported. The dashboard lets the administrator choose one of these supported regions and defaults to US. Results are region-contextual, not Tunisia-localized.
 
 The legacy multi-source dashboard remains at `/admin/multisource` and its provider logic/import tooling remains separate. No Pinterest image download or production publication is performed by the gallery. Each click explicitly changes the selected recipe's image reference and uses the official Pin embed only.
+
+
+## Unified Pinterest + Openverse gallery (2026-12-15)
+
+The primary `/admin` recipe-photo page now searches two providers at the same time and combines their results in one gallery: up to 10 Pinterest Partner Pins and up to 10 Openverse images per page. Results are interleaved and each card identifies its source. Provider failures are isolated, so a Pinterest token or beta-access error does not hide Openverse results.
+
+Openverse search uses its public image API without an API key and filters for CC0, Public Domain Mark, CC BY and CC BY-SA. Selecting an Openverse card causes the Worker to fetch the image's detail record by its Openverse identifier, re-check the original image URL, source page, exact licence and licence version, then save the direct image URL with the publisher source and creator/licence attribution in the existing recipe fields. The public recipe view displays the source and licence credit. No image bytes are downloaded in this workflow.
+
+Pinterest candidates continue to use the official Partner Pins API and official Pin embed. This feed remains conditional on Pinterest granting the application access to the beta endpoint and on a valid token; its failure does not stop Openverse. The country selector applies only to Pinterest.
+
+No schema migration, API key, subscription, production D1 write, deployment, or image download was added.
