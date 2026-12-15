@@ -338,7 +338,7 @@ function RecipeImage({
     ? src.match(/^https:\/\/(?:www\.)?pinterest\.com\/pin\/([0-9]+)\/?$/i)?.[1]
     : undefined;
   const safeSource = typeof source === "string" && /^https:\/\//i.test(source) ? source : null;
-  const licenseUrl = typeof license === "string" ? license.match(/https:\/\/[^\s|]+/)?.[0] : undefined;
+  const licenseUrl = typeof license === "string" ? license.match(/https:\/\/[^\s|]+$/)?.[0] : undefined;
   const licenseLabel = licenseUrl && license
     ? license.replace(licenseUrl, "").replace(/\s*\|\s*$/, "").trim()
     : license || "";
