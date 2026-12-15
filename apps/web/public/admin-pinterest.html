@@ -257,9 +257,15 @@
         document.getElementById("gallery-count").textContent=
           pinItems.length+" Pinterest · "+openverseItems.length+" Openverse";
         let status=pinItems.length+" résultat(s) Pinterest · "+openverseItems.length+" photo(s) Openverse.";
+        if(openverseData){
+          status+=" Openverse : "+Number(openverseData.raw_results||0)+" fiches examinées, "+Number(openverseData.rejected_results||0)+" écartées.";
+          if(Array.isArray(openverseData.search_errors)&&openverseData.search_errors.length){
+            status+=" Une partie des recherches Openverse a échoué.";
+          }
+        }
         if(errors.length)status+=" Certaines sources sont momentanément indisponibles : "+errors.join(" — ");
-        else if(!combined.length)status="Aucune image exploitable trouvée. Essaie une autre recette ou une autre région Pinterest.";
-        setStatus("search-status",status,errors.length>0);
+        else if(!combined.length)status+=" Aucun résultat exploitable. Les compteurs ci-dessus indiquent si la recherche a trouvé des fiches ou si les métadonnées les ont écartées.";
+        setStatus("search-status",status,errors.length>0||(openverseData&&openverseData.search_errors&&openverseData.search_errors.length>0));
       }finally{
         button.disabled=!selectedRecipe;
       }
