@@ -91,6 +91,9 @@ function jsonResponse(data: unknown, status = 200): Response {
 }
 
 
+const PIXABAY_CACHE_TTL_SECONDS = 86400;
+const pixabaySearchMemoryCache = new Map<string, { expiresAt: number; payload: PixabaySearchPayload }>();
+interface PixabaySearchPayload { totalHits?: number; hits?: Array<Record<string, unknown>>; }
 const ADMIN_COOKIE = "ntaybo_admin_session";
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const encoder = new TextEncoder();
@@ -455,6 +458,47 @@ async function getRecipeImageSearchProfile(recipeId: string, env: Env): Promise<
   };
 }
 
+
+type TunisianPhotoAlias = { match: string[]; english: string; french: string };
+const TUNISIAN_RECIPE_PHOTO_ALIASES: TunisianPhotoAlias[] = [
+ {match:["rec_lablabi_test","lablabi","لبلابي"],english:"Tunisian lablabi chickpea bread soup",french:"lablabi tunisien pois chiches pain"},
+ {match:["rec_brik_thon","brik","brick","بريك"],english:"Tunisian brik tuna egg pastry",french:"brik tunisien thon oeuf"},
+ {match:["rec_ojja_simple","ojja","ojja merguez","عجة"],english:"Tunisian ojja merguez tomato eggs",french:"ojja tunisienne merguez tomate oeufs"},
+ {match:["rec_shakshouka_potato","shakshouka","chakchouka","شكشوكة"],english:"Tunisian chakchouka potatoes tomato eggs",french:"chakchouka tunisienne pomme de terre tomate"},
+ {match:["rec_makrouna_harissa_ton","makrouna","makarouna","مقرونة"],english:"Tunisian makrouna pasta tomato harissa",french:"makrouna tunisienne sauce tomate harissa"},
+ {match:["couscous","كسكسي"],english:"Tunisian couscous vegetables chickpeas",french:"couscous tunisien legumes pois chiches"},
+ {match:["kafteji","كفتاجي"],english:"Tunisian kafteji fried vegetables egg",french:"kafteji tunisien legumes frits oeuf"},
+ {match:["slata mechouia","salade mechouia","سلاطة مشوية"],english:"Tunisian slata mechouia grilled pepper tomato salad",french:"slata mechouia tunisienne salade poivrons grilles"},
+ {match:["mloukhia","ملوخية"],english:"Tunisian mloukhia stew",french:"mloukhia tunisienne"},
+ {match:["tajine tunisien","tajine","طاجين"],english:"Tunisian tajine potato parsley egg",french:"tajine tunisien pomme de terre persil"},
+ {match:["chorba","شربة"],english:"Tunisian chorba soup",french:"chorba tunisienne soupe"},
+ {match:["fricasse","fricassé","فريكاسي"],english:"Tunisian fricassee sandwich tuna potato",french:"fricasse tunisien sandwich thon pomme de terre"},
+ {match:["bambalouni","بمبلوني"],english:"Tunisian bambalouni doughnut",french:"bambalouni tunisien beignet"},
+ {match:["chapati tunisien","chapati","شباتي"],english:"Tunisian chapati sandwich",french:"chapati tunisien sandwich"},
+ {match:["kaak warka","كعك الورقة"],english:"Tunisian kaak warka almond pastry",french:"kaak warka tunisien amande"},
+ {match:["assida zgougou","عصيدة الزقوقو"],english:"Tunisian assida zgougou dessert",french:"assida zgougou tunisienne dessert"},
+ {match:["samsa tunisienne","samsa","سمسة"],english:"Tunisian samsa almond pastry",french:"samsa tunisienne amande"},
+ {match:["salade tunisienne","slata tounsia","سلطة تونسية"],english:"Tunisian salad tomato cucumber pepper",french:"salade tunisienne tomate concombre poivron"},
+ {match:["kamounia","كمونية"],english:"Tunisian kamounia cumin stew",french:"kamounia tunisienne cumin"},
+ {match:["mosli","مرقة","marqa"],english:"Tunisian mosli roasted meat vegetables",french:"mosli tunisien viande legumes"}
+];
+function inferTunisianRecipePhotoAlias(profile: RecipeImageSearchProfile, recipeId: string): TunisianPhotoAlias | null {
+ const value=normalizeText([recipeId,profile.titleFr,profile.titleAr].filter(Boolean).join(" "));
+ return TUNISIAN_RECIPE_PHOTO_ALIASES.find(alias=>alias.match.some(term=>value.includes(normalizeText(term))))??null;
+}
+function buildPixabayRecipeQueries(profile: RecipeImageSearchProfile, recipeId: string): Array<{query:string;lang:"en"|"fr"}> {
+ const alias=inferTunisianRecipePhotoAlias(profile,recipeId),titleFr=(profile.titleFr||"").trim();
+ const cuisine=normalizeText(profile.cuisine||"");
+ const ingredients=profile.ingredients.slice(0,2).map(item=>(item.fr||item.canonical||"").trim()).filter(Boolean).join(" ");
+ const raw:Array<{query:string;lang:"en"|"fr"}>=[];
+ if(alias){raw.push({query:alias.english,lang:"en"},{query:alias.french,lang:"fr"});}
+ else if(titleFr){raw.push({query:titleFr+(cuisine.includes("tunis")?" Tunisian food":" food"),lang:"en"},{query:titleFr+" recette",lang:"fr"});}
+ if(titleFr&&ingredients)raw.push({query:titleFr+" "+ingredients,lang:"fr"});
+ const seen=new Set<string>();
+ return raw.map(item=>({query:item.query.replace(/\s+/g," ").trim().slice(0,100),lang:item.lang}))
+  .filter(item=>{const key=normalizeText(item.query);if(key.length<3||seen.has(key))return false;seen.add(key);return true;}).slice(0,3);
+}
+
 function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: string): string[] {
   const aliases: Record<string, string> = {
     rec_shakshouka_potato: "Tunisian shakshuka potatoes tomato",
@@ -469,7 +513,7 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
     rec_tajine_tunisien_test: "Tunisian tajine potato tuna"
   };
   const clean = (value: unknown): string => typeof value === "string" ? value.trim() : "";
-  const alias = aliases[recipeId] || "";
+  const alias = aliases[recipeId] || inferTunisianRecipePhotoAlias(profile, recipeId)?.english || ""
   const ingredientTerms = profile.ingredients.slice(0, 4)
     .map(x => clean(x?.fr) || clean(x?.ar) || clean(x?.canonical))
     .filter(Boolean).join(" ");
@@ -496,7 +540,7 @@ function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: str
   const tokens = (value: string) => normalizeText(value).split(" ").filter(x => x.length > 2 && !["the","and","with","aux","des","les","une","tunisian"].includes(x));
   const hayTokens = new Set(tokens(haystack));
   const titleTokens = new Set([...tokens(profile.titleFr), ...tokens(profile.titleAr)]);
-  const aliasTokens = new Set(tokens(aliases[recipeId] || ""));
+  const aliasTokens = new Set(tokens(aliases[recipeId] || inferTunisianRecipePhotoAlias(profile, recipeId)?.english || ""));
   const titleHits = [...titleTokens].filter(x => hayTokens.has(x)).length;
   const aliasHits = [...aliasTokens].filter(x => hayTokens.has(x)).length;
   score += Math.min(titleHits, 5) * 5 + Math.min(aliasHits, 5) * 5;
@@ -599,6 +643,111 @@ function safeProviderImageUrl(provider: string, value: unknown): string | null {
     flickr: h => h === "live.staticflickr.com" || /^farm[0-9]+\.staticflickr\.com$/.test(h),
   };
   return allowed[provider]?.(host) ? safe : null;
+}
+
+
+async function getCachedPixabaySearch(query:string,lang:"en"|"fr",page:number,apiKey:string,requestUrl:string):Promise<PixabaySearchPayload>{
+ const key=[query,lang,page].join("|"),now=Date.now(),memory=pixabaySearchMemoryCache.get(key);
+ if(memory&&memory.expiresAt>now)return memory.payload;
+ pixabaySearchMemoryCache.delete(key);
+ const cacheUrl=new URL("/_ntaybo_internal_cache/pixabay",requestUrl);
+ cacheUrl.searchParams.set("q",query);cacheUrl.searchParams.set("lang",lang);cacheUrl.searchParams.set("page",String(page));
+ const cacheKey=new Request(cacheUrl.toString(),{method:"GET"});
+ try{const cached=await caches.default.match(cacheKey);if(cached){const payload=await cached.json() as PixabaySearchPayload;pixabaySearchMemoryCache.set(key,{expiresAt:now+86400000,payload});return payload;}}catch{/* local Wrangler uses the isolate fallback */}
+ const endpoint=new URL("https://pixabay.com/api/");
+ endpoint.searchParams.set("key",apiKey);endpoint.searchParams.set("q",query);endpoint.searchParams.set("lang",lang);
+ endpoint.searchParams.set("image_type","photo");endpoint.searchParams.set("orientation","horizontal");endpoint.searchParams.set("category","food");
+ endpoint.searchParams.set("min_width","1000");endpoint.searchParams.set("min_height","650");endpoint.searchParams.set("safesearch","true");
+ endpoint.searchParams.set("order","popular");endpoint.searchParams.set("page",String(page));endpoint.searchParams.set("per_page","50");
+ const response=await fetch(endpoint.toString(),{headers:{"Accept":"application/json","User-Agent":"NtayboRecipeImageReview/1.3 (https://github.com/chedi9/ntaybo)"},signal:AbortSignal.timeout(10000)});
+ if(response.status===429)throw new Error("Pixabay rate limit reached. Search results are cached for 24 hours.");
+ if(!response.ok)throw new Error("Pixabay returned HTTP "+response.status+".");
+ const payload=await response.json() as PixabaySearchPayload;
+ pixabaySearchMemoryCache.set(key,{expiresAt:now+86400000,payload});
+ if(pixabaySearchMemoryCache.size>250){const oldest=pixabaySearchMemoryCache.keys().next().value;if(oldest)pixabaySearchMemoryCache.delete(oldest);}
+ try{await caches.default.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=86400, s-maxage=86400"}}));}catch{/* in-isolate cache still applies locally */}
+ return payload;
+}
+
+async function handlePixabayRecipeCandidates(recipeId:string,request:Request,env:Env):Promise<Response>{
+ if(!(await isValidAdminSession(request,env.ADMIN_SESSION_SECRET!)))return adminJsonResponse({error:"Administrator authentication required."},401);
+ if(!/^[a-z0-9_-]{1,100}$/i.test(recipeId))return adminJsonResponse({error:"Invalid recipe ID."},400);
+ if(!env.PIXABAY_API_KEY)return adminJsonResponse({provider:"pixabay",configured:false,items:[],count:0,warning:"Pixabay is not configured. Add PIXABAY_API_KEY to apps/web/.dev.vars and restart Wrangler."});
+ const url=new URL(request.url),rawPage=Number(url.searchParams.get("page")??"1"),page=Number.isInteger(rawPage)?Math.max(1,Math.min(10,rawPage)):1;
+ try{
+  const profile=await getRecipeImageSearchProfile(recipeId,env),queries=buildPixabayRecipeQueries(profile,recipeId);
+  if(!queries.length)return adminJsonResponse({provider:"pixabay",configured:true,items:[],count:0,warning:"No useful photo search phrase could be built for this recipe."});
+  const settled=await Promise.allSettled(queries.map(item=>getCachedPixabaySearch(item.query,item.lang,page,env.PIXABAY_API_KEY!,request.url)));
+  const responses=settled.flatMap(item=>item.status==="fulfilled"?[item.value]:[]);
+  const searchErrors=settled.flatMap(item=>item.status==="rejected"?[item.reason instanceof Error?item.reason.message.slice(0,160):"Pixabay search failed."]:[]);
+  if(!responses.length)throw new Error(searchErrors[0]||"Pixabay did not return search results.");
+  const byId=new Map<string,{item:Record<string,unknown>;rank:number;views:number}>();
+  let rawResults=0,rejectedResults=0,resultCount=0,hasMore=false;
+  for(const data of responses){
+   resultCount+=Number(data.totalHits??0);if(Number(data.totalHits??0)>page*50)hasMore=true;
+   for(const hit of data.hits??[]){
+    rawResults++;
+    const id=String(hit.id??""),pageUrl=safeExternalHttpsUrl(hit.pageURL);
+    const originalUrl=safeProviderImageUrl("pixabay",hit.largeImageURL??hit.fullHDURL??hit.webformatURL);
+    const previewUrl=safeProviderImageUrl("pixabay",hit.webformatURL??hit.previewURL);
+    const width=Number(hit.imageWidth??0),height=Number(hit.imageHeight??0);
+    if(!id||!pageUrl||!originalUrl||!previewUrl||String(hit.type??"")!=="photo"||!Number.isFinite(width)||!Number.isFinite(height)||width<1000||height<650){rejectedResults++;continue;}
+    const tags=commonsText(hit.tags)||"Pixabay food photograph",relevance=scoreRecipeImageCandidate(profile,tags,"",recipeId);
+    const views=Number(hit.views??0),likes=Number(hit.likes??0);
+    const quality=Math.min(12,Math.round(width*height/500000)),popularity=Math.min(8,Math.round(Math.log10(Math.max(0,views)+1)*2));
+    const rank=relevance.score*2+quality+popularity;
+    const item={id,provider:"pixabay",image_url:previewUrl,thumbnail_url:previewUrl,original_url:originalUrl,page_url:pageUrl,
+     title:tags.slice(0,240),description:tags.slice(0,700),creator:String(hit.user??"").slice(0,200),
+     license_name:"Pixabay Content License",license_url:"https://pixabay.com/service/license-summary/",width,height,views,likes,relevance_score:relevance.score};
+    const current=byId.get(id);if(!current||rank>current.rank)byId.set(id,{item,rank,views});
+   }
+  }
+  const items=[...byId.values()].sort((a,b)=>b.rank-a.rank||b.views-a.views).slice(0,10).map(row=>row.item);
+  return adminJsonResponse({provider:"pixabay",configured:true,page,items,count:items.length,raw_results:rawResults,rejected_results:rejectedResults,
+   result_count:resultCount,has_more:hasMore,query_terms:queries.map(item=>item.query),search_errors:searchErrors,cache_ttl_seconds:86400,
+   rights_note:"Pixabay API images may be previewed temporarily. Import selected photos locally before using them as recipe covers."});
+ }catch(error){return adminJsonResponse({provider:"pixabay",error:error instanceof Error?error.message.slice(0,240):"Pixabay search failed."},502);}
+}
+
+async function handleAcceptPixabayRecipeImage(request:Request,env:Env):Promise<Response>{
+ if(!(await isValidAdminSession(request,env.ADMIN_SESSION_SECRET!)))return adminJsonResponse({error:"Administrator authentication required."},401);
+ if(!isSameOriginRequest(request))return adminJsonResponse({error:"Forbidden."},403);
+ if(!env.PIXABAY_API_KEY)return adminJsonResponse({error:"PIXABAY_API_KEY is not configured in the local Worker."},503);
+ let body:Record<string,unknown>;try{body=await request.json() as Record<string,unknown>;}catch{return adminJsonResponse({error:"Invalid JSON body."},400);}
+ const recipeId=typeof body.recipe_id==="string"?body.recipe_id.trim():"",imageId=typeof body.image_id==="string"?body.image_id.trim():"";
+ if(!/^[a-z0-9_-]{1,100}$/i.test(recipeId))return adminJsonResponse({error:"Invalid recipe ID."},400);
+ if(!/^[1-9][0-9]{0,11}$/.test(imageId))return adminJsonResponse({error:"Invalid Pixabay image ID."},400);
+ try{
+  const recipe=await env.DB.prepare("SELECT id,image_reference FROM recipes WHERE id=?").bind(recipeId).first<{id:string;image_reference:string|null}>();
+  if(!recipe)return adminJsonResponse({error:"Recipe not found."},404);
+  if(recipe.image_reference&&recipe.image_reference.trim())return adminJsonResponse({error:"The local Pixabay import workflow only fills recipes without an existing cover."},409);
+  const schema=await env.DB.prepare("PRAGMA table_info(recipe_image_review_multisource_candidates)").all<{name:string}>();
+  const columns=new Set(schema.results.map(column=>column.name));
+  if(!columns.has("download_allowed")||!columns.has("relevance_score")||!columns.has("review_status"))
+   return adminJsonResponse({error:"Local image-review provider migrations are missing. Apply migrations 0011–0015 with --local before accepting Pixabay images."},503);
+  const endpoint=new URL("https://pixabay.com/api/");endpoint.searchParams.set("key",env.PIXABAY_API_KEY);endpoint.searchParams.set("id",imageId);endpoint.searchParams.set("image_type","photo");
+  const response=await fetch(endpoint.toString(),{headers:{"Accept":"application/json","User-Agent":"NtayboRecipeImageReview/1.3 (https://github.com/chedi9/ntaybo)"},signal:AbortSignal.timeout(10000)});
+  if(!response.ok)return adminJsonResponse({error:"Pixabay could not re-verify this photo (HTTP "+response.status+")."},502);
+  const data=await response.json() as PixabaySearchPayload,hit=(data.hits??[]).find(item=>String(item.id??"")===imageId);
+  if(!hit||String(hit.type??"")!=="photo")return adminJsonResponse({error:"Pixabay no longer returns this exact photo."},404);
+  const pageUrl=safeExternalHttpsUrl(hit.pageURL),originalUrl=safeProviderImageUrl("pixabay",hit.largeImageURL??hit.fullHDURL??hit.webformatURL);
+  const previewUrl=safeProviderImageUrl("pixabay",hit.webformatURL??hit.previewURL),width=Number(hit.imageWidth??0),height=Number(hit.imageHeight??0);
+  if(!pageUrl||!originalUrl||!previewUrl||width<1000||height<650)return adminJsonResponse({error:"Selected photo no longer meets the 1000×650 minimum or its source URL is invalid."},422);
+  await env.DB.prepare("INSERT INTO recipe_image_review_jobs (recipe_id,status) VALUES (?,'reviewing') ON CONFLICT(recipe_id) DO NOTHING").bind(recipeId).first();
+  const tags=commonsText(hit.tags)||"Pixabay food photograph",creator=commonsText(hit.user).slice(0,200);
+  const profile=await getRecipeImageSearchProfile(recipeId,env),relevance=scoreRecipeImageCandidate(profile,tags,"",recipeId);
+  const candidate=await env.DB.prepare(
+   "INSERT INTO recipe_image_review_multisource_candidates (recipe_id,provider,provider_file_key,file_title,file_page_url,original_url,thumbnail_url,description,artist,credit,license_name,license_url,mime_type,width,height,download_allowed,review_status,relevance_score,match_reasons,decided_at) "+
+   "VALUES (?,'pixabay',?,?,?,?,?,?,?,?,'Pixabay Content License','https://pixabay.com/service/license-summary/','image/jpeg',?,?,1,'accepted',?,?,CURRENT_TIMESTAMP) "+
+   "ON CONFLICT(recipe_id,provider,provider_file_key) DO UPDATE SET file_title=excluded.file_title,file_page_url=excluded.file_page_url,original_url=excluded.original_url,thumbnail_url=excluded.thumbnail_url,description=excluded.description,artist=excluded.artist,credit=excluded.credit,width=excluded.width,height=excluded.height,download_allowed=1,review_status='accepted',relevance_score=excluded.relevance_score,match_reasons=excluded.match_reasons,decided_at=CURRENT_TIMESTAMP RETURNING id"
+  ).bind(recipeId,imageId,tags,pageUrl,originalUrl,previewUrl,tags,creator,creator?"Photo by "+creator+" via Pixabay":"Pixabay contributor",width,height,relevance.score,JSON.stringify(relevance.reasons)).first<{id:number}>();
+  if(!candidate)return adminJsonResponse({error:"Could not record the accepted Pixabay photo in the local review ledger."},500);
+  await env.DB.prepare("INSERT INTO recipe_image_review_events (recipe_id,candidate_id,action,details_json) VALUES (?,NULL,'accepted',?)")
+   .bind(recipeId,JSON.stringify({provider:"pixabay",multisource_candidate_id:candidate.id,provider_file_key:imageId,decision:"owner_selected_for_local_import"})).first();
+  return adminJsonResponse({accepted:true,provider:"pixabay",candidate_id:candidate.id,recipe_id:recipeId,file_title:tags,source_page:pageUrl,
+   import_command:"python kitchen-data-factory/scripts/ingest_accepted_multisource_recipe_photo.py import "+recipeId+" "+candidate.id+" pixabay",
+   note:"Accepted for an explicit one-at-a-time local import. No remote image URL has been linked."});
+ }catch(error){return adminJsonResponse({error:error instanceof Error?error.message.slice(0,240):"Pixabay acceptance failed."},502);}
 }
 
 async function saveMultiSourceCandidate(
@@ -1018,7 +1167,7 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
       profile.titleFr,
       profile.titleAr
     ].filter((term): term is string => typeof term === "string" && term.trim().length >= 3))]
-      .map(term => term.trim().slice(0, 160)).slice(0, 4);
+      .map(term => term.trim().slice(0, 160)).slice(0, 5);
     if (!searchQueries.length) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
 
     const settledResponses = await Promise.allSettled(searchQueries.map(async (query) => {
@@ -1457,6 +1606,9 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   const openverseCandidatesMatch = path.match(/^\/api\/v1\/admin\/openverse\/candidates\/([a-z0-9_-]{1,100})$/i);
   if (openverseCandidatesMatch && request.method === "GET") return handleOpenverseLiveCandidates(openverseCandidatesMatch[1], request, env);
   if (path === "/api/v1/admin/openverse/live-image" && request.method === "POST") return handleSetOpenverseRecipeImage(request, env);
+  const pixabayCandidatesMatch = path.match(/^\/api\/v1\/admin\/pixabay\/candidates\/([a-z0-9_-]{1,100})$/i);
+  if (pixabayCandidatesMatch && request.method === "GET") return handlePixabayRecipeCandidates(pixabayCandidatesMatch[1], request, env);
+  if (path === "/api/v1/admin/pixabay/accept" && request.method === "POST") return handleAcceptPixabayRecipeImage(request, env);
   const pinterestCandidatesMatch = path.match(/^\/api\/v1\/admin\/pinterest\/candidates\/([a-z0-9_-]{1,100})$/i);
   if (pinterestCandidatesMatch && request.method === "GET") return handlePinterestPartnerCandidates(pinterestCandidatesMatch[1], request, env);
   const pinterestLiveSearchMatch = path.match(/^\/api\/v1\/admin\/pinterest\/search\/([a-z0-9_-]{1,100})$/i);
