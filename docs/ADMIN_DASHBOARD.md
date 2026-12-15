@@ -404,3 +404,18 @@ Pixabay API constraints: temporary previews only, no permanent hotlinking, 24-ho
 - Only enable that flag after Pinterest has approved Partner Search and the token has the required scopes. The access token remains server-side.
 - Openverse's own `/thumb/` relay is not used as a browser fallback because it can return HTTP 424. For Openverse items whose original media is hosted on `upload.wikimedia.org`, the Worker builds a native `thumb.wikimedia.org` preview URL. The stored source URL remains the verified Openverse original URL.
 - Other external image hosts may still block hotlink previews. An ORB failure means the browser received a non-image response; capture the full Request URL and response `Content-Type` to identify that host. Do not assume a failed preview is a licensing failure.
+
+## Wikimedia Commons in the unified recipe photo gallery (2026-12-15)
+
+The main /admin gallery now searches Wikimedia Commons alongside Openverse and Pixabay (up to 10 Commons candidates per page). Pinterest Partner Search remains gated by explicit approval.
+
+- Uses the official Commons MediaWiki Action API; no API key or paid service is required.
+- Searches curated Tunisian dish aliases, French/Arabic recipe titles, and ingredient phrases. Results are relevance-ranked, de-duplicated by Commons file title, and filtered for image type, minimum dimensions, a 20 MB maximum source size, a Commons file-description page, and machine-readable licence metadata.
+- Only the existing supported Commons licence set is shown: CC0, Public Domain, CC BY and CC BY-SA (versions 1.0, 2.0, 2.5, 3.0, and 4.0). Non-commercial, no-derivatives, missing, or unsupported licence records are excluded.
+- Each result shows the creator (when available), licence, dimensions, Commons file page, and licence URL. The thumbnail preview is derived from the Commons original image URL.
+- Selecting a result triggers a second Commons API request for the exact file title. The Worker rechecks the image URL, MIME type, dimensions, size, source page, and licence before linking the original remote image URL and attribution metadata to the selected recipe. Replacing an existing cover still requires an explicit browser confirmation.
+- This action does not download image bytes or create local optimized files. The separate local ingestion workflow remains the route for local asset creation where applicable.
+
+Library of Congress is not added to the main selectable gallery in this change. Its API can return candidate records, but the existing adapter deliberately marks download_allowed=0 because rights statements require item-level verification; adding a visual "use" button before a reliable rights gate would be unsafe. Wikipedia article pages are not treated as image sources; Commons is the dedicated media repository.
+
+No schema migration, API key, subscription, remote D1 migration, or deployment is required for Commons discovery. Build and test locally before using it.
