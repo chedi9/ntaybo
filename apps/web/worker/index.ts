@@ -1457,7 +1457,7 @@ async function handleWikimediaCommonsCandidates(recipeId: string, request: Reque
           continue;
         }
 
-        const previewUrl = buildWikimediaThumbnailUrl(imageUrl) || thumbnailUrl;
+        const previewUrl = buildWikimediaThumbnailUrl(imageUrl!) || thumbnailUrl;
         if (!previewUrl) {
           rejectedResults += 1;
           continue;
