@@ -7,5 +7,3 @@ FLICKR_API_KEY=your_flickr_key
 # Pinterest OAuth access token (keep the real value only in apps/web/.dev.vars).
 # Search Partner Pins requires approved beta access and boards:read + pins:read.
 PINTEREST_ACCESS_TOKEN=your_fresh_pinterest_oauth_access_token
-# Pinterest Partner Search does not currently support Tunisia; choose AU, CA, GB, IE, NZ or US.
-PINTEREST_SEARCH_COUNTRY=US
