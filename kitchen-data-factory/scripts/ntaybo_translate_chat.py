@@ -82,22 +82,30 @@ def parse_json_from_text(buffer: str) -> Any | None:
 
 
 def read_pasted_json() -> Any | None:
-    print("Paste the complete translated JSON here.")
-    print("The script detects the end when a complete JSON object/array arrives.")
-    print("Ctrl+C stops safely. Accepted batches remain saved.\n")
+    print("Paste the complete translated JSON, then press Enter on an empty line.")
+    print("The blank line submits the response. Ctrl+C stops safely.\n")
 
-    lines: list[str] = []
     while True:
-        line = sys.stdin.readline()
-        if line == "":
-            return None
-        lines.append(line)
-        parsed = parse_json_from_text("".join(lines))
-        if parsed is not None:
-            return parsed
-        # An empty line is a convenient way to retry an invalid/incomplete paste.
-        if not line.strip():
-            print("JSON is not complete yet. Continue pasting, or press Ctrl+C to stop.")
+        lines: list[str] = []
+        saw_content = False
+        while True:
+            line = sys.stdin.readline()
+            if line == "":
+                return None
+
+            if not line.strip():
+                # Ignore leading blank lines, but treat an empty line after
+                # pasted content as the user's submit action.
+                if not saw_content:
+                    continue
+                parsed = parse_json_from_text("".join(lines))
+                if parsed is not None:
+                    return parsed
+                print("That response is not complete valid JSON. Paste it again.\n")
+                break
+
+            saw_content = True
+            lines.append(line)
 
 
 def run_status(python: str, loop_script: Path, workdir: Path, cwd: Path) -> None:
@@ -157,7 +165,7 @@ def main() -> int:
         if copied:
             print(f"Copied to clipboard ({clipboard_tool}).")
             print("Paste it into DeepSeek, ChatGPT, or another translation service.")
-            print("Copy the complete JSON answer, return here, and paste it.\n")
+            print("Copy the complete JSON answer, return here, paste it, then press Enter.\n")
         else:
             print("Clipboard utility not found. Install xclip or wl-clipboard.")
             print("The full request is printed below; copy it manually.\n")
@@ -170,6 +178,7 @@ def main() -> int:
             return 0
 
         temp_path: Path | None = None
+        accepted = False
         try:
             with tempfile.NamedTemporaryFile(
                 mode="w",
