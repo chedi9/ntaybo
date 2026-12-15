@@ -100,13 +100,16 @@ def build_compact_request(batch: Any) -> tuple[str, int]:
 
 
 def restore_compact_response(batch: Any, response: Any) -> Any:
-    """Restore compact pairs as the item array expected by accept_batch()."""
-    units, _wrapper_key = locate_units(batch)
+    """Restore compact pairs inside the original batch envelope."""
+    units, wrapper_key = locate_units(batch)
 
     if isinstance(response, dict) and isinstance(response.get("translations"), list):
         response = response["translations"]
 
-    # Backward compatibility: complete item objects remain accepted unchanged.
+    # Backward compatibility: if the service returns complete translated
+    # batch records, leave them intact for the existing validator.
+    if isinstance(response, dict):
+        return response
     if isinstance(response, list) and response and all(isinstance(row, dict) for row in response):
         return response
 
@@ -132,9 +135,14 @@ def restore_compact_response(batch: Any, response: Any) -> Any:
         unit["translation_fr"] = french.strip()
         unit["translation_ar"] = arabic.strip()
 
-    # accept_batch() consumes the array of translated unit records, not the
-    # enclosing current_batch.json object.
-    return restored_units
+    # The validator checks batch_id before validating translated items.
+    # Preserve the exact current_batch.json envelope, including batch_id,
+    # source_sha256 and target_languages, and replace only its items.
+    if wrapper_key is None:
+        raise ValueError("Current batch has no item wrapper; cannot preserve batch_id.")
+    restored_batch = copy.deepcopy(batch)
+    restored_batch[wrapper_key] = restored_units
+    return restored_batch
 
 
 def extract_json(buffer: str) -> Any | None:
