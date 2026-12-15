@@ -380,3 +380,19 @@ Openverse search uses its public image API without an API key and filters for CC
 Pinterest candidates continue to use the official Partner Pins API and official Pin embed. This feed remains conditional on Pinterest granting the application access to the beta endpoint and on a valid token; its failure does not stop Openverse. The country selector applies only to Pinterest.
 
 No schema migration, API key, subscription, production D1 write, deployment, or image download was added.
+
+
+## Combined recipe photo gallery — Pixabay integration (2026-12-15)
+
+The current `/admin` gallery searches Pinterest, Openverse, and Pixabay side-by-side. Pixabay search is optional and its errors do not block results from the other providers.
+
+- Search phrases use Arabic/French title detection and a curated Tunisian dish alias list covering lablabi, brik, ojja, chakchouka, makrouna, couscous, kafteji, slata mechouia, mloukhia, tajine, chorba, fricassee, bambalouni, chapati, kaak warka, assida zgougou, samsa, salade tunisienne, kamounia, and mosli.
+- Pixabay search is limited to actual photos in the food category, landscape orientation, with at least 1000×650 pixels. It returns up to 10 ranked photos per page; ranking uses text matches, resolution, and popularity metadata, not visual image recognition.
+- API search payloads are cached for 24 hours using the Worker Cache API, with an in-isolate fallback for local Wrangler sessions. The API key is not returned to the browser or included in the cache key.
+- Selecting a Pixabay result revalidates its photo ID and records an accepted candidate in `recipe_image_review_multisource_candidates`. It does not link a remote Pixabay URL as a permanent recipe cover.
+- The page then presents one local import command. The `import` subcommand revalidates the candidate again, downloads only the selected image, verifies the bytes and dimensions, creates 480px/960px WebP variants, writes `credits.json`, runs the local web build, and links the local asset in LOCAL D1 only.
+- The local import reads `PIXABAY_API_KEY` from the shell environment or `apps/web/.dev.vars`; the key is never printed. The command uses Wrangler `--local` and does not deploy or contact remote D1.
+
+Configure `PIXABAY_API_KEY` in `apps/web/.dev.vars`, restart local Wrangler, then use the combined gallery. If the candidate ledger migrations are missing locally, apply migrations 0011–0015 with `--local` only. Do not automate bulk Pixabay downloads; each import is one-at-a-time after visual approval.
+
+Pixabay API constraints: temporary previews only, no permanent hotlinking, 24-hour caching of search responses, and no systematic mass downloads. See the [Pixabay API documentation](https://pixabay.com/api/docs/).
