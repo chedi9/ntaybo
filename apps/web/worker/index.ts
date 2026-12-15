@@ -1021,7 +1021,7 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
       .map(term => term.trim().slice(0, 160)).slice(0, 4);
     if (!searchQueries.length) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
 
-    const responses = await Promise.all(searchQueries.map(async (query) => {
+    const settledResponses = await Promise.allSettled(searchQueries.map(async (query) => {
       const endpoint = new URL("https://api.openverse.org/v1/images/");
       endpoint.searchParams.set("q", query);
       endpoint.searchParams.set("page", String(page));
@@ -1030,7 +1030,7 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
       const response = await fetch(endpoint.toString(), {
         headers: {
           "Accept": "application/json",
-          "User-Agent": "NtayboRecipeImageReview/1.1 (https://github.com/chedi9/ntaybo)"
+          "User-Agent": "NtayboRecipeImageReview/1.2 (https://github.com/chedi9/ntaybo)"
         },
         signal: AbortSignal.timeout(10000)
       });
@@ -1043,6 +1043,12 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
       };
       return { query, data };
     }));
+
+    const responses = settledResponses.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+    const searchErrors = settledResponses.flatMap((result) => result.status === "rejected"
+      ? [result.reason instanceof Error ? result.reason.message.slice(0, 160) : "Search phrase failed."]
+      : []);
+    if (!responses.length) throw new Error(searchErrors[0] || "Openverse did not return search results.");
 
     const byId = new Map<string, Record<string, unknown>>();
     let pageCount = 0;
@@ -1109,7 +1115,8 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
     return adminJsonResponse({
       provider: "openverse",
       query: searchQueries[0],
-      queries_used: searchQueries,
+      queries_used: responses.map(result => result.query),
+      search_errors: searchErrors,
       page,
       page_count: pageCount,
       result_count: totalMatches,
