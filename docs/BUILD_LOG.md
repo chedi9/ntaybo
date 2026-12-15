@@ -736,3 +736,10 @@ Some Openverse thumbnail proxy requests return HTTP 424 with `Thumbnail unavaila
 - For Openverse originals on `upload.wikimedia.org`, the gallery now derives a native 500px Wikimedia thumbnail URL on `thumb.wikimedia.org`. Original URL and attribution validation are unchanged.
 - Non-Wikimedia media hosts can still reject direct browser previews. The exact full Request URL and response Content-Type are needed to diagnose any remaining ORB failures.
 - No image bytes are downloaded by the preview change. No deploy or remote D1 operation.
+
+
+## 2026-12-15 — Distinguish lentil chorba from frik chorba
+
+- Added a dedicated Tunisian lentil-chorba alias in English and French for `rec_chorba_lentilles_test`.
+- Search ranking gives a strong boost to lentil-specific matches and downranks other variants.
+- Openverse and Pixabay candidate filters now exclude results explicitly labelled frik/freekeh when the recipe is the lentil-chorba variant and the metadata does not also identify lentils.
