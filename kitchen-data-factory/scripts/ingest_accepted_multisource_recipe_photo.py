@@ -99,6 +99,25 @@ def d1(sql: str):
     return rows
 
 
+def load_local_dev_vars():
+    """Load the Pixabay key from the local Worker vars file without printing it."""
+    path = WEB / ".dev.vars"
+    if not path.is_file() or os.environ.get("PIXABAY_API_KEY"):
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        value = line.strip()
+        if not value or value.startswith("#") or "=" not in value:
+            continue
+        key, raw = value.split("=", 1)
+        if key.strip() == "PIXABAY_API_KEY":
+            secret = raw.strip()
+            if len(secret) >= 2 and secret[0] == secret[-1] and secret[0] in {"'", '"'}:
+                secret = secret[1:-1]
+            if secret:
+                os.environ["PIXABAY_API_KEY"] = secret
+            return
+
+
 def accepted_candidate(recipe: str, cid: int, provider: str):
     rows = d1(
         "SELECT id, recipe_id, provider, provider_file_key, file_title, file_page_url, "
@@ -357,28 +376,58 @@ def install(recipe: str, cid: int, provider: str):
     print("Recipe D1 fields remain unchanged. Review the SQL separately before linking.")
 
 
-def print_sql(recipe: str):
+def recipe_link_sql(recipe: str) -> str:
     data = json.loads(CREDITS.read_text(encoding="utf-8"))
     record = data.get(recipe)
     if not record:
         raise ValueError("No installed attribution record for this recipe.")
-    path = record.get("outputs", {}).get("960", {}).get("path")
+    image_path = record.get("outputs", {}).get("960", {}).get("path")
     page = record.get("source_page")
     license_name = record.get("license")
     author = record.get("author") or record.get("credit")
-    if not all(isinstance(value, str) and value for value in (path, page, license_name, author)):
+    if not all(isinstance(value, str) and value for value in (image_path, page, license_name, author)):
         raise ValueError("Attribution record is incomplete.")
     source = author + ", " + page + " (cropped to 4:3, resized, converted to WebP)"
+    return ("UPDATE recipes SET image_reference = " + quote(image_path) +
+            ", image_source = " + quote(source) + ", image_license = " + quote(license_name) +
+            ", updated_at = CURRENT_TIMESTAMP WHERE id = " + quote(recipe) +
+            " AND (image_reference IS NULL OR TRIM(image_reference) = '') RETURNING id;")
+
+
+def print_sql(recipe: str):
     print("-- Review and apply separately to LOCAL D1 only.")
-    print("UPDATE recipes SET image_reference = " + quote(path) + ", image_source = " + quote(source) +
-          ", image_license = " + quote(license_name) +
-          " WHERE id = " + quote(recipe) + " AND (image_reference IS NULL OR image_reference = '');")
+    print(recipe_link_sql(recipe))
+
+
+def import_candidate(recipe: str, cid: int, provider: str):
+    if provider == "pixabay":
+        load_local_dev_vars()
+    prepare(recipe, cid, provider)
+    install(recipe, cid, provider)
+
+    build = subprocess.run(["npm", "run", "build"], cwd=WEB, text=True, capture_output=True)
+    if build.stdout:
+        print(build.stdout)
+    if build.returncode:
+        raise RuntimeError(
+            "Local assets were installed, but the build failed. Run npm run build from apps/web. "
+            "Then inspect the staged files and use the local-only SQL printed by the sql command to link the cover."
+        )
+
+    rows = d1(recipe_link_sql(recipe))
+    if len(rows) != 1 or str(rows[0].get("id")) != recipe:
+        raise RuntimeError(
+            "Local assets and build are ready, but LOCAL D1 was not linked (the recipe may already have a cover). "
+            "Review credits.json and run the local-only SQL command printed by the sql command."
+        )
+    print("Imported local photo, generated WebP assets, retained credits, built the app, and linked LOCAL D1.")
+    print("No remote D1 writes or deployment were performed.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("prepare", "install"):
+    for command in ("prepare", "install", "import"):
         sub = commands.add_parser(command)
         sub.add_argument("recipe_id")
         sub.add_argument("candidate_id")
@@ -389,9 +438,14 @@ def main():
     if not (ROOT / ".git").is_dir() or not (WEB / "wrangler.jsonc").is_file():
         parser.error("Run from the Ntaybo repository root.")
     try:
-        if args.command in {"prepare", "install"}:
+        if args.command in {"prepare", "install", "import"}:
             recipe, cid, provider = ident(args.recipe_id, args.candidate_id, args.provider)
-            (prepare if args.command == "prepare" else install)(recipe, cid, provider)
+            if args.command == "prepare":
+                prepare(recipe, cid, provider)
+            elif args.command == "install":
+                install(recipe, cid, provider)
+            else:
+                import_candidate(recipe, cid, provider)
         else:
             recipe, _, _ = ident(args.recipe_id)
             print_sql(recipe)
