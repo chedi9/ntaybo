@@ -45,9 +45,9 @@ DeepSeek is asked to return only:
 ]
 ```
 
-The row order is the link. The helper checks the number of rows and that every row contains two non-empty strings. It restores `unit_id`, `recipe_id`, `field`, `item_index`, `source_text`, and both translations from the original local batch. It then sends the resulting array of translated unit records to `ntaybo_translation_loop.py accept`.
+The row order is the link. The helper checks the number of rows and that every row contains two non-empty strings. It restores `unit_id`, `recipe_id`, `field`, `item_index`, `source_text`, and both translations from the original local batch. It then places those records back inside the original batch envelope, preserving `batch_id`, `source_sha256`, and `target_languages`, before calling `ntaybo_translation_loop.py accept`.
 
-The previous full-object response format remains accepted for backward compatibility.
+The previous full-object response format remains accepted for backward compatibility. The original batch envelope is always retained locally because the validator checks its `batch_id`.
 
 ## Workflow
 
