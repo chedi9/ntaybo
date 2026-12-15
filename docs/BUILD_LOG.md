@@ -705,3 +705,10 @@ The main admin image page now displays Pinterest and Openverse suggestions toget
 Openverse candidates are limited to openly reusable licence classes (CC0, Public Domain Mark, CC BY and CC BY-SA). A selection is revalidated through Openverse's image-detail endpoint before updating the recipe's live image reference. The application stores the source landing page and licence/creator attribution and presents them below the public recipe image. Pinterest selections still store a Pin reference and render through the official embed. Neither provider's image bytes are downloaded in this admin action.
 
 The older `/admin/multisource` workflow remains available. This change adds no migration and performs no remote D1 operation or deployment. Local verification: pull `main`, run `npm run build` from `apps/web`, start `npx wrangler dev --local`, open `/admin`, select a recipe, and verify both provider results, independent failure handling, replacement confirmation, and public source/licence credits.
+
+
+## Openverse empty-result diagnostics and broader search fallback (2026-12-15)
+
+The combined gallery now searches with up to four progressively broader recipe phrases (curated dish alias, title/cuisine, ingredient-rich phrase, and bilingual title fallback). Each query is isolated with Promise.allSettled, so an individual Openverse query failure does not discard successful queries. The gallery preview uses Openverse's documented thumbnail field while the selected recipe cover retains the direct original image URL. The UI reports the number of API records examined and records rejected by source/licence metadata checks to distinguish empty search results from filtering problems.
+
+No schema migration, paid service, production write, or deployment is involved.
