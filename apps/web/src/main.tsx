@@ -348,7 +348,7 @@ function RecipeImage({
   if (!src || failed) {
     const fallback = lang === "ar" ? "الصورة غير متاحة" : "Photo indisponible";
     return (
-      <div className={\`recipe-image-placeholder \${className}\`} role="img" aria-label={\`\${alt} — \${fallback}\`}>
+      <div className={"recipe-image-placeholder " + className} role="img" aria-label={alt + " — " + fallback}>
         <span>{fallback}</span>
       </div>
     );
