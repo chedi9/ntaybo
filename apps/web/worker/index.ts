@@ -301,7 +301,7 @@ function commonsText(value: unknown): string {
 }
 
 function allowedCommonsLicense(name: string): boolean {
-  return /^(?:CC0(?:\s|$)|Public domain(?:\s|$)|CC BY(?:-SA)? (?:1\.0|2\.0|2\.5|3\.0|4\.0))$/i.test(name.trim());
+  return /^(?:CC0(?:\s+1\.0(?:\s+Universal)?)?|Public domain|CC BY(?:-SA)?\s+(?:1\.0|2\.0|2\.5|3\.0|4\.0))$/i.test(name.trim());
 }
 
 function safeCommonsImageUrl(value: string | undefined): boolean {
@@ -1440,7 +1440,7 @@ async function handleWikimediaCommonsCandidates(recipeId: string, request: Reque
         const licenseName = commonsText(metadata.LicenseShortName?.value);
         const licenseUrlRaw = commonsText(metadata.LicenseUrl?.value);
         let licenseHost = "";
-        try { licenseHost = new URL(licenseUrlRaw).hostname.toLowerCase(); } catch { /* no reusable licence URL */ }
+        try { const parsedLicenseUrl = new URL(licenseUrlRaw); if (parsedLicenseUrl.protocol === "https:") licenseHost = parsedLicenseUrl.hostname.toLowerCase(); } catch { /* no reusable licence URL */ }
         const licenseUrl = ["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)
           ? licenseUrlRaw : "";
         if (!allowedCommonsLicense(licenseName) || !licenseUrl) {
@@ -1568,7 +1568,7 @@ async function handleSetWikimediaCommonsRecipeImage(request: Request, env: Env):
     const licenseName = commonsText(metadata.LicenseShortName?.value);
     const licenseUrl = commonsText(metadata.LicenseUrl?.value);
     let licenseHost = "";
-    try { licenseHost = new URL(licenseUrl).hostname.toLowerCase(); } catch { /* invalid licence URL */ }
+    try { const parsedLicenseUrl = new URL(licenseUrl); if (parsedLicenseUrl.protocol === "https:") licenseHost = parsedLicenseUrl.hostname.toLowerCase(); } catch { /* invalid licence URL */ }
     if (!allowedCommonsLicense(licenseName) ||
         !["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)) {
       return adminJsonResponse({ error: "The Commons file does not have a supported reusable licence with a valid licence URL." }, 422);
