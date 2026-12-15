@@ -27,7 +27,7 @@
     <section class="intro">
       <p class="eyebrow">Administration · Galerie d’images multi-sources</p>
       <h1>Choisir une photo pour chaque recette</h1>
-      <p>Choisis une recette. Ntaybo charge jusqu’à 10 Pins Pinterest et 10 photos Openverse dans une seule galerie. Clique sur « Mettre en couverture » pour associer la photo à la recette, avec sa source et sa licence.</p>
+      <p>Choisis une recette. Ntaybo compare jusqu’à 10 photos de Wikimedia Commons, Openverse et Pixabay dans une seule galerie. Pinterest Partner Search apparaîtra après approbation. Chaque photo réutilisable affiche sa source et sa licence.</p>
     </section>
 
     <section class="panel">
@@ -52,7 +52,7 @@
 
     <section class="panel">
       <h2>2 · Comparer jusqu’à 30 photos dans une seule galerie</h2>
-      <p class="helper">Chaque recherche mélange jusqu’à 10 photos Openverse et 10 photos Pixabay. Pinterest sera ajouté à la galerie après approbation de l’accès Partner Search. Pixabay privilégie les vraies photos de plats, en paysage et en haute résolution.</p>
+      <p class="helper">Chaque recherche mélange jusqu’à 10 photos par source : Wikimedia Commons, Openverse et Pixabay. Commons fournit la page du fichier, le créateur et les métadonnées de licence ; les fichiers sans licence ouverte reconnue sont écartés. Pinterest reste désactivé en attente de son approbation.</p>
       <div class="search-controls">
         <select id="search-country" aria-label="Région Pinterest">
           <option value="US">États-Unis</option>
@@ -62,20 +62,20 @@
           <option value="IE">Irlande</option>
           <option value="NZ">Nouvelle-Zélande</option>
         </select>
-        <button class="primary" id="search-pinterest" type="button" disabled>Rechercher jusqu’à 30 photos</button>
-        <button id="next-pins" type="button" disabled>30 suivantes</button>
+        <button class="primary" id="search-pinterest" type="button" disabled>Chercher des photos</button>
+        <button id="next-pins" type="button" disabled>Suivantes</button>
       </div>
-      <p class="country-note">La région concerne uniquement Pinterest. Openverse et Pixabay recherchent indépendamment. Pixabay utilise l’API officielle et met les résultats en cache pendant 24 h.</p>
+      <p class="country-note">La région sélectionnée concerne uniquement Pinterest. Wikimedia Commons, Openverse et Pixabay effectuent leurs recherches indépendamment.</p>
       <p class="status" id="search-status" role="status" aria-live="polite">Sélectionne une recette pour commencer.</p>
       <div class="gallery-head">
-        <strong id="gallery-title">Résultats mélangés · Pinterest + Openverse + Pixabay</strong>
+        <strong id="gallery-title">Résultats mélangés · Wikimedia Commons + Openverse + Pixabay</strong>
         <span class="helper" id="gallery-count"></span>
       </div>
       <div class="gallery" id="pin-gallery"></div>
       <div class="gallery-pagination">
-        <button id="prev-pins" type="button" disabled>30 précédentes</button>
+        <button id="prev-pins" type="button" disabled>Précédentes</button>
         <span id="pin-page-label">Aucune recherche</span>
-        <button id="next-pins-bottom" type="button" disabled>30 suivantes</button>
+        <button id="next-pins-bottom" type="button" disabled>Suivantes</button>
       </div>
     </section>
 
@@ -87,7 +87,7 @@
       <p class="status" id="pixabay-import-status" role="status" aria-live="polite"></p>
     </section>
 
-    <p class="warning">Les Pins restent des références Pinterest et ne sont jamais traités comme des fichiers réutilisables. Les photos Openverse sont limitées aux licences CC0, domaine public, CC BY et CC BY-SA. Les images Pixabay sont uniquement des aperçus temporaires pendant la recherche : une photo choisie doit être téléchargée, optimisée et créditée localement avant d’être liée à une recette, conformément aux règles de l’API Pixabay. Aucun téléchargement en masse. L’accès Pinterest Partner Search dépend toujours de son autorisation.</p>
+    <p class="warning">Les images Wikimedia Commons et Openverse ne sont proposées que lorsque leurs métadonnées indiquent une licence réutilisable prise en charge ; ouvre toujours la page d’origine et vérifie les conditions d’attribution. Les photos Pixabay restent des aperçus temporaires : une photo choisie doit être téléchargée, optimisée et créditée localement avant d’être liée à une recette. Les Pins Pinterest ne sont pas traités comme des fichiers réutilisables et Partner Search reste soumis à approbation.</p>
     <footer>Ntaybo · Administration locale · Aucun changement de production · <a href="/admin/multisource">Ancien tableau multi-sources</a></footer>
   </main>
   <section class="access-error" id="denied" hidden>
@@ -213,31 +213,36 @@
       else if(country!==lastSearchCountry){clearGallery("La région a changé. Relance la recherche.");return;}
       const button=document.getElementById("search-pinterest");
       button.disabled=true;document.getElementById("next-pins").disabled=true;document.getElementById("next-pins-bottom").disabled=true;
-      setStatus("search-status","Recherche simultanée auprès de Pinterest, Openverse et Pixabay…");
+      setStatus("search-status","Recherche simultanée auprès de Wikimedia Commons, Openverse et Pixabay…");
       const pinBookmark=bookmarks[pageIndex]||null,pinParams=new URLSearchParams({country_code:country});
       if(pinBookmark)pinParams.set("bookmark",pinBookmark);
       const pinRequest=(pageIndex===0||pinBookmark)?adminFetch("/api/v1/admin/pinterest/candidates/"+encodeURIComponent(selectedRecipe.id)+"?"+pinParams.toString()):Promise.resolve(null);
+      const commonsRequest=adminFetch("/api/v1/admin/wikimedia-commons/candidates/"+encodeURIComponent(selectedRecipe.id)+"?page="+String(pageIndex+1));
       const openverseRequest=adminFetch("/api/v1/admin/openverse/candidates/"+encodeURIComponent(selectedRecipe.id)+"?page="+String(pageIndex+1));
       const pixabayRequest=adminFetch("/api/v1/admin/pixabay/candidates/"+encodeURIComponent(selectedRecipe.id)+"?page="+String(pageIndex+1));
       try{
-        const [pinResult,openverseResult,pixabayResult]=await Promise.allSettled([pinRequest,openverseRequest,pixabayRequest]);
-        let pinData=null,openverseData=null,pixabayData=null;const errors=[];
+        const [pinResult,commonsResult,openverseResult,pixabayResult]=await Promise.allSettled([pinRequest,commonsRequest,openverseRequest,pixabayRequest]);
+        let pinData=null,commonsData=null,openverseData=null,pixabayData=null;const errors=[];
         if(pinResult.status==="fulfilled"){pinData=pinResult.value;if(pinData&&pinData.bookmark)bookmarks[pageIndex+1]=pinData.bookmark;else bookmarks[pageIndex+1]=null;}
         else{errors.push("Pinterest : "+(pinResult.reason&&pinResult.reason.message||"source indisponible"));bookmarks[pageIndex+1]=null;}
+        if(commonsResult.status==="fulfilled"){commonsData=commonsResult.value;if(commonsData&&commonsData.error)errors.push("Wikimedia Commons : "+commonsData.error);}
+        else errors.push("Wikimedia Commons : "+(commonsResult.reason&&commonsResult.reason.message||"source indisponible"));
         if(openverseResult.status==="fulfilled")openverseData=openverseResult.value;
         else errors.push("Openverse : "+(openverseResult.reason&&openverseResult.reason.message||"source indisponible"));
         if(pixabayResult.status==="fulfilled"){pixabayData=pixabayResult.value;if(pixabayData&&pixabayData.error)errors.push("Pixabay : "+pixabayData.error);}
         else errors.push("Pixabay : "+(pixabayResult.reason&&pixabayResult.reason.message||"source indisponible"));
         const pinItems=pinData&&Array.isArray(pinData.items)?pinData.items.slice(0,10).map(item=>({...item,provider:"pinterest"})):[];
+        const commonsItems=commonsData&&Array.isArray(commonsData.items)?commonsData.items.slice(0,10).map(item=>({...item,provider:"wikimedia_commons"})):[];
         const openverseItems=openverseData&&Array.isArray(openverseData.items)?openverseData.items.slice(0,10).map(item=>({...item,provider:"openverse"})):[];
         const pixabayItems=pixabayData&&Array.isArray(pixabayData.items)?pixabayData.items.slice(0,10).map(item=>({...item,provider:"pixabay"})):[];
-        const combined=[];for(let i=0;i<10;i++){if(pinItems[i])combined.push(pinItems[i]);if(openverseItems[i])combined.push(openverseItems[i]);if(pixabayItems[i])combined.push(pixabayItems[i]);}
+        const combined=[];for(let i=0;i<10;i++){if(pinItems[i])combined.push(pinItems[i]);if(commonsItems[i])combined.push(commonsItems[i]);if(openverseItems[i])combined.push(openverseItems[i]);if(pixabayItems[i])combined.push(pixabayItems[i]);}
         pinPageIndex=pageIndex;renderPins(combined);
-        const hasPinterestNext=Boolean(pinData&&pinData.bookmark),hasOpenverseNext=Boolean(openverseData&&Number(openverseData.page_count||0)>pageIndex+1),hasPixabayNext=Boolean(pixabayData&&pixabayData.has_more);
-        syncPinPagination(hasPinterestNext||hasOpenverseNext||hasPixabayNext);
-        document.getElementById("gallery-count").textContent=pinItems.length+" Pinterest · "+openverseItems.length+" Openverse · "+pixabayItems.length+" Pixabay";
-        let status=pinItems.length+" résultat(s) Pinterest · "+openverseItems.length+" photo(s) Openverse · "+pixabayItems.length+" photo(s) Pixabay.";
-        if(pinData&&pinData.configured===false)status+=" Pinterest Partner Search reste désactivé jusqu’à l’approbation de l’application. Openverse et Pixabay continuent de fonctionner.";
+        const hasPinterestNext=Boolean(pinData&&pinData.bookmark),hasCommonsNext=Boolean(commonsData&&commonsData.has_more),hasOpenverseNext=Boolean(openverseData&&Number(openverseData.page_count||0)>pageIndex+1),hasPixabayNext=Boolean(pixabayData&&pixabayData.has_more);
+        syncPinPagination(hasPinterestNext||hasCommonsNext||hasOpenverseNext||hasPixabayNext);
+        document.getElementById("gallery-count").textContent=commonsItems.length+" Wikimedia Commons · "+openverseItems.length+" Openverse · "+pixabayItems.length+" Pixabay · "+pinItems.length+" Pinterest";
+        let status=commonsItems.length+" photo(s) Wikimedia Commons · "+openverseItems.length+" Openverse · "+pixabayItems.length+" Pixabay · "+pinItems.length+" Pinterest.";
+        if(pinData&&pinData.configured===false)status+=" Pinterest Partner Search reste désactivé jusqu’à l’approbation de l’application.";
+        if(commonsData){status+=" Commons : "+Number(commonsData.raw_results||0)+" fichiers examinés, "+Number(commonsData.rejected_results||0)+" écartés pour qualité ou licence.";if(Array.isArray(commonsData.search_errors)&&commonsData.search_errors.length)status+=" Certaines requêtes Commons ont échoué.";}
         if(pixabayData&&pixabayData.configured===false)status+=" "+(pixabayData.warning||"Ajoute une clé API Pixabay locale pour activer cette source.");
         else if(pixabayData){
           status+=" Pixabay : "+Number(pixabayData.raw_results||0)+" fiches examinées, "+Number(pixabayData.rejected_results||0)+" écartées pour qualité ou métadonnées.";
@@ -247,7 +252,7 @@
         if(openverseData){status+=" Openverse : "+Number(openverseData.raw_results||0)+" fiches examinées, "+Number(openverseData.rejected_results||0)+" écartées.";if(Array.isArray(openverseData.search_errors)&&openverseData.search_errors.length)status+=" Une partie des recherches Openverse a échoué.";}
         if(errors.length)status+=" Certaines sources sont momentanément indisponibles : "+errors.join(" — ");
         else if(!combined.length)status+=" Aucun résultat exploitable. Vérifie les compteurs et les phrases de recherche ci-dessus.";
-        setStatus("search-status",status,errors.length>0||(openverseData&&openverseData.search_errors&&openverseData.search_errors.length>0)||(pixabayData&&pixabayData.search_errors&&pixabayData.search_errors.length>0));
+        setStatus("search-status",status,errors.length>0||(commonsData&&commonsData.search_errors&&commonsData.search_errors.length>0)||(openverseData&&openverseData.search_errors&&openverseData.search_errors.length>0)||(pixabayData&&pixabayData.search_errors&&pixabayData.search_errors.length>0));
       }finally{button.disabled=!selectedRecipe;}
     }
 
@@ -255,7 +260,7 @@
       const gallery=document.getElementById("pin-gallery");gallery.replaceChildren();
       if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Aucune image disponible pour cette recherche.";gallery.append(empty);return;}
       for(const item of items){
-        const providerName=({pinterest:"Pinterest",openverse:"Openverse",pixabay:"Pixabay"})[item.provider]||"Source";
+        const providerName=({pinterest:"Pinterest",wikimedia_commons:"Wikimedia Commons",openverse:"Openverse",pixabay:"Pixabay"})[item.provider]||"Source";
         const card=document.createElement("article");card.className="pin-card";
         const image=document.createElement("img");image.className="pin-image";image.src=item.image_url||item.thumbnail_url||"";image.alt=item.title||"Aperçu de recette";
         image.loading="lazy";image.referrerPolicy="strict-origin-when-cross-origin";
@@ -271,12 +276,15 @@
         const title=document.createElement("div");title.className="pin-title";title.textContent=item.title||"Image de recette";
         const description=document.createElement("div");description.className="pin-description";
         if(item.provider==="openverse")description.textContent=[item.creator?"Photo : "+item.creator:"Créateur non indiqué",item.license_name||"Licence à vérifier"].filter(Boolean).join(" · ");
+        else if(item.provider==="wikimedia_commons")description.textContent=[item.creator?"Photo : "+item.creator:"Créateur non indiqué",item.license_name||"Licence non indiquée",(item.width||"")+" × "+(item.height||"")].filter(Boolean).join(" · ");
         else if(item.provider==="pixabay")description.textContent=[item.creator?"Photo : "+item.creator:"Auteur non indiqué",(item.width||"")+" × "+(item.height||""),"Popularité : "+(item.views||0)+" vues"].join(" · ");
         else description.textContent=item.description||"Aucune description fournie.";
         const links=document.createElement("div");links.className="pin-links";
-        const open=document.createElement("a");open.href=item.provider==="openverse"?item.source_url:(item.provider==="pixabay"?item.page_url:item.pin_url);
-        open.target="_blank";open.rel="noopener noreferrer";open.textContent=item.provider==="openverse"?"Ouvrir la source ↗":(item.provider==="pixabay"?"Ouvrir Pixabay ↗":"Ouvrir le Pin ↗");links.append(open);
-        if((item.provider==="openverse"||item.provider==="pixabay")&&item.license_url){const license=document.createElement("a");license.href=item.license_url;license.target="_blank";license.rel="noopener noreferrer";license.textContent="Licence ↗";links.append(license);}
+        const open=document.createElement("a");
+        open.href=(item.provider==="openverse"||item.provider==="wikimedia_commons")?item.source_url:(item.provider==="pixabay"?item.page_url:item.pin_url);
+        open.target="_blank";open.rel="noopener noreferrer";
+        open.textContent=item.provider==="wikimedia_commons"?"Ouvrir la page Commons ↗":(item.provider==="openverse"?"Ouvrir la source ↗":(item.provider==="pixabay"?"Ouvrir Pixabay ↗":"Ouvrir le Pin ↗"));links.append(open);
+        if((item.provider==="openverse"||item.provider==="wikimedia_commons"||item.provider==="pixabay")&&item.license_url){const license=document.createElement("a");license.href=item.license_url;license.target="_blank";license.rel="noopener noreferrer";license.textContent="Licence ↗";links.append(license);}
         else if(item.outbound_link){const source=document.createElement("a");source.href=item.outbound_link;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Source externe ↗";links.append(source);}
         const use=document.createElement("button");use.type="button";use.className="pin-use";use.textContent=item.provider==="pixabay"?"Préparer l’import local":"Mettre en couverture";
         use.addEventListener("click",()=>applyImage(item,use));body.append(badge,title,description,links,use);card.append(image,body);gallery.append(card);
@@ -301,12 +309,15 @@
       }
       const hadImage=Boolean(recipe.image_reference),replace=hadImage?window.confirm("Cette recette a déjà une couverture. Remplacer par cette image ?"):false;
       if(hadImage&&!replace)return;
-      button.disabled=true;button.textContent="Enregistrement…";
-      const isOpenverse=item.provider==="openverse",endpoint=isOpenverse?"/api/v1/admin/openverse/live-image":"/api/v1/admin/pinterest/live-image";
-      const body=isOpenverse?{recipe_id:recipe.id,image_id:item.id,replace_existing:replace}:{recipe_id:recipe.id,pin_url:item.pin_url,replace_existing:replace};
+      button.disabled=true;button.textContent="Vérification de la licence…";
+      const isOpenverse=item.provider==="openverse",isCommons=item.provider==="wikimedia_commons";
+      const endpoint=isCommons?"/api/v1/admin/wikimedia-commons/live-image":(isOpenverse?"/api/v1/admin/openverse/live-image":"/api/v1/admin/pinterest/live-image");
+      const body=isCommons?{recipe_id:recipe.id,file_title:item.file_title,replace_existing:replace}:
+        (isOpenverse?{recipe_id:recipe.id,image_id:item.id,replace_existing:replace}:{recipe_id:recipe.id,pin_url:item.pin_url,replace_existing:replace});
       try{
         const data=await adminFetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-        const provider=isOpenverse?"Openverse":"Pinterest";setStatus("search-status","Couverture ajoutée à « "+(recipe.title_fr||recipe.id)+" » depuis "+provider+".");
+        const provider=isCommons?"Wikimedia Commons":(isOpenverse?"Openverse":"Pinterest");
+        setStatus("search-status","Couverture ajoutée à « "+(recipe.title_fr||recipe.id)+" » depuis "+provider+".");
         selectedRecipe={...recipe,image_reference:data.image_reference,image_source:data.image_source,image_license:data.image_license};
         localStorage.removeItem("ntaybo.pinterest.recipeId");clearGallery("Couverture enregistrée. La recette suivante est sélectionnée automatiquement.");await loadRecipes(recipe.id);
       }catch(error){button.disabled=false;button.textContent="Mettre en couverture";setStatus("search-status",error.message||"Impossible d’enregistrer cette couverture.",true);}
