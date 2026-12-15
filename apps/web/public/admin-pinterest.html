@@ -52,7 +52,7 @@
 
     <section class="panel">
       <h2>2 · Comparer jusqu’à 30 photos dans une seule galerie</h2>
-      <p class="helper">Chaque recherche mélange jusqu’à 10 résultats Pinterest, 10 photos Openverse et 10 photos Pixabay. Pixabay privilégie les vraies photos de plats, en paysage et en haute résolution.</p>
+      <p class="helper">Chaque recherche mélange jusqu’à 10 photos Openverse et 10 photos Pixabay. Pinterest sera ajouté à la galerie après approbation de l’accès Partner Search. Pixabay privilégie les vraies photos de plats, en paysage et en haute résolution.</p>
       <div class="search-controls">
         <select id="search-country" aria-label="Région Pinterest">
           <option value="US">États-Unis</option>
@@ -237,6 +237,7 @@
         syncPinPagination(hasPinterestNext||hasOpenverseNext||hasPixabayNext);
         document.getElementById("gallery-count").textContent=pinItems.length+" Pinterest · "+openverseItems.length+" Openverse · "+pixabayItems.length+" Pixabay";
         let status=pinItems.length+" résultat(s) Pinterest · "+openverseItems.length+" photo(s) Openverse · "+pixabayItems.length+" photo(s) Pixabay.";
+        if(pinData&&pinData.configured===false)status+=" Pinterest Partner Search reste désactivé jusqu’à l’approbation de l’application. Openverse et Pixabay continuent de fonctionner.";
         if(pixabayData&&pixabayData.configured===false)status+=" "+(pixabayData.warning||"Ajoute une clé API Pixabay locale pour activer cette source.");
         else if(pixabayData){
           status+=" Pixabay : "+Number(pixabayData.raw_results||0)+" fiches examinées, "+Number(pixabayData.rejected_results||0)+" écartées pour qualité ou métadonnées.";
