@@ -997,6 +997,177 @@ async function handlePinterestLiveSearch(recipeId: string, request: Request, env
   }
 }
 
+
+async function handleOpenverseLiveCandidates(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+
+  const url = new URL(request.url);
+  const rawPage = Number(url.searchParams.get("page") ?? "1");
+  const page = Number.isInteger(rawPage) ? Math.max(1, Math.min(100, rawPage)) : 1;
+
+  try {
+    const profile = await getRecipeImageSearchProfile(recipeId, env);
+    const terms = recipeImageSearchTerms(profile, recipeId);
+    const query = (terms[3] || terms[2] || terms[0] || profile.titleFr || profile.titleAr || "").trim().slice(0, 200);
+    if (!query) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
+
+    const endpoint = new URL("https://api.openverse.org/v1/images/");
+    endpoint.searchParams.set("q", query);
+    endpoint.searchParams.set("page", String(page));
+    endpoint.searchParams.set("page_size", "20");
+    endpoint.searchParams.set("license", "cc0,by,by-sa,pdm");
+
+    const response = await fetch(endpoint.toString(), {
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": "NtayboRecipeImageReview/1.0 (https://github.com/chedi9/ntaybo)"
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (response.status === 429) return adminJsonResponse({ error: "Openverse rate limit reached. Try again shortly." }, 429);
+    if (!response.ok) return adminJsonResponse({ error: "Openverse returned HTTP " + response.status + "." }, 502);
+
+    const data = await response.json() as {
+      result_count?: number;
+      page_count?: number;
+      results?: Array<Record<string, unknown>>;
+    };
+    const items: Array<Record<string, unknown>> = [];
+
+    for (const item of data.results ?? []) {
+      const id = typeof item.id === "string" ? item.id : "";
+      const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
+      const imageUrl = safeExternalHttpsUrl(item.thumbnail);
+      const originalUrl = safeExternalHttpsUrl(item.url);
+      const license = String(item.license ?? "").toLowerCase();
+      const version = String(item.license_version ?? "");
+      const licenseUrl = safeExternalHttpsUrl(item.license_url);
+
+      if (!id || !sourceUrl || !imageUrl || !originalUrl || !licenseUrl ||
+          !["cc0", "pdm", "by", "by-sa"].includes(license)) continue;
+      if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) continue;
+
+      const title = commonsText(item.title) || "Openverse image";
+      const creator = commonsText(item.creator).slice(0, 300);
+      const attribution = commonsText(item.attribution).slice(0, 700);
+      const tags = Array.isArray(item.tags) ? item.tags.map((tag: unknown) =>
+        typeof tag === "string" ? tag : commonsText((tag as Record<string, unknown>)?.name)
+      ).join(" ") : "";
+      const relevance = scoreRecipeImageCandidate(profile, title, [attribution, tags].join(" "), recipeId);
+      const licenseName = license === "pdm"
+        ? "Public Domain Mark"
+        : license.toUpperCase() + (version ? " " + version : "");
+
+      items.push({
+        id,
+        provider: "openverse",
+        image_url: imageUrl,
+        original_url: originalUrl,
+        source_url: sourceUrl,
+        title: title.slice(0, 240),
+        creator,
+        attribution,
+        license_name: licenseName,
+        license_url: licenseUrl,
+        relevance_score: relevance.score
+      });
+    }
+
+    items.sort((a, b) => Number(b.relevance_score ?? 0) - Number(a.relevance_score ?? 0));
+    return adminJsonResponse({
+      provider: "openverse",
+      query,
+      page,
+      page_count: data.page_count ?? null,
+      result_count: data.result_count ?? null,
+      count: Math.min(items.length, 10),
+      items: items.slice(0, 10),
+      rights_note: "Only CC0, Public Domain Mark, CC BY and CC BY-SA results are shown. Verify each source page before use."
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Openverse search failed.";
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
+async function handleSetOpenverseRecipeImage(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+
+  const recipeId = typeof body.recipe_id === "string" ? body.recipe_id.trim() : "";
+  const imageId = typeof body.image_id === "string" ? body.image_id.trim() : "";
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(imageId)) {
+    return adminJsonResponse({ error: "Invalid Openverse image reference." }, 400);
+  }
+
+  try {
+    const response = await fetch("https://api.openverse.org/v1/images/" + encodeURIComponent(imageId) + "/", {
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": "NtayboRecipeImageReview/1.0 (https://github.com/chedi9/ntaybo)"
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) return adminJsonResponse({ error: "Openverse could not verify this image (HTTP " + response.status + ")." }, 502);
+
+    const item = await response.json() as Record<string, unknown>;
+    const imageUrl = safeExternalHttpsUrl(item.url);
+    const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
+    const licenseUrl = safeExternalHttpsUrl(item.license_url);
+    const license = String(item.license ?? "").toLowerCase();
+    const version = String(item.license_version ?? "");
+    if (!imageUrl || !sourceUrl || !licenseUrl || !["cc0", "pdm", "by", "by-sa"].includes(license)) {
+      return adminJsonResponse({ error: "This image does not have a supported reusable licence and a verified source page." }, 422);
+    }
+    if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) {
+      return adminJsonResponse({ error: "The image's Creative Commons licence version could not be verified." }, 422);
+    }
+
+    const licenseName = license === "pdm"
+      ? "Public Domain Mark"
+      : license.toUpperCase() + (version ? " " + version : "");
+    const creator = commonsText(item.creator).slice(0, 300);
+    const attribution = commonsText(item.attribution).slice(0, 700);
+    const credit = [
+      licenseName,
+      creator ? "Creator: " + creator : "Creator not specified",
+      attribution ? "Attribution: " + attribution : "",
+      licenseUrl
+    ].filter(Boolean).join(" | ").slice(0, 1800);
+
+    const existing = await env.DB.prepare("SELECT image_reference FROM recipes WHERE id = ?")
+      .bind(recipeId).first<{ image_reference: string | null }>();
+    if (!existing) return adminJsonResponse({ error: "Recipe not found." }, 404);
+    if (existing.image_reference && existing.image_reference.trim() && body.replace_existing !== true) {
+      return adminJsonResponse({ error: "This recipe already has an image. Confirm replacement before continuing." }, 409);
+    }
+
+    const updated = await env.DB.prepare(
+      "UPDATE recipes SET image_reference = ?, image_source = ?, image_license = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING id"
+    ).bind(imageUrl, sourceUrl, credit, recipeId).first<{ id: string }>();
+    if (!updated) return adminJsonResponse({ error: "The recipe image could not be updated." }, 500);
+
+    return adminJsonResponse({
+      saved: true,
+      recipe_id: updated.id,
+      image_reference: imageUrl,
+      image_source: sourceUrl,
+      image_license: credit,
+      provider: "openverse",
+      downloaded: false
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Openverse image verification failed.";
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
 async function handlePinterestPartnerCandidates(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
@@ -1026,7 +1197,7 @@ async function handlePinterestPartnerCandidates(recipeId: string, request: Reque
   const endpoint = new URL("https://api.pinterest.com/v5/search/partner/pins");
   endpoint.searchParams.set("term", query);
   endpoint.searchParams.set("country_code", countryCode);
-  endpoint.searchParams.set("limit", "20");
+  endpoint.searchParams.set("limit", "10");
   if (bookmark) endpoint.searchParams.set("bookmark", bookmark);
 
   try {
@@ -1037,7 +1208,7 @@ async function handlePinterestPartnerCandidates(recipeId: string, request: Reque
       }
     });
     if (response.status === 401) {
-      return adminJsonResponse({ error: "Pinterest rejected the access token. Revoke the exposed token and configure a fresh Pinterest OAuth token with boards:read and pins:read." }, 502);
+      return adminJsonResponse({ error: "Pinterest rejected this access token. It may be expired, revoked, malformed, or issued for another app. Verify it in Pinterest Developer Tools." }, 502);
     }
     if (response.status === 403) {
       return adminJsonResponse({ error: "Pinterest denied Search Partner Pins access. The app must be approved for this beta endpoint and the token must include boards:read and pins:read." }, 403);
@@ -1238,6 +1409,9 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const openverseCandidatesMatch = path.match(/^\/api\/v1\/admin\/openverse\/candidates\/([a-z0-9_-]{1,100})$/i);
+  if (openverseCandidatesMatch && request.method === "GET") return handleOpenverseLiveCandidates(openverseCandidatesMatch[1], request, env);
+  if (path === "/api/v1/admin/openverse/live-image" && request.method === "POST") return handleSetOpenverseRecipeImage(request, env);
   const pinterestCandidatesMatch = path.match(/^\/api\/v1\/admin\/pinterest\/candidates\/([a-z0-9_-]{1,100})$/i);
   if (pinterestCandidatesMatch && request.method === "GET") return handlePinterestPartnerCandidates(pinterestCandidatesMatch[1], request, env);
   const pinterestLiveSearchMatch = path.match(/^\/api\/v1\/admin\/pinterest\/search\/([a-z0-9_-]{1,100})$/i);
