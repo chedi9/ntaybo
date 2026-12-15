@@ -283,8 +283,8 @@
         const provider=item.provider==="openverse"?"Openverse":"Pinterest";
         const card=document.createElement("article");card.className="pin-card";
         const image=document.createElement("img");image.className="pin-image";
-        image.src=item.image_url;image.alt=item.title||"Aperçu de recette";image.loading="lazy";image.referrerPolicy="no-referrer";
-        image.addEventListener("error",()=>{image.alt="Aperçu indisponible";image.style.objectFit="contain";image.style.padding="24px";});
+        image.src=item.image_url;image.alt=item.title||"Aperçu de recette";image.loading="lazy";image.referrerPolicy="strict-origin-when-cross-origin";
+        image.addEventListener("error",()=>{image.alt="Aperçu direct indisponible — ouvre la source";image.style.objectFit="contain";image.style.padding="24px";image.style.background="#f5f7f2";});
         const body=document.createElement("div");body.className="pin-body";
         const badge=document.createElement("span");badge.className="provider-badge";badge.textContent=provider;
         const title=document.createElement("div");title.className="pin-title";title.textContent=item.title||"Image de recette";
