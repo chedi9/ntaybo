@@ -997,6 +997,107 @@ async function handlePinterestLiveSearch(recipeId: string, request: Request, env
   }
 }
 
+async function handlePinterestPartnerCandidates(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  if (!env.PINTEREST_ACCESS_TOKEN) {
+    return adminJsonResponse({ error: "Pinterest API token is not configured. Add PINTEREST_ACCESS_TOKEN to apps/web/.dev.vars, then restart Wrangler." }, 503);
+  }
+
+  const requestUrl = new URL(request.url);
+  const allowedCountries = ["AU", "CA", "GB", "IE", "NZ", "US"];
+  const countryCode = (requestUrl.searchParams.get("country_code") || env.PINTEREST_SEARCH_COUNTRY || "US").toUpperCase();
+  if (!allowedCountries.includes(countryCode)) {
+    return adminJsonResponse({ error: "Pinterest Partner Search does not support that country. Choose AU, CA, GB, IE, NZ or US; Tunisia is not currently supported by this endpoint." }, 400);
+  }
+  const bookmark = requestUrl.searchParams.get("bookmark") || "";
+  if (bookmark.length > 4000) return adminJsonResponse({ error: "Invalid Pinterest pagination cursor." }, 400);
+
+  let query = "";
+  try {
+    const profile = await getRecipeImageSearchProfile(recipeId, env);
+    const terms = recipeImageSearchTerms(profile, recipeId);
+    query = (terms[3] || terms[2] || terms[0] || profile.titleFr || profile.titleAr || "").trim().slice(0, 240);
+  } catch {
+    return adminJsonResponse({ error: "Recipe not found or its search terms could not be prepared." }, 404);
+  }
+  if (!query) return adminJsonResponse({ error: "This recipe has no searchable title." }, 400);
+
+  const endpoint = new URL("https://api.pinterest.com/v5/search/partner/pins");
+  endpoint.searchParams.set("term", query);
+  endpoint.searchParams.set("country_code", countryCode);
+  endpoint.searchParams.set("limit", "20");
+  if (bookmark) endpoint.searchParams.set("bookmark", bookmark);
+
+  try {
+    const response = await fetch(endpoint.toString(), {
+      headers: {
+        "Authorization": "Bearer " + env.PINTEREST_ACCESS_TOKEN,
+        "Accept": "application/json"
+      }
+    });
+    if (response.status === 401) {
+      return adminJsonResponse({ error: "Pinterest rejected the access token. Revoke the exposed token and configure a fresh Pinterest OAuth token with boards:read and pins:read." }, 502);
+    }
+    if (response.status === 403) {
+      return adminJsonResponse({ error: "Pinterest denied Search Partner Pins access. The app must be approved for this beta endpoint and the token must include boards:read and pins:read." }, 403);
+    }
+    if (response.status === 429) return adminJsonResponse({ error: "Pinterest rate limit reached. Wait briefly, then try again." }, 429);
+    if (!response.ok) return adminJsonResponse({ error: "Pinterest Partner Search returned HTTP " + response.status + "." }, 502);
+
+    const data = await response.json() as {
+      bookmark?: string | null;
+      items?: Array<{
+        id?: string;
+        title?: string;
+        description?: string;
+        alt_text?: string;
+        link?: string;
+        media?: {
+          media_type?: string;
+          images?: Record<string, { url?: string; width?: number; height?: number }>;
+        };
+      }>;
+    };
+
+    const items = (data.items ?? []).flatMap((pin) => {
+      const id = typeof pin.id === "string" ? pin.id : "";
+      if (!id || !/^\d{5,30}$/.test(id) || pin.media?.media_type !== "image") return [];
+      const images = Object.values(pin.media.images ?? {})
+        .filter((item) => typeof item.url === "string" && Number.isFinite(item.width ?? 0))
+        .sort((a, b) => Number(b.width ?? 0) - Number(a.width ?? 0));
+      const imageUrl = images.find((item) => {
+        try {
+          const parsed = new URL(item.url!);
+          return parsed.protocol === "https:" && parsed.hostname === "i.pinimg.com";
+        } catch { return false; }
+      })?.url;
+      if (!imageUrl) return [];
+      return [{
+        id,
+        pin_url: "https://www.pinterest.com/pin/" + id + "/",
+        image_url: imageUrl,
+        title: (pin.title || pin.alt_text || "Pinterest Pin").slice(0, 240),
+        description: (pin.description || "").slice(0, 500),
+        source_link: "https://www.pinterest.com/pin/" + id + "/",
+        outbound_link: typeof pin.link === "string" && /^https:\/\//i.test(pin.link) ? pin.link : null
+      }];
+    });
+
+    return adminJsonResponse({
+      provider: "pinterest",
+      query,
+      country_code: countryCode,
+      count: items.length,
+      items,
+      bookmark: typeof data.bookmark === "string" && data.bookmark.length <= 4000 ? data.bookmark : null,
+      rights_note: "Preview and official Pin embed only. A Pin is not a license to download or republish its image."
+    });
+  } catch {
+    return adminJsonResponse({ error: "Could not contact Pinterest Partner Search. Check the local connection and try again." }, 502);
+  }
+}
+
 async function handleSetPinterestRecipeImage(request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
@@ -1137,6 +1238,8 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const pinterestCandidatesMatch = path.match(/^\/api\/v1\/admin\/pinterest\/candidates\/([a-z0-9_-]{1,100})$/i);
+  if (pinterestCandidatesMatch && request.method === "GET") return handlePinterestPartnerCandidates(pinterestCandidatesMatch[1], request, env);
   const pinterestLiveSearchMatch = path.match(/^\/api\/v1\/admin\/pinterest\/search\/([a-z0-9_-]{1,100})$/i);
   if (pinterestLiveSearchMatch && request.method === "GET") return handlePinterestLiveSearch(pinterestLiveSearchMatch[1], request, env);
   if (path === "/api/v1/admin/pinterest/live-image" && request.method === "POST") return handleSetPinterestRecipeImage(request, env);
