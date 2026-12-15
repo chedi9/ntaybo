@@ -712,3 +712,8 @@ The older `/admin/multisource` workflow remains available. This change adds no m
 The combined gallery now searches with up to four progressively broader recipe phrases (curated dish alias, title/cuisine, ingredient-rich phrase, and bilingual title fallback). Each query is isolated with Promise.allSettled, so an individual Openverse query failure does not discard successful queries. The gallery preview uses Openverse's documented thumbnail field while the selected recipe cover retains the direct original image URL. The UI reports the number of API records examined and records rejected by source/licence metadata checks to distinguish empty search results from filtering problems.
 
 No schema migration, paid service, production write, or deployment is involved.
+
+
+## Openverse thumbnail 424 fallback (2026-12-15)
+
+Some Openverse thumbnail proxy requests return HTTP 424 with `Thumbnail unavailable from provider` (including a current Wikimedia thumbnail sizing issue). The primary gallery preview now uses the original direct media URL from the Openverse image record, while the thumbnail endpoint is optional metadata and no longer a reason to discard a candidate. The browser uses the standard strict-origin-when-cross-origin referrer policy instead of suppressing the referrer entirely. Cover selection still re-fetches and verifies the image detail record, then stores the direct media URL and attribution fields. No image bytes are proxied, downloaded, or stored by this change.
