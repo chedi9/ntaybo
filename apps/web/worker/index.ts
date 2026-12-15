@@ -980,6 +980,66 @@ async function handleMultiSourceImageGallery(recipeId: string, request: Request,
   }
 }
 
+async function handlePinterestLiveSearch(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  try {
+    const profile = await getRecipeImageSearchProfile(recipeId, env);
+    const terms = recipeImageSearchTerms(profile, recipeId);
+    const ingredientQuery = profile.ingredients.slice(0, 4).map(x => x.fr || x.ar).filter(Boolean).join(" ");
+    const query = [terms[3] || terms[2] || terms[0] || profile.titleFr, ingredientQuery, "Tunisian recipe food photography"]
+      .filter(Boolean).join(" ").slice(0, 240);
+    if (!query.trim()) return adminJsonResponse({ error: "No searchable recipe title is available." }, 404);
+    const searchUrl = "https://www.pinterest.com/search/pins/?q=" + encodeURIComponent(query);
+    return adminJsonResponse({ provider: "pinterest", query, search_url: searchUrl });
+  } catch {
+    return adminJsonResponse({ error: "Recipe not found or Pinterest search could not be prepared." }, 404);
+  }
+}
+
+async function handleSetPinterestRecipeImage(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; } catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+
+  const recipeId = typeof body.recipe_id === "string" ? body.recipe_id.trim() : "";
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+
+  const pinUrl = typeof body.pin_url === "string" ? body.pin_url.trim() : "";
+  let parsed: URL;
+  try { parsed = new URL(pinUrl); } catch { return adminJsonResponse({ error: "Enter a valid Pinterest Pin URL." }, 400); }
+  if (parsed.protocol !== "https:" || !["pinterest.com", "www.pinterest.com"].includes(parsed.hostname.toLowerCase())) {
+    return adminJsonResponse({ error: "Only HTTPS Pinterest Pin URLs are accepted." }, 400);
+  }
+  const pinMatch = parsed.pathname.match(/^\/pin\/([0-9]+)\/?$/);
+  if (!pinMatch) return adminJsonResponse({ error: "The URL must point to a public Pinterest Pin (/pin/{id}/)." }, 400);
+  const normalizedPinUrl = "https://www.pinterest.com/pin/" + pinMatch[1] + "/";
+
+  const existing = await env.DB.prepare("SELECT image_reference FROM recipes WHERE id = ?")
+    .bind(recipeId).first<{ image_reference: string | null }>();
+  if (!existing) return adminJsonResponse({ error: "Recipe not found." }, 404);
+  if (existing.image_reference && existing.image_reference.trim() && body.replace_existing !== true) {
+    return adminJsonResponse({ error: "This recipe already has an image. Confirm replacement before continuing." }, 409);
+  }
+
+  const imageSource = normalizedPinUrl;
+  const imageLicense = "Official Pinterest Pin embed only; original creator rights remain unchanged. No standalone reuse permission is granted.";
+  const updated = await env.DB.prepare(
+    "UPDATE recipes SET image_reference = ?, image_source = ?, image_license = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING id"
+  ).bind(normalizedPinUrl, imageSource, imageLicense, recipeId).first<{ id: string }>();
+  if (!updated) return adminJsonResponse({ error: "The recipe image could not be updated." }, 500);
+  return adminJsonResponse({
+    saved: true,
+    recipe_id: updated.id,
+    image_reference: normalizedPinUrl,
+    image_source: imageSource,
+    image_license: imageLicense,
+    mode: "official_pinterest_embed",
+    downloaded: false
+  });
+}
+
 async function handlePinterestResearch(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
@@ -1077,6 +1137,9 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const pinterestLiveSearchMatch = path.match(/^\/api\/v1\/admin\/pinterest\/search\/([a-z0-9_-]{1,100})$/i);
+  if (pinterestLiveSearchMatch && request.method === "GET") return handlePinterestLiveSearch(pinterestLiveSearchMatch[1], request, env);
+  if (path === "/api/v1/admin/pinterest/live-image" && request.method === "POST") return handleSetPinterestRecipeImage(request, env);
   const pinterestResearchMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/pinterest-research$/i);
   if (pinterestResearchMatch && request.method === "POST") return handlePinterestResearch(pinterestResearchMatch[1], request, env);
   const pinterestMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/pinterest-reference$/i);
@@ -1697,6 +1760,17 @@ async function handleRecipeCategories(env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/admin" || url.pathname === "/admin/") {
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = "/admin-pinterest.html";
+      return env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET", headers: request.headers }));
+    }
+    if (url.pathname === "/admin/multisource" || url.pathname === "/admin/multisource/") {
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = "/admin.html";
+      return env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET", headers: request.headers }));
+    }
 
     if (url.pathname.startsWith("/api/v1/admin/")) {
       return handleAdminAuth(request, env);
