@@ -20,4 +20,6 @@ export interface Env {
   PIXABAY_API_KEY?: string;
   PEXELS_API_KEY?: string;
   FLICKR_API_KEY?: string;
+  PINTEREST_ACCESS_TOKEN?: string;
+  PINTEREST_SEARCH_COUNTRY?: string;
 }
