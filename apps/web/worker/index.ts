@@ -552,6 +552,15 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
   return [...new Set(terms.map(clean).filter(x => x.length >= 3))].slice(0, 5);
 }
 
+function isWrongChorbaVariant(recipeId: string, text: string): boolean {
+  if (recipeId !== "rec_chorba_lentilles_test") return false;
+  const normalized = normalizeText(text);
+  const hasFrik = ["frik", "freekeh", "freek"].some(term => normalized.includes(term));
+  const hasLentils = ["lentil", "lentils", "lentille", "lentilles", "3dess", "3des", "عدس"]
+    .some(term => normalized.includes(term));
+  return hasFrik && !hasLentils;
+}
+
 function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string, recipeId: string): { score: number; reasons: string[] } {
   const haystack = normalizeText(title + " " + description);
   const aliases: Record<string, string> = {
@@ -735,7 +744,9 @@ async function handlePixabayRecipeCandidates(recipeId:string,request:Request,env
     const previewUrl=safeProviderImageUrl("pixabay",hit.webformatURL??hit.previewURL);
     const width=Number(hit.imageWidth??0),height=Number(hit.imageHeight??0);
     if(!id||!pageUrl||!originalUrl||!previewUrl||String(hit.type??"")!=="photo"||!Number.isFinite(width)||!Number.isFinite(height)||width<1000||height<650){rejectedResults++;continue;}
-    const tags=commonsText(hit.tags)||"Pixabay food photograph",relevance=scoreRecipeImageCandidate(profile,tags,"",recipeId);
+    const tags=commonsText(hit.tags)||"Pixabay food photograph";
+    if(isWrongChorbaVariant(recipeId,tags)){rejectedResults++;continue;}
+    const relevance=scoreRecipeImageCandidate(profile,tags,"",recipeId);
     const views=Number(hit.views??0),likes=Number(hit.likes??0);
     const quality=Math.min(12,Math.round(width*height/500000)),popularity=Math.min(8,Math.round(Math.log10(Math.max(0,views)+1)*2));
     const rank=relevance.score*2+quality+popularity;
@@ -1292,6 +1303,10 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
         const tags = Array.isArray(item.tags) ? item.tags.map((tag: unknown) =>
           typeof tag === "string" ? tag : commonsText((tag as Record<string, unknown>)?.name)
         ).join(" ") : "";
+        if (isWrongChorbaVariant(recipeId, [title, attribution, tags].join(" "))) {
+          rejectedResults += 1;
+          continue;
+        }
         const relevance = scoreRecipeImageCandidate(profile, title, [attribution, tags].join(" "), recipeId);
         const licenseName = license === "pdm"
           ? "Public Domain Mark"
