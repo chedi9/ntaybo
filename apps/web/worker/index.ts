@@ -1006,7 +1006,7 @@ async function handlePinterestPartnerCandidates(recipeId: string, request: Reque
 
   const requestUrl = new URL(request.url);
   const allowedCountries = ["AU", "CA", "GB", "IE", "NZ", "US"];
-  const countryCode = (requestUrl.searchParams.get("country_code") || env.PINTEREST_SEARCH_COUNTRY || "US").toUpperCase();
+  const countryCode = (requestUrl.searchParams.get("country_code") || "US").toUpperCase();
   if (!allowedCountries.includes(countryCode)) {
     return adminJsonResponse({ error: "Pinterest Partner Search does not support that country. Choose AU, CA, GB, IE, NZ or US; Tunisia is not currently supported by this endpoint." }, 400);
   }
