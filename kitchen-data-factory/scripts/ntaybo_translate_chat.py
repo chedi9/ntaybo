@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,7 @@ def build_compact_request(batch: Any) -> tuple[str, int]:
         "Use natural, clear French and standard written Arabic. Keep the meaning "
         "and cooking terminology accurate. Never add, remove, or alter ingredients, "
         "quantities, units, temperatures, timings, or instructions.\n"
+        "If one row cannot be translated, keep its position and return [null,null] for that row. Never omit a row.\n"
         "For titles, translate as natural recipe titles. For ingredient lines, "
         "preserve every amount and unit. For steps, preserve the complete action "
         "and sequence.\n"
@@ -401,6 +403,12 @@ def repair_error_queue(
             continue
 
         ordered = list(queue.values())
+        if len(response) != len(ordered):
+            print(
+                f"Expected exactly {len(ordered)} repair rows, received {len(response)}. "
+                "No rows were applied because positional alignment is uncertain."
+            )
+            continue
         if len(response) > len(ordered):
             print(
                 f"Received {len(response)} rows for {len(ordered)} items. "
@@ -603,7 +611,7 @@ def main() -> int:
 
         # Compact pair format: salvage good rows, defer only defective rows.
         if isinstance(response, list) and (
-            not response or all(isinstance(row, list) or row is None for row in response)
+            not response or not all(isinstance(row, dict) for row in response)
         ):
             queue = load_error_queue(deferred_path)
             pairs = response
