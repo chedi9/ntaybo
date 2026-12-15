@@ -100,14 +100,13 @@ def build_compact_request(batch: Any) -> tuple[str, int]:
 
 
 def restore_compact_response(batch: Any, response: Any) -> Any:
-    """Restore compact translation pairs onto the original, ID-bearing records."""
-    units, wrapper_key = locate_units(batch)
+    """Restore compact pairs as the item array expected by accept_batch()."""
+    units, _wrapper_key = locate_units(batch)
 
     if isinstance(response, dict) and isinstance(response.get("translations"), list):
         response = response["translations"]
 
-    # Backward compatibility: a full response with IDs/metadata can still pass
-    # through to the existing validator unchanged.
+    # Backward compatibility: complete item objects remain accepted unchanged.
     if isinstance(response, list) and response and all(isinstance(row, dict) for row in response):
         return response
 
@@ -133,11 +132,9 @@ def restore_compact_response(batch: Any, response: Any) -> Any:
         unit["translation_fr"] = french.strip()
         unit["translation_ar"] = arabic.strip()
 
-    if wrapper_key is None:
-        return restored_units
-    restored_batch = copy.deepcopy(batch)
-    restored_batch[wrapper_key] = restored_units
-    return restored_batch
+    # accept_batch() consumes the array of translated unit records, not the
+    # enclosing current_batch.json object.
+    return restored_units
 
 
 def extract_json(buffer: str) -> Any | None:
@@ -188,6 +185,12 @@ def main() -> int:
     parser.add_argument("--loop-script", default="ntaybo_translation_loop.py")
     parser.add_argument("--provider", default="DeepSeek")
     parser.add_argument("--model", default="")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=None,
+        help="Set the size of batches generated after the current pending batch (1-250).",
+    )
     parser.add_argument("--python", default=sys.executable)
     args = parser.parse_args()
 
@@ -202,7 +205,33 @@ def main() -> int:
             return 2
 
     print("\nNTAYBO — COMPACT COPY / PASTE TRANSLATION")
-    print("IDs and metadata are kept locally; DeepSeek receives only the text needed.\n")
+    print("IDs and metadata are kept locally; DeepSeek receives only the text needed.")
+
+    if args.batch_size is not None:
+        if not 1 <= args.batch_size <= 250:
+            print("ERROR: --batch-size must be between 1 and 250.")
+            return 2
+        state_path = workdir / "state.json"
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            if not isinstance(state, dict) or "batch_size" not in state:
+                raise ValueError("state.json has no batch_size field.")
+            old_size = int(state["batch_size"])
+            state["batch_size"] = args.batch_size
+            state_path.write_text(
+                json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            print(
+                f"Future batch size changed: {old_size} -> {args.batch_size}. "
+                "The current pending batch is unchanged.\n"
+            )
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"ERROR: Could not update state.json safely: {exc}")
+            return 2
+    else:
+        print()
+
     accepted_this_session = 0
 
     while True:
