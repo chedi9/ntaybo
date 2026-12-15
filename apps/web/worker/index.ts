@@ -1063,13 +1063,16 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
         rawResults += 1;
         const id = typeof item.id === "string" ? item.id : "";
         const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
-        const previewUrl = safeExternalHttpsUrl(item.thumbnail);
+        // Openverse's /thumb/ proxy can return HTTP 424 for some providers
+        // (notably certain Wikimedia source widths). Use the provider's direct
+        // media URL for the browser preview; keep thumbnail only as metadata.
+        const thumbnailUrl = safeExternalHttpsUrl(item.thumbnail);
         const originalUrl = safeExternalHttpsUrl(item.url);
         const license = String(item.license ?? "").toLowerCase();
         const version = String(item.license_version ?? "");
         const licenseUrl = safeExternalHttpsUrl(item.license_url);
 
-        if (!id || !sourceUrl || !previewUrl || !originalUrl || !licenseUrl ||
+        if (!id || !sourceUrl || !originalUrl || !licenseUrl ||
             !["cc0", "pdm", "by", "by-sa"].includes(license)) {
           rejectedResults += 1;
           continue;
@@ -1094,7 +1097,8 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
           byId.set(id, {
             id,
             provider: "openverse",
-            image_url: previewUrl,
+            image_url: originalUrl,
+            thumbnail_url: thumbnailUrl,
             original_url: originalUrl,
             source_url: sourceUrl,
             title: title.slice(0, 240),
