@@ -358,3 +358,14 @@ npx wrangler dev --local
 ```
 
 Open `http://localhost:8787/admin`, select a recipe, and open its Pinterest search. Drag the red bookmarklet to the bookmarks bar, open a Pin on Pinterest, and click it. Verify that the app returns with an embedded preview, then explicitly apply it. Confirm the recipe card/detail displays the Pin embed and that no image file is created under `apps/web/public/images/recipes/`. Open `/admin/multisource` to confirm the previous dashboard remains available. Do not use `--remote` or deploy as part of this local verification.
+
+
+## Pinterest Partner Pins gallery (2026-12-15)
+
+The primary `/admin` workspace now requests up to 20 candidate Pins per recipe from Pinterest's official `GET /v5/search/partner/pins` endpoint. It renders returned Pinterest-hosted image previews, titles and Pin links in a selectable gallery. Search pagination uses Pinterest's opaque bookmark cursor. Each card has a **Mettre en couverture** action which calls the existing authenticated live-image endpoint and stores the canonical Pin page URL in `recipes.image_reference`; recipe rendering uses the official Pinterest embed. No Pin image bytes are downloaded or stored by Ntaybo.
+
+The Worker reads `PINTEREST_ACCESS_TOKEN` only from its server environment. For local development, configure it in the untracked `apps/web/.dev.vars` file. Never put real access/refresh tokens in Git, browser JavaScript, build output, or chat. `.dev.vars.example` contains only a placeholder.
+
+Pinterest documents Search Partner Pins as a beta endpoint not available to all apps. The token needs `boards:read` and `pins:read`. The endpoint requires `country_code`, and the only documented values are `AU`, `CA`, `GB`, `IE`, `NZ` and `US`; Tunisia is not supported. The dashboard lets the administrator choose one of these supported regions and defaults to US. Results are region-contextual, not Tunisia-localized.
+
+The legacy multi-source dashboard remains at `/admin/multisource` and its provider logic/import tooling remains separate. No Pinterest image download or production publication is performed by the gallery. Each click explicitly changes the selected recipe's image reference and uses the official Pin embed only.
