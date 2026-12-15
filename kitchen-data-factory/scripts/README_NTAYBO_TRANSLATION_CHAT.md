@@ -25,9 +25,10 @@ python3 ../scripts/ntaybo_translate_chat.py \
 2. It copies the complete translation request to the clipboard.
 3. Paste it into DeepSeek, ChatGPT, or another translation service.
 4. Copy the service's complete JSON response and paste it into the waiting terminal.
-5. The helper sends that response to the existing `ntaybo_translation_loop.py accept` validator.
-6. On acceptance, the validator saves progress and prepares the next batch; the helper copies it automatically.
-7. On rejection, the same batch remains active so it can be corrected and pasted again.
+5. Press Enter on an empty line to submit the pasted response.
+6. The helper sends it to the existing `ntaybo_translation_loop.py accept` validator.
+7. On acceptance, progress is saved, the next batch is prepared, and it is copied automatically.
+8. On rejection, the same batch remains active so it can be corrected and pasted again.
 
 No translated output file needs to be created manually. The helper uses a temporary file internally and removes it after validation.
 
