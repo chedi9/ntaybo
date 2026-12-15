@@ -120,7 +120,7 @@
 
     function updateBookmarklet(){
       const target=window.location.origin+"/admin";
-      const code="javascript:(function(){var m=window.location.pathname.match(/\\\\/pin\\\\/([0-9]+)\\\\/?$/);if(!m){alert('Ouvre un Pin Pinterest, puis clique sur ce favori.');return;}var p='https://www.pinterest.com/pin/'+m[1]+'/';window.open("+JSON.stringify(target)+"+'?pin='+encodeURIComponent(p),'_blank');})()";
+      const code="javascript:(function(){var m=window.location.pathname.match(/\\/pin\\/([0-9]+)\\/?$/);if(!m){alert('Ouvre un Pin Pinterest, puis clique sur ce favori.');return;}var p='https://www.pinterest.com/pin/'+m[1]+'/';window.open("+JSON.stringify(target)+"+'?pin='+encodeURIComponent(p),'_blank');})()";
       document.getElementById("bookmarklet").href=code;
       document.getElementById("bookmarklet").title="Glisse ce bouton dans la barre de favoris, puis clique dessus depuis un Pin Pinterest.";
     }
