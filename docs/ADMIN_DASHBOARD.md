@@ -396,3 +396,11 @@ The current `/admin` gallery searches Pinterest, Openverse, and Pixabay side-by-
 Configure `PIXABAY_API_KEY` in `apps/web/.dev.vars`, restart local Wrangler, then use the combined gallery. If the candidate ledger migrations are missing locally, apply migrations 0011–0015 with `--local` only. Do not automate bulk Pixabay downloads; each import is one-at-a-time after visual approval.
 
 Pixabay API constraints: temporary previews only, no permanent hotlinking, 24-hour caching of search responses, and no systematic mass downloads. See the [Pixabay API documentation](https://pixabay.com/api/docs/).
+
+
+## Preview reliability and Pinterest approval gate (2026-12-15)
+
+- The combined `/admin` gallery keeps Pinterest Partner Search disabled unless `PINTEREST_PARTNER_SEARCH_ENABLED=true` is explicitly set in the Worker environment. Leave it unset while Pinterest approval is pending; the handler returns an informational `configured: false` response without calling Pinterest.
+- Only enable that flag after Pinterest has approved Partner Search and the token has the required scopes. The access token remains server-side.
+- Openverse's own `/thumb/` relay is not used as a browser fallback because it can return HTTP 424. For Openverse items whose original media is hosted on `upload.wikimedia.org`, the Worker builds a native `thumb.wikimedia.org` preview URL. The stored source URL remains the verified Openverse original URL.
+- Other external image hosts may still block hotlink previews. An ORB failure means the browser received a non-image response; capture the full Request URL and response `Content-Type` to identify that host. Do not assume a failed preview is a licensing failure.
