@@ -330,10 +330,25 @@ function RecipeImage({
   className: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const pinterestPinId = typeof src === "string"
+    ? src.match(/^https:\/\/(?:www\.)?pinterest\.com\/pin\/([0-9]+)\/?$/i)?.[1]
+    : undefined;
+  if (pinterestPinId) {
+    return (
+      <div className={className + " recipe-image-pinterest-frame"}>
+        <iframe
+          title={alt + " — Pinterest"}
+          src={"https://assets.pinterest.com/ext/embed.html?id=" + encodeURIComponent(pinterestPinId)}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+    );
+  }
   if (!src || failed) {
     const fallback = lang === "ar" ? "الصورة غير متاحة" : "Photo indisponible";
     return (
-      <div className={`recipe-image-placeholder ${className}`} role="img" aria-label={`${alt} — ${fallback}`}>
+      <div className={\`recipe-image-placeholder \${className}\`} role="img" aria-label={\`\${alt} — \${fallback}\`}>
         <span>{fallback}</span>
       </div>
     );
