@@ -109,12 +109,16 @@ def restore_compact_response(batch: Any, response: Any) -> Any:
     if isinstance(response, dict) and isinstance(response.get("translations"), list):
         response = response["translations"]
 
-    # Backward compatibility: if the service returns complete translated
-    # batch records, leave them intact for the existing validator.
+    # Backward compatibility: preserve a complete response envelope, or
+    # wrap a bare list of translated item records in the original envelope.
     if isinstance(response, dict):
         return response
     if isinstance(response, list) and response and all(isinstance(row, dict) for row in response):
-        return response
+        if wrapper_key is None:
+            raise ValueError("Current batch has no item wrapper; cannot preserve batch_id.")
+        restored_batch = copy.deepcopy(batch)
+        restored_batch[wrapper_key] = response
+        return restored_batch
 
     if not isinstance(response, list):
         raise ValueError("Expected a JSON array of [French, Arabic] translation pairs.")
@@ -185,6 +189,35 @@ def load_error_queue(path: Path) -> dict[str, dict[str, Any]]:
             if isinstance(row, dict) and row.get("unit_id")
         }
     raise ValueError(f"Unsupported error queue format: {path}")
+
+
+def write_error_report(queue: dict[str, dict[str, Any]], path: Path) -> None:
+    """Create a readable local report alongside the machine-readable repair queue."""
+    lines = [
+        "# Ntaybo deferred translation errors",
+        "",
+        "Unresolved text units: {}".format(len(queue)),
+        "",
+        "These rows were not accepted as translations. Repair them before review/publication.",
+        "",
+    ]
+    for index, row in enumerate(queue.values(), 1):
+        lines.extend([
+            "## {}. {} — {}".format(index, row.get("field", "unknown"), row.get("context_title", "")),
+            "",
+            "- Unit ID: {}".format(row.get("unit_id", "")),
+            "- Recipe ID: {}".format(row.get("recipe_id", "")),
+            "- Batch: {}".format(row.get("batch_id", "")),
+            "- Reason: {}".format(row.get("reason", "")),
+            "- Attempts: {}".format(row.get("attempts", 0)),
+            "",
+            "Source text:",
+            "",
+            str(row.get("source_text", "")).replace("\n", "\n> "),
+            "",
+        ])
+    report_path = path.with_suffix(".md")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def number_signature(value: str) -> list[str]:
@@ -466,6 +499,7 @@ def repair_error_queue(
                 for entry in updated_history:
                     history.write(json.dumps(entry, ensure_ascii=False) + "\\n")
         write_json_atomic(queue_path, remaining)
+        write_error_report(remaining, queue_path)
 
         print(f"Repaired and saved: {fixed:,}")
         print(f"Still unresolved: {len(remaining):,}")
@@ -646,6 +680,7 @@ def main() -> int:
                         good_units.append(translated_unit)
 
             write_json_atomic(deferred_path, queue)
+            write_error_report(queue, deferred_path)
             print(f"Deferred for later repair: {bad_count}")
             print(f"Safe rows ready for acceptance: {len(good_units)}")
 
@@ -675,6 +710,7 @@ def main() -> int:
                             str(batch_value.get("batch_id", "unknown")),
                         )
                     write_json_atomic(deferred_path, queue)
+                    write_error_report(queue, deferred_path)
                     make_next_batch_after_skip(workdir, batch_value)
             else:
                 print("No safe rows in this batch; moving on and saving all rows for final repair.")
