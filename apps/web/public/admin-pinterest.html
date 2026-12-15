@@ -258,7 +258,7 @@
     }
 
     document.getElementById("recipe-search").addEventListener("submit",event=>{
-      event.preventDefault();offset=0;selectedRecipe=null;loadRecipes();
+      event.preventDefault();offset=0;selectedRecipe=null;localStorage.removeItem("ntaybo.pinterest.recipeId");loadRecipes();
     });
     document.getElementById("image-filter").addEventListener("change",()=>{offset=0;loadRecipes();});
     document.getElementById("prev").addEventListener("click",()=>{offset=Math.max(0,offset-PAGE_SIZE);loadRecipes();});
