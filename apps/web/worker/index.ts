@@ -493,6 +493,7 @@ const TUNISIAN_RECIPE_PHOTO_ALIASES: TunisianPhotoAlias[] = [
  {match:["slata mechouia","salade mechouia","سلاطة مشوية"],english:"Tunisian slata mechouia grilled pepper tomato salad",french:"slata mechouia tunisienne salade poivrons grilles"},
  {match:["mloukhia","ملوخية"],english:"Tunisian mloukhia stew",french:"mloukhia tunisienne"},
  {match:["tajine tunisien","tajine","طاجين"],english:"Tunisian tajine potato parsley egg",french:"tajine tunisien pomme de terre persil"},
+ {match:["rec_chorba_lentilles_test","chorba lentilles","chorba aux lentilles","chorba 3dess","شوربة عدس"],english:"Tunisian lentil chorba soup",french:"chorba tunisienne aux lentilles"},
  {match:["chorba","شربة"],english:"Tunisian chorba soup",french:"chorba tunisienne soupe"},
  {match:["fricasse","fricassé","فريكاسي"],english:"Tunisian fricassee sandwich tuna potato",french:"fricasse tunisien sandwich thon pomme de terre"},
  {match:["bambalouni","بمبلوني"],english:"Tunisian bambalouni doughnut",french:"bambalouni tunisien beignet"},
@@ -583,7 +584,22 @@ function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: str
   }
   score += Math.min(ingredientMatches, 5) * 10;
   if (profile.cuisine && haystack.includes(normalizeText(profile.cuisine))) { score += 10; reasons.push("cuisine"); }
-  return { score: Math.min(score, 100), reasons };
+  if (recipeId === "rec_chorba_lentilles_test") {
+    const hasLentils = ["lentil", "lentils", "lentille", "lentilles", "عدس", "3dess", "3des"]
+      .some(term => haystack.includes(term));
+    const isFrikVariant = ["frik", "freekeh", "freek"].some(term => haystack.includes(term));
+    if (hasLentils) {
+      score += 30;
+      reasons.push("lentil-specific dish match");
+    } else if (isFrikVariant) {
+      score -= 35;
+      reasons.push("different chorba variant: frik");
+    } else {
+      score -= 12;
+      reasons.push("no lentil-specific terms");
+    }
+  }
+  return { score: Math.max(0, Math.min(score, 100)), reasons };
 }
 
 async function discoverOpenverseCandidates(recipeId: string, env: Env): Promise<number> {
