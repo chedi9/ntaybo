@@ -387,14 +387,14 @@ def build_repair_request(queue: dict[str, dict[str, Any]]) -> str:
     ]
     compact = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     return (
-        "FINAL NTAYBO TRANSLATION REPAIR. Translate each source row into French and Arabic.\\n"
-        "Rows are [field, recipe_context, source_text]. Return ONLY a JSON array in the SAME ORDER.\\n"
-        "Each output row must be [translation_fr, translation_ar]. Return exactly one row per input row.\\n"
+        "FINAL NTAYBO TRANSLATION REPAIR. Translate each source row into French and Arabic.\n"
+        "Rows are [field, recipe_context, source_text]. Return ONLY a JSON array in the SAME ORDER.\n"
+        "Each output row must be [translation_fr, translation_ar]. Return exactly one row per input row.\n"
         "If a source row cannot be translated confidently, return [null,null] for that row; "
-        "do not omit it and do not shift the order.\\n"
+        "do not omit it and do not shift the order.\n"
         "Preserve all quantities, digits, fractions, units, temperatures, and timings exactly. "
-        "Use clear natural French and standard written Arabic. No prose or Markdown.\\n"
-        "Rows:\\n" + compact
+        "Use clear natural French and standard written Arabic. No prose or Markdown.\n"
+        "Rows:\n" + compact
     )
 
 
@@ -412,12 +412,12 @@ def repair_error_queue(
     while True:
         queue = load_error_queue(queue_path)
         if not queue:
-            print("\\nNo deferred translation errors remain.")
+            print("\nNo deferred translation errors remain.")
             return
 
         request = build_repair_request(queue)
         copied, tool = copy_to_clipboard(request)
-        print("\\n" + "=" * 68)
+        print("\n" + "=" * 68)
         print(f"FINAL REPAIR QUEUE: {len(queue):,} unresolved text units")
         if copied:
             print(f"Repair request copied to clipboard ({tool}).")
@@ -427,7 +427,7 @@ def repair_error_queue(
 
         response = read_pasted_json()
         if response is None:
-            print("\\nRepair stopped. Unresolved rows remain saved in translation_errors.json.")
+            print("\nRepair stopped. Unresolved rows remain saved in translation_errors.json.")
             return
         if isinstance(response, dict) and isinstance(response.get("translations"), list):
             response = response["translations"]
@@ -497,7 +497,7 @@ def repair_error_queue(
         if updated_history:
             with history_path.open("a", encoding="utf-8") as history:
                 for entry in updated_history:
-                    history.write(json.dumps(entry, ensure_ascii=False) + "\\n")
+                    history.write(json.dumps(entry, ensure_ascii=False) + "\n")
         write_json_atomic(queue_path, remaining)
         write_error_report(remaining, queue_path)
 
