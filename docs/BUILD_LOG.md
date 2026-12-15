@@ -696,3 +696,12 @@ Replaced the Pinterest bookmarklet/manual URL workflow on `/admin` with an in-da
 Configuration: `PINTEREST_ACCESS_TOKEN` is server-only and belongs in the untracked `apps/web/.dev.vars` for local work. Never commit or paste a real token. Pinterest says Search Partner Pins requires app beta approval and OAuth scopes `boards:read` and `pins:read`. Pinterest's endpoint does not support Tunisia; selectable countries are AU, CA, GB, IE, NZ and US. This is explicitly shown in the dashboard.
 
 The multi-source dashboard is retained at `/admin/multisource`. No remote D1 change, production deployment, image download, or public image-file creation is part of this change. Local build and live API verification remain required, using a fresh non-exposed token.
+
+
+## Unified live recipe-photo discovery (2026-12-15)
+
+The main admin image page now displays Pinterest and Openverse suggestions together rather than forcing the administrator to switch to the legacy multi-source page. It requests 10 results from each provider and interleaves them in one grid. Requests run independently; an unavailable Pinterest endpoint leaves the Openverse gallery usable.
+
+Openverse candidates are limited to openly reusable licence classes (CC0, Public Domain Mark, CC BY and CC BY-SA). A selection is revalidated through Openverse's image-detail endpoint before updating the recipe's live image reference. The application stores the source landing page and licence/creator attribution and presents them below the public recipe image. Pinterest selections still store a Pin reference and render through the official embed. Neither provider's image bytes are downloaded in this admin action.
+
+The older `/admin/multisource` workflow remains available. This change adds no migration and performs no remote D1 operation or deployment. Local verification: pull `main`, run `npm run build` from `apps/web`, start `npx wrangler dev --local`, open `/admin`, select a recipe, and verify both provider results, independent failure handling, replacement confirmation, and public source/licence credits.
