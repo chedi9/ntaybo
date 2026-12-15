@@ -743,3 +743,12 @@ Some Openverse thumbnail proxy requests return HTTP 424 with `Thumbnail unavaila
 - Added a dedicated Tunisian lentil-chorba alias in English and French for `rec_chorba_lentilles_test`.
 - Search ranking gives a strong boost to lentil-specific matches and downranks other variants.
 - Openverse and Pixabay candidate filters now exclude results explicitly labelled frik/freekeh when the recipe is the lentil-chorba variant and the metadata does not also identify lentils.
+
+## 2026-12-15 — Wikimedia Commons added to the main recipe-photo gallery
+
+- Added a session-protected live Commons search endpoint to the Worker and connected it to the unified /admin gallery.
+- Searches multiple recipe phrases through the Commons MediaWiki Action API, ranks by recipe/ingredient relevance and resolution, and returns up to 10 candidates per page.
+- Filters to supported raster photos with valid Commons description pages, HTTPS upload URLs, size/dimension limits, and machine-readable CC0/Public Domain/CC BY/CC BY-SA licence metadata.
+- Added exact-file revalidation on selection. Only after the admin selects a candidate and confirms replacement when needed does the Worker update that recipe's existing image fields with the original media URL, source page, creator/credit, and licence.
+- Pinterest Partner Search remains disabled pending approval. Library of Congress is intentionally not placed in the selectable live gallery yet: its rights statements need a separate item-level verification gate.
+- No schema change, secret, paid API, image download, remote D1 migration/write, or deployment was performed. Local build and browser/provider verification are still required.
