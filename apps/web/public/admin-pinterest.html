@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Pinterest — Ntaybo</title>
+  <style>
+    :root{font-family:Inter,"Nunito Sans",system-ui,sans-serif;color:#203126;background:#f5f7f2;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}button{border:0;border-radius:11px;padding:10px 14px;background:#e9eee7;color:#294331;font-weight:750;cursor:pointer}button:hover,a.button:hover{filter:brightness(.97)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a06c;outline-offset:3px}
+    .shell{max-width:1040px;margin:auto;padding:22px 20px 50px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 0 18px;border-bottom:1px solid #e1e7dd}.brand{font-size:23px;font-weight:950;letter-spacing:-.8px;color:#233d2e;text-decoration:none}.brand span{color:#e17c42}.head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.head-actions a{color:#536c55;font-size:12px;font-weight:750;text-decoration:none}.intro{padding:30px 0 20px}.eyebrow{margin:0 0 7px;color:#71806f;font-size:11px;font-weight:850;letter-spacing:1.1px;text-transform:uppercase}h1{margin:0;font-size:clamp(28px,5vw,39px);letter-spacing:-1.2px;line-height:1.1}.intro p:last-child{margin:10px 0 0;color:#687568;line-height:1.55;max-width:720px}
+    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.step,.panel{background:#fff;border:1px solid #e5eae2;border-radius:16px;padding:18px;box-shadow:0 4px 18px #20382007}.step-number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#edf2eb;color:#3e6146;font-size:12px;font-weight:900;margin-right:7px}.step h2,.panel h2{margin:0 0 7px;font-size:17px;letter-spacing:-.3px}.helper{margin:0;color:#748071;font-size:13px;line-height:1.55}.panel{margin-top:14px}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:8px;margin:14px 0 10px}.toolbar input,.toolbar select,.manual input{min-height:42px;width:100%;border:1px solid #dfe5da;border-radius:10px;padding:9px 11px;background:#fff;color:#26372b}.toolbar button{white-space:nowrap}.primary{background:#294b35;color:white}.recipe-list{display:grid;gap:7px;margin-top:12px}.recipe-option{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1px solid #e8ede6;background:#fbfcfa;padding:11px 13px}.recipe-option.selected{border-color:#42684a;background:#eef4ec;box-shadow:inset 0 0 0 1px #42684a}.recipe-option strong{display:block;font-size:13px}.recipe-option small{display:block;margin-top:3px;color:#748071;font-size:11px;direction:rtl;text-align:left}.recipe-state{flex:none;color:#71806f;font-size:11px}.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#71806f;font-size:12px}.selected-recipe{margin-top:12px;padding:11px 13px;border-radius:10px;background:#f5f7f2;color:#425842;font-size:13px;line-height:1.5}.status{min-height:22px;margin:10px 0 0;color:#63735f;font-size:12px;line-height:1.5}.bookmarklet{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 15px;border-radius:10px;background:#b92c35;color:#fff;text-decoration:none;font-weight:850;font-size:13px;cursor:grab}.bookmarklet:active{cursor:grabbing}.bookmark-help{margin-top:9px;padding:10px 12px;background:#fbf6ed;border-radius:10px;color:#6f604b;font-size:12px;line-height:1.55}.search-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.search-row button{flex:1}.pin-panel{margin-top:16px;border:1px solid #e5eae2;border-radius:14px;padding:14px;background:#fbfcfa}.pin-panel iframe{display:block;width:100%;max-width:560px;height:520px;border:0;margin:12px auto 0;background:white}.manual{margin-top:12px}.manual summary{cursor:pointer;color:#536c55;font-size:12px;font-weight:800}.manual form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.manual input{flex:1;min-width:220px}.warning{margin-top:14px;padding:11px 13px;border-radius:10px;background:#fbf6ed;color:#6d604c;font-size:12px;line-height:1.6}.danger{background:#f8ece9;color:#834436}.access-error{max-width:540px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #e5e9e1;border-radius:18px;text-align:center}.access-error h1{font-size:26px}.access-error p{color:#6d786a;line-height:1.6}footer{margin-top:24px;padding-top:16px;border-top:1px solid #e1e5dc;color:#899287;font-size:11px}[hidden]{display:none!important}
+    @media(max-width:760px){.shell{padding:16px 13px 34px}.steps{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.toolbar button{grid-column:1/-1}.panel{padding:15px}.pin-panel iframe{height:460px}.head-actions{gap:7px}}
+  </style>
+</head>
+<body>
+  <main class="shell" id="app" hidden>
+    <header>
+      <a class="brand" href="/">ntaybo<span>.</span></a>
+      <div class="head-actions">
+        <a href="/admin/multisource">Outils multi-sources (ancien)</a>
+        <button id="logout" type="button">Déconnexion</button>
+      </div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">Gestion des images · source Pinterest</p>
+      <h1>Ajouter une image Pinterest à une recette</h1>
+      <p>Choisis une recette, ouvre Pinterest, puis utilise le favori « Ajouter à Ntaybo » sur le Pin choisi. Ntaybo affiche le Pin officiel directement : aucun fichier image n’est téléchargé.</p>
+    </section>
+    <section class="steps" aria-label="Étapes">
+      <article class="step"><h2><span class="step-number">1</span>Choisir une recette</h2><p class="helper">Recherche la recette qui doit recevoir l’image. La sélection est mémorisée dans ce navigateur.</p></article>
+      <article class="step"><h2><span class="step-number">2</span>Ouvrir Pinterest</h2><p class="helper">Ntaybo prépare une recherche avec le nom du plat. Le favori récupère le Pin sans copier son adresse.</p></article>
+      <article class="step"><h2><span class="step-number">3</span>Afficher le Pin</h2><p class="helper">Vérifie l’aperçu, puis confirme son utilisation comme image live de la recette.</p></article>
+    </section>
+    <section class="panel">
+      <h2>1 · Recette cible</h2>
+      <form class="toolbar" id="recipe-search">
+        <input id="recipe-query" type="search" maxlength="100" placeholder="Rechercher : ojja, brik, lablabi…" aria-label="Rechercher une recette">
+        <select id="image-filter" aria-label="Filtrer les recettes">
+          <option value="missing">Sans image</option>
+          <option value="has-image">Avec image</option>
+          <option value="all">Toutes les recettes</option>
+        </select>
+        <button type="submit">Rechercher</button>
+      </form>
+      <p class="status" id="recipe-status" role="status" aria-live="polite">Chargement des recettes…</p>
+      <div class="recipe-list" id="recipe-list"></div>
+      <div class="pagination">
+        <span id="page-label">—</span>
+        <div><button id="prev" type="button" disabled>Précédent</button> <button id="next" type="button" disabled>Suivant</button></div>
+      </div>
+      <div class="selected-recipe" id="selected-recipe">Aucune recette sélectionnée.</div>
+    </section>
+    <section class="panel">
+      <h2>2 · Chercher sur Pinterest</h2>
+      <p class="helper">Le lien ouvre les résultats Pinterest dans un nouvel onglet. Sur un Pin précis, clique sur le favori ci-dessous pour le renvoyer ici automatiquement.</p>
+      <div class="search-row">
+        <button class="primary" id="open-search" type="button" disabled>Rechercher cette recette sur Pinterest</button>
+      </div>
+      <a class="bookmarklet" id="bookmarklet" href="#" draggable="true">＋ Ajouter à Ntaybo</a>
+      <div class="bookmark-help"><strong>Installation une seule fois :</strong> fais glisser le bouton rouge vers la barre de favoris du navigateur. Ensuite, sur Pinterest, ouvre un Pin et clique sur ce favori. Ntaybo récupérera son adresse automatiquement — pas de copier/coller.</div>
+      <p class="status" id="search-status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel" id="pin-section" hidden>
+      <h2>3 · Aperçu du Pin</h2>
+      <p class="helper" id="pin-description">Vérifie que le Pin montre bien le plat choisi.</p>
+      <div class="pin-panel" id="pin-preview"></div>
+      <label class="helper" id="replace-wrap" style="display:block;margin-top:12px" hidden><input id="replace-existing" type="checkbox"> Remplacer l’image actuellement associée à cette recette.</label>
+      <div class="search-row">
+        <button class="primary" id="use-pin" type="button" disabled>Utiliser ce Pin comme image live</button>
+        <button id="clear-pin" type="button">Annuler</button>
+      </div>
+      <p class="status" id="pin-status" role="status" aria-live="polite"></p>
+    </section>
+    <details class="manual">
+      <summary>Autre méthode : coller le lien d’un Pin</summary>
+      <form id="manual-pin-form">
+        <input id="manual-pin-url" type="url" placeholder="https://www.pinterest.com/pin/…" aria-label="Adresse du Pin Pinterest">
+        <button type="submit">Afficher l’aperçu</button>
+      </form>
+    </details>
+    <p class="warning">Important : Ntaybo conserve uniquement l’adresse du Pin et l’affiche avec le widget officiel Pinterest. L’image reste hébergée par Pinterest. L’intégration ne télécharge pas le fichier et ne donne aucun droit de réutilisation en dehors de l’embed Pinterest. Un Pin supprimé, privé ou non intégrable peut cesser de s’afficher.</p>
+    <footer>Ntaybo · Administration · <a href="/admin/multisource">Ouvrir l’ancien tableau multi-sources</a></footer>
+  </main>
+  <section class="access-error" id="denied" hidden>
+    <p class="eyebrow">Accès privé</p><h1>Connexion administrateur requise</h1>
+    <p>La session administrateur n’est pas active. Connecte-toi depuis Ntaybo, puis ouvre cette page.</p>
+    <button id="back" type="button">Retour à Ntaybo</button>
+  </section>
+  <script>
+    const app=document.getElementById("app");
+    const denied=document.getElementById("denied");
+    const PAGE_SIZE=50;
+    let offset=0;
+    let count=0;
+    let recipes=[];
+    let selectedRecipe=null;
+    let pendingPin=null;
+
+    async function adminFetch(path,options={}){
+      const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...options});
+      const data=await response.json().catch(()=>({error:"Réponse serveur invalide."}));
+      if(!response.ok)throw new Error(data.error||("Erreur HTTP "+response.status));
+      return data;
+    }
+
+    function normalizePin(value){
+      try{
+        const parsed=new URL(value);
+        if(parsed.protocol!=="https:"||!["pinterest.com","www.pinterest.com"].includes(parsed.hostname.toLowerCase()))return null;
+        const match=parsed.pathname.match(/^\/pin\/([0-9]+)\/?$/);
+        return match?"https://www.pinterest.com/pin/"+match[1]+"/":null;
+      }catch{return null;}
+    }
+
+    function pinterestPinId(value){
+      const normalized=normalizePin(value);
+      return normalized?normalized.match(/\/pin\/([0-9]+)\//)[1]:null;
+    }
+
+    function updateBookmarklet(){
+      const target=window.location.origin+"/admin";
+      const code="javascript:(function(){var m=window.location.pathname.match(/\\\\/pin\\\\/([0-9]+)\\\\/?$/);if(!m){alert('Ouvre un Pin Pinterest, puis clique sur ce favori.');return;}var p='https://www.pinterest.com/pin/'+m[1]+'/';window.open("+JSON.stringify(target)+"+'?pin='+encodeURIComponent(p),'_blank');})()";
+      document.getElementById("bookmarklet").href=code;
+      document.getElementById("bookmarklet").title="Glisse ce bouton dans la barre de favoris, puis clique dessus depuis un Pin Pinterest.";
+    }
+
+    function chooseRecipe(recipe){
+      selectedRecipe=recipe||null;
+      if(selectedRecipe)localStorage.setItem("ntaybo.pinterest.recipeId",selectedRecipe.id);
+      const summary=document.getElementById("selected-recipe");
+      const open=document.getElementById("open-search");
+      if(!selectedRecipe){
+        summary.textContent="Aucune recette sélectionnée.";
+        open.disabled=true;
+        document.getElementById("use-pin").disabled=true;
+        return;
+      }
+      summary.textContent="Sélection : "+(selectedRecipe.title_fr||selectedRecipe.id)+(selectedRecipe.title_ar?" · "+selectedRecipe.title_ar:"")+(selectedRecipe.image_reference?" · une image est déjà associée":" · sans image");
+      open.disabled=false;
+      document.getElementById("use-pin").disabled=!pendingPin;
+      document.getElementById("replace-wrap").hidden=!selectedRecipe.image_reference;
+      document.getElementById("replace-existing").checked=false;
+      renderRecipeList();
+      if(pendingPin)document.getElementById("use-pin").disabled=false;
+      updateBookmarklet();
+    }
+
+    function renderRecipeList(){
+      const list=document.getElementById("recipe-list");
+      list.replaceChildren();
+      for(const recipe of recipes){
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="recipe-option"+(selectedRecipe&&selectedRecipe.id===recipe.id?" selected":"");
+        const label=document.createElement("span");
+        const title=document.createElement("strong");
+        title.textContent=recipe.title_fr||recipe.id;
+        const arabic=document.createElement("small");
+        arabic.textContent=recipe.title_ar||recipe.id;
+        label.append(title,arabic);
+        const state=document.createElement("span");
+        state.className="recipe-state";
+        state.textContent=recipe.image_reference?"Image existante":"Sans image";
+        button.append(label,state);
+        button.addEventListener("click",()=>chooseRecipe(recipe));
+        list.append(button);
+      }
+      if(!recipes.length){
+        const empty=document.createElement("p");
+        empty.className="helper";
+        empty.textContent="Aucune recette trouvée pour cette recherche.";
+        list.append(empty);
+      }
+    }
+
+    async function loadRecipes(){
+      const status=document.getElementById("recipe-status");
+      const params=new URLSearchParams({image_status:document.getElementById("image-filter").value,limit:String(PAGE_SIZE),offset:String(offset)});
+      const query=document.getElementById("recipe-query").value.trim();
+      if(query)params.set("q",query);
+      status.textContent="Chargement des recettes…";
+      try{
+        const data=await adminFetch("/api/v1/admin/recipes/image-queue?"+params.toString());
+        recipes=data.items||[];
+        count=data.count||0;
+        document.getElementById("page-label").textContent=(count?offset+1:0)+"–"+Math.min(offset+recipes.length,count)+" sur "+count;
+        document.getElementById("prev").disabled=offset<=0;
+        document.getElementById("next").disabled=offset+PAGE_SIZE>=count;
+        status.textContent=count+" recette(s) trouvée(s).";
+        if(!selectedRecipe){
+          const saved=localStorage.getItem("ntaybo.pinterest.recipeId");
+          let match=recipes.find(item=>item.id===saved);
+          if(saved&&!match){
+            try{
+              const lookup=await adminFetch("/api/v1/admin/recipes/image-queue?image_status=all&limit=50&offset=0&q="+encodeURIComponent(saved));
+              match=(lookup.items||[]).find(item=>item.id===saved)||null;
+            }catch{}
+          }
+          chooseRecipe(match||recipes[0]||null);
+        }else{
+          const refreshed=recipes.find(item=>item.id===selectedRecipe.id);
+          if(refreshed)selectedRecipe=refreshed;
+          renderRecipeList();
+          chooseRecipe(selectedRecipe);
+        }
+        renderRecipeList();
+      }catch(error){
+        status.textContent=error.message||"Impossible de charger les recettes.";
+        recipes=[];
+        renderRecipeList();
+      }
+    }
+
+    function showPin(value){
+      const normalized=normalizePin(value);
+      const status=document.getElementById("pin-status");
+      if(!normalized){
+        pendingPin=null;
+        document.getElementById("pin-section").hidden=true;
+        status.textContent="Adresse non reconnue. Utilise une adresse Pinterest complète de type /pin/123456/.";
+        return;
+      }
+      pendingPin=normalized;
+      const pinId=pinterestPinId(normalized);
+      const section=document.getElementById("pin-section");
+      const preview=document.getElementById("pin-preview");
+      preview.replaceChildren();
+      const frame=document.createElement("iframe");
+      frame.title="Aperçu officiel du Pin Pinterest";
+      frame.loading="lazy";
+      frame.referrerPolicy="strict-origin-when-cross-origin";
+      frame.src="https://assets.pinterest.com/ext/embed.html?id="+encodeURIComponent(pinId);
+      preview.append(frame);
+      section.hidden=false;
+      document.getElementById("pin-description").textContent=selectedRecipe
+        ?"Pin sélectionné pour "+(selectedRecipe.title_fr||selectedRecipe.id)+". Vérifie le plat avant de l’appliquer."
+        :"Pin chargé. Choisis une recette avant de l’utiliser.";
+      document.getElementById("use-pin").disabled=!selectedRecipe;
+      document.getElementById("replace-wrap").hidden=!(selectedRecipe&&selectedRecipe.image_reference);
+      status.textContent="Aperçu chargé depuis Pinterest. Rien n’a encore été modifié.";
+      document.getElementById("pin-section").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+
+    async function checkSession(){
+      try{
+        const response=await fetch("/api/v1/admin/session",{credentials:"same-origin",cache:"no-store"});
+        const data=response.ok?await response.json():{authenticated:false};
+        if(!data.authenticated){app.hidden=true;denied.hidden=false;return;}
+        app.hidden=false;denied.hidden=true;
+        updateBookmarklet();
+        await loadRecipes();
+        const params=new URLSearchParams(window.location.search);
+        const pin=params.get("pin");
+        if(pin)showPin(pin);
+        if(pin)history.replaceState(null,"","/admin");
+      }catch{app.hidden=true;denied.hidden=false;}
+    }
+
+    document.getElementById("recipe-search").addEventListener("submit",event=>{
+      event.preventDefault();offset=0;selectedRecipe=null;loadRecipes();
+    });
+    document.getElementById("image-filter").addEventListener("change",()=>{offset=0;loadRecipes();});
+    document.getElementById("prev").addEventListener("click",()=>{offset=Math.max(0,offset-PAGE_SIZE);loadRecipes();});
+    document.getElementById("next").addEventListener("click",()=>{if(offset+PAGE_SIZE<count){offset+=PAGE_SIZE;loadRecipes();}});
+    document.getElementById("open-search").addEventListener("click",async()=>{
+      if(!selectedRecipe)return;
+      const button=document.getElementById("open-search");
+      button.disabled=true;
+      try{
+        const data=await adminFetch("/api/v1/admin/pinterest/search/"+encodeURIComponent(selectedRecipe.id));
+        document.getElementById("search-status").textContent="Recherche Pinterest : "+data.query;
+        window.open(data.search_url,"_blank","noopener,noreferrer");
+      }catch(error){document.getElementById("search-status").textContent=error.message;}
+      finally{button.disabled=false;}
+    });
+    document.getElementById("use-pin").addEventListener("click",async()=>{
+      if(!selectedRecipe||!pendingPin)return;
+      const replace=document.getElementById("replace-existing").checked;
+      if(selectedRecipe.image_reference&&!replace){
+        document.getElementById("pin-status").textContent="Cette recette a déjà une image. Coche « Remplacer l’image » pour confirmer.";
+        return;
+      }
+      const button=document.getElementById("use-pin");
+      button.disabled=true;
+      try{
+        const data=await adminFetch("/api/v1/admin/pinterest/live-image",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({recipe_id:selectedRecipe.id,pin_url:pendingPin,replace_existing:replace})
+        });
+        selectedRecipe.image_reference=data.image_reference;
+        selectedRecipe.image_source=data.image_source;
+        selectedRecipe.image_license=data.image_license;
+        document.getElementById("pin-status").textContent="Image live enregistrée pour "+(selectedRecipe.title_fr||selectedRecipe.id)+". Ntaybo conservera uniquement le lien du Pin.";
+        document.getElementById("pin-description").textContent="Pin associé à la recette. L’embed officiel se chargera depuis Pinterest.";
+        chooseRecipe(selectedRecipe);
+      }catch(error){document.getElementById("pin-status").textContent=error.message||"Impossible d’enregistrer ce Pin.";}
+      finally{button.disabled=false;}
+    });
+    document.getElementById("clear-pin").addEventListener("click",()=>{
+      pendingPin=null;document.getElementById("pin-section").hidden=true;
+      const url=new URL(window.location.href);url.searchParams.delete("pin");history.replaceState(null,"",url.pathname+url.search);
+    });
+    document.getElementById("manual-pin-form").addEventListener("submit",event=>{
+      event.preventDefault();showPin(document.getElementById("manual-pin-url").value.trim());
+    });
+    document.getElementById("logout").addEventListener("click",async()=>{
+      try{await fetch("/api/v1/admin/logout",{method:"POST",credentials:"same-origin"});}
+      finally{window.location.assign("/");}
+    });
+    document.getElementById("back").addEventListener("click",()=>window.location.assign("/"));
+    checkSession();
+  </script>
+</body>
+</html>
