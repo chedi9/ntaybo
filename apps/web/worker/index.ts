@@ -437,6 +437,28 @@ function safeExternalHttpsUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
+function buildWikimediaThumbnailUrl(originalUrl: string): string | null {
+  try {
+    const source = new URL(originalUrl);
+    if (source.protocol !== "https:" || source.hostname !== "upload.wikimedia.org") return null;
+    const marker = "/wikipedia/commons/";
+    const markerIndex = source.pathname.indexOf(marker);
+    if (markerIndex < 0) return null;
+    const relativePath = source.pathname.slice(markerIndex + marker.length);
+    const filename = relativePath.slice(relativePath.lastIndexOf("/") + 1);
+    if (!filename || !/\.(?:jpe?g|png|webp)$/i.test(filename)) return null;
+
+    source.hostname = "thumb.wikimedia.org";
+    source.pathname = source.pathname.slice(0, markerIndex + marker.length) +
+      "thumb/" + relativePath + "/500px-" + filename;
+    source.search = "";
+    source.hash = "";
+    return source.toString();
+  } catch {
+    return null;
+  }
+}
+
 type RecipeImageSearchProfile = { titleFr: string; titleAr: string; cuisine: string; ingredients: Array<{ fr: string; ar: string; canonical: string }> };
 
 async function getRecipeImageSearchProfile(recipeId: string, env: Env): Promise<RecipeImageSearchProfile> {
@@ -1222,6 +1244,12 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
         // media URL for the browser preview; keep thumbnail only as metadata.
         const thumbnailUrl = safeExternalHttpsUrl(item.thumbnail);
         const originalUrl = safeExternalHttpsUrl(item.url);
+        // Openverse's thumbnail relay can fail with 424 for Wikimedia media.
+        // Build a native Wikimedia thumbnail URL from the verified original
+        // upload path; use it for gallery previews while keeping the original
+        // media URL for attribution/revalidation.
+        const wikimediaThumbnail = originalUrl ? buildWikimediaThumbnailUrl(originalUrl) : null;
+        const previewUrl = wikimediaThumbnail || originalUrl;
         const license = String(item.license ?? "").toLowerCase();
         const version = String(item.license_version ?? "");
         const licenseUrl = safeExternalHttpsUrl(item.license_url);
@@ -1251,8 +1279,8 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
           byId.set(id, {
             id,
             provider: "openverse",
-            image_url: originalUrl,
-            thumbnail_url: thumbnailUrl,
+            image_url: previewUrl,
+            thumbnail_url: wikimediaThumbnail || thumbnailUrl,
             original_url: originalUrl,
             source_url: sourceUrl,
             title: title.slice(0, 240),
@@ -1370,6 +1398,16 @@ async function handleSetOpenverseRecipeImage(request: Request, env: Env): Promis
 async function handlePinterestPartnerCandidates(recipeId: string, request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  if (env.PINTEREST_PARTNER_SEARCH_ENABLED !== "true") {
+    return adminJsonResponse({
+      provider: "pinterest",
+      configured: false,
+      count: 0,
+      items: [],
+      bookmark: null,
+      warning: "Pinterest Partner Search is disabled until Pinterest approves the app and grants access."
+    });
+  }
   if (!env.PINTEREST_ACCESS_TOKEN) {
     return adminJsonResponse({ error: "Pinterest API token is not configured. Add PINTEREST_ACCESS_TOKEN to apps/web/.dev.vars, then restart Wrangler." }, 503);
   }
