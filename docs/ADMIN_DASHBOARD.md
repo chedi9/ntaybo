@@ -321,3 +321,40 @@ Migration `0015_multisource_image_providers.sql` is local-only until separately 
 - Openverse and Library of Congress remain review-only in this downloader. Pinterest remains a discovery/reference source only.
 - Unsplash, Foodiesfeed, Scatter Jar, Free Food Photos and Kaboompics are manual discovery links only; there is no scraping or bulk downloading.
 - No API key, subscription, paid service, production write or deployment was added.
+
+## Pinterest live-image workspace (2026-12-15)
+
+The primary admin entry point is now `/admin`. It is a focused Pinterest workflow rather than the previous multi-source gallery:
+
+1. Search for and select a recipe.
+2. Open the recipe-specific Pinterest search in a new tab.
+3. Drag the red **Ajouter à Ntaybo** link to the browser bookmarks bar once. While viewing a Pin on Pinterest, click that bookmarklet to return to Ntaybo with the Pin selected. This removes the need to copy and paste Pin URLs.
+4. Inspect the official Pinterest Pin embed, then explicitly apply it to the selected recipe. Existing images require a separate replacement checkbox.
+
+### Live embed behavior
+
+- The Worker validates the canonical HTTPS Pinterest Pin URL and updates only the recipe's `image_reference`, `image_source`, and `image_license` fields.
+- `image_reference` stores the canonical Pin page URL. The public `RecipeImage` component recognizes it and renders Pinterest's official embed endpoint.
+- Ntaybo does not download, proxy, optimize, or locally store Pinterest image bytes. Pinterest remains the image host.
+- The metadata explicitly records that an official embed is not a grant of standalone image reuse rights. A Pin may stop rendering if it is removed, made private, restricted, or no longer embeddable.
+- The page keeps a manual Pin URL field as a fallback, but the bookmarklet is the normal handoff.
+
+### Multi-source workflow preserved
+
+The previous admin dashboard remains available at `/admin/multisource`. Its provider adapters, candidate ledgers, migrations, and accepted-photo ingestion scripts are retained unchanged as an advanced/legacy workflow. The new `/admin` page does not call multi-source candidate discovery.
+
+### Pinterest platform boundary
+
+The page uses Pinterest's ordinary web search in a separate tab and official Pin embeds. It does not scrape Pinterest search results or extract image URLs. Pinterest's documented partner-search API is beta, limited to approved apps, and its listed supported countries currently exclude Tunisia. The official widget documentation describes embedding an individual Pin, not a public search-results gallery.
+
+### Local verification
+
+From `apps/web`:
+
+```bash
+git pull --ff-only origin main
+npm run build
+npx wrangler dev --local
+```
+
+Open `http://localhost:8787/admin`, select a recipe, and open its Pinterest search. Drag the red bookmarklet to the bookmarks bar, open a Pin on Pinterest, and click it. Verify that the app returns with an embedded preview, then explicitly apply it. Confirm the recipe card/detail displays the Pin embed and that no image file is created under `apps/web/public/images/recipes/`. Open `/admin/multisource` to confirm the previous dashboard remains available. Do not use `--remote` or deploy as part of this local verification.
