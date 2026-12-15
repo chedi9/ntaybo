@@ -21,4 +21,5 @@ export interface Env {
   PEXELS_API_KEY?: string;
   FLICKR_API_KEY?: string;
   PINTEREST_ACCESS_TOKEN?: string;
+  PINTEREST_PARTNER_SEARCH_ENABLED?: string;
 }
