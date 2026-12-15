@@ -1009,80 +1009,114 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
   try {
     const profile = await getRecipeImageSearchProfile(recipeId, env);
     const terms = recipeImageSearchTerms(profile, recipeId);
-    const query = (terms[3] || terms[2] || terms[0] || profile.titleFr || profile.titleAr || "").trim().slice(0, 200);
-    if (!query) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
+    // Start with the curated dish alias. Ingredient-heavy phrases can suppress
+    // valid matches, so also search the simple title and ingredient-rich variant.
+    const searchQueries = [...new Set([
+      terms[2],
+      terms[0],
+      terms[3],
+      profile.titleFr,
+      profile.titleAr
+    ].filter((term): term is string => typeof term === "string" && term.trim().length >= 3))]
+      .map(term => term.trim().slice(0, 160)).slice(0, 4);
+    if (!searchQueries.length) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
 
-    const endpoint = new URL("https://api.openverse.org/v1/images/");
-    endpoint.searchParams.set("q", query);
-    endpoint.searchParams.set("page", String(page));
-    endpoint.searchParams.set("page_size", "20");
-    endpoint.searchParams.set("license", "cc0,by,by-sa,pdm");
-
-    const response = await fetch(endpoint.toString(), {
-      headers: {
-        "Accept": "application/json",
-        "User-Agent": "NtayboRecipeImageReview/1.0 (https://github.com/chedi9/ntaybo)"
-      },
-      signal: AbortSignal.timeout(10000)
-    });
-    if (response.status === 429) return adminJsonResponse({ error: "Openverse rate limit reached. Try again shortly." }, 429);
-    if (!response.ok) return adminJsonResponse({ error: "Openverse returned HTTP " + response.status + "." }, 502);
-
-    const data = await response.json() as {
-      result_count?: number;
-      page_count?: number;
-      results?: Array<Record<string, unknown>>;
-    };
-    const items: Array<Record<string, unknown>> = [];
-
-    for (const item of data.results ?? []) {
-      const id = typeof item.id === "string" ? item.id : "";
-      const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
-      const imageUrl = safeExternalHttpsUrl(item.url);
-      const originalUrl = imageUrl;
-      const license = String(item.license ?? "").toLowerCase();
-      const version = String(item.license_version ?? "");
-      const licenseUrl = safeExternalHttpsUrl(item.license_url);
-
-      if (!id || !sourceUrl || !imageUrl || !licenseUrl ||
-          !["cc0", "pdm", "by", "by-sa"].includes(license)) continue;
-      if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) continue;
-
-      const title = commonsText(item.title) || "Openverse image";
-      const creator = commonsText(item.creator).slice(0, 300);
-      const attribution = commonsText(item.attribution).slice(0, 700);
-      const tags = Array.isArray(item.tags) ? item.tags.map((tag: unknown) =>
-        typeof tag === "string" ? tag : commonsText((tag as Record<string, unknown>)?.name)
-      ).join(" ") : "";
-      const relevance = scoreRecipeImageCandidate(profile, title, [attribution, tags].join(" "), recipeId);
-      const licenseName = license === "pdm"
-        ? "Public Domain Mark"
-        : license.toUpperCase() + (version ? " " + version : "");
-
-      items.push({
-        id,
-        provider: "openverse",
-        image_url: imageUrl,
-        original_url: originalUrl,
-        source_url: sourceUrl,
-        title: title.slice(0, 240),
-        creator,
-        attribution,
-        license_name: licenseName,
-        license_url: licenseUrl,
-        relevance_score: relevance.score
+    const responses = await Promise.all(searchQueries.map(async (query) => {
+      const endpoint = new URL("https://api.openverse.org/v1/images/");
+      endpoint.searchParams.set("q", query);
+      endpoint.searchParams.set("page", String(page));
+      endpoint.searchParams.set("page_size", "20");
+      endpoint.searchParams.set("license", "cc0,by,by-sa,pdm");
+      const response = await fetch(endpoint.toString(), {
+        headers: {
+          "Accept": "application/json",
+          "User-Agent": "NtayboRecipeImageReview/1.1 (https://github.com/chedi9/ntaybo)"
+        },
+        signal: AbortSignal.timeout(10000)
       });
+      if (response.status === 429) throw new Error("Openverse rate limit reached. Try again shortly.");
+      if (!response.ok) throw new Error("Openverse returned HTTP " + response.status + ".");
+      const data = await response.json() as {
+        result_count?: number;
+        page_count?: number;
+        results?: Array<Record<string, unknown>>;
+      };
+      return { query, data };
+    }));
+
+    const byId = new Map<string, Record<string, unknown>>();
+    let pageCount = 0;
+    let totalMatches = 0;
+    let rawResults = 0;
+    let rejectedResults = 0;
+
+    for (const { data } of responses) {
+      pageCount = Math.max(pageCount, Number(data.page_count ?? 0));
+      totalMatches += Number(data.result_count ?? 0);
+      for (const item of data.results ?? []) {
+        rawResults += 1;
+        const id = typeof item.id === "string" ? item.id : "";
+        const sourceUrl = safeExternalHttpsUrl(item.foreign_landing_url);
+        const previewUrl = safeExternalHttpsUrl(item.thumbnail);
+        const originalUrl = safeExternalHttpsUrl(item.url);
+        const license = String(item.license ?? "").toLowerCase();
+        const version = String(item.license_version ?? "");
+        const licenseUrl = safeExternalHttpsUrl(item.license_url);
+
+        if (!id || !sourceUrl || !previewUrl || !originalUrl || !licenseUrl ||
+            !["cc0", "pdm", "by", "by-sa"].includes(license)) {
+          rejectedResults += 1;
+          continue;
+        }
+        if (!["cc0", "pdm"].includes(license) && !/^[1-4](\.0)?$/.test(version)) {
+          rejectedResults += 1;
+          continue;
+        }
+
+        const title = commonsText(item.title) || "Openverse image";
+        const creator = commonsText(item.creator).slice(0, 300);
+        const attribution = commonsText(item.attribution).slice(0, 700);
+        const tags = Array.isArray(item.tags) ? item.tags.map((tag: unknown) =>
+          typeof tag === "string" ? tag : commonsText((tag as Record<string, unknown>)?.name)
+        ).join(" ") : "";
+        const relevance = scoreRecipeImageCandidate(profile, title, [attribution, tags].join(" "), recipeId);
+        const licenseName = license === "pdm"
+          ? "Public Domain Mark"
+          : license.toUpperCase() + (version ? " " + version : "");
+
+        if (!byId.has(id)) {
+          byId.set(id, {
+            id,
+            provider: "openverse",
+            image_url: previewUrl,
+            original_url: originalUrl,
+            source_url: sourceUrl,
+            title: title.slice(0, 240),
+            creator,
+            attribution,
+            license_name: licenseName,
+            license_url: licenseUrl,
+            relevance_score: relevance.score
+          });
+        }
+      }
     }
 
-    items.sort((a, b) => Number(b.relevance_score ?? 0) - Number(a.relevance_score ?? 0));
+    const items = [...byId.values()]
+      .sort((a, b) => Number(b.relevance_score ?? 0) - Number(a.relevance_score ?? 0))
+      .slice(0, 10);
+
     return adminJsonResponse({
       provider: "openverse",
-      query,
+      query: searchQueries[0],
+      queries_used: searchQueries,
       page,
-      page_count: data.page_count ?? null,
-      result_count: data.result_count ?? null,
-      count: Math.min(items.length, 10),
-      items: items.slice(0, 10),
+      page_count: pageCount,
+      result_count: totalMatches,
+      raw_results: rawResults,
+      rejected_results: rejectedResults,
+      count: items.length,
+      items,
       rights_note: "Only CC0, Public Domain Mark, CC BY and CC BY-SA results are shown. Verify each source page before use."
     });
   } catch (error) {
