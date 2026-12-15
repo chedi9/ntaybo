@@ -1355,6 +1355,261 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
   }
 }
 
+async function handleWikimediaCommonsCandidates(recipeId: string, request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+
+  const url = new URL(request.url);
+  const rawPage = Number(url.searchParams.get("page") ?? "1");
+  const page = Number.isInteger(rawPage) ? Math.max(1, Math.min(20, rawPage)) : 1;
+
+  try {
+    const profile = await getRecipeImageSearchProfile(recipeId, env);
+    const terms = recipeImageSearchTerms(profile, recipeId);
+    const searchQueries = [...new Set([
+      terms[2],
+      terms[4],
+      terms[0],
+      terms[3],
+      profile.titleAr
+    ].filter((term): term is string => typeof term === "string" && term.trim().length >= 3))]
+      .map(term => term.trim().slice(0, 160)).slice(0, 4);
+    if (!searchQueries.length) return adminJsonResponse({ error: "This recipe has no searchable title." }, 422);
+
+    const settledResponses = await Promise.allSettled(searchQueries.map(async (query) => {
+      const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
+      endpoint.searchParams.set("action", "query");
+      endpoint.searchParams.set("generator", "search");
+      endpoint.searchParams.set("gsrsearch", query);
+      endpoint.searchParams.set("gsrnamespace", "6");
+      endpoint.searchParams.set("gsrlimit", "20");
+      endpoint.searchParams.set("gsroffset", String((page - 1) * 20));
+      endpoint.searchParams.set("prop", "imageinfo");
+      endpoint.searchParams.set("iiprop", "url|mime|size|extmetadata");
+      endpoint.searchParams.set("iiurlwidth", "600");
+      endpoint.searchParams.set("iiextmetadatafilter", "LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription");
+      endpoint.searchParams.set("iiextmetadatalanguage", "en");
+      endpoint.searchParams.set("format", "json");
+      endpoint.searchParams.set("formatversion", "2");
+
+      const response = await fetch(endpoint.toString(), {
+        headers: {
+          "Accept": "application/json",
+          "User-Agent": "NtayboRecipeImageGallery/1.0 (https://github.com/chedi9/ntaybo)"
+        },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (response.status === 429) throw new Error("Wikimedia Commons rate limit reached. Try again shortly.");
+      if (!response.ok) throw new Error("Wikimedia Commons returned HTTP " + response.status + ".");
+      const data = await response.json() as {
+        query?: { pages?: Array<{ title?: string; imageinfo?: CommonsImageInfo[] }> };
+      };
+      return { query, pages: data.query?.pages ?? [] };
+    }));
+
+    const responses = settledResponses.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+    const searchErrors = settledResponses.flatMap(result => result.status === "rejected"
+      ? [result.reason instanceof Error ? result.reason.message.slice(0, 160) : "Commons search phrase failed."]
+      : []);
+    if (!responses.length) throw new Error(searchErrors[0] || "Wikimedia Commons did not return search results.");
+
+    const byTitle = new Map<string, { item: Record<string, unknown>; rank: number }>();
+    let rawResults = 0;
+    let rejectedResults = 0;
+    let hasMore = false;
+
+    for (const response of responses) {
+      if (response.pages.length >= 20) hasMore = true;
+      for (const pageItem of response.pages) {
+        rawResults += 1;
+        const fileTitle = typeof pageItem.title === "string" ? pageItem.title.trim() : "";
+        const info = pageItem.imageinfo?.[0];
+        const imageUrl = info?.url;
+        const sourceUrl = info?.descriptionurl;
+        const thumbnailUrl = info?.thumburl;
+        if (!fileTitle.startsWith("File:") || !info || !safeCommonsImageUrl(imageUrl) ||
+            !safeCommonsImageUrl(thumbnailUrl) || !sourceUrl ||
+            !sourceUrl.startsWith("https://commons.wikimedia.org/wiki/File:") ||
+            !["image/jpeg", "image/png", "image/webp"].includes(info.mime ?? "") ||
+            (info.size ?? 0) > 20 * 1024 * 1024 || (info.width ?? 0) < 320 || (info.height ?? 0) < 240) {
+          rejectedResults += 1;
+          continue;
+        }
+
+        const metadata = info.extmetadata ?? {};
+        const licenseName = commonsText(metadata.LicenseShortName?.value);
+        const licenseUrlRaw = commonsText(metadata.LicenseUrl?.value);
+        let licenseHost = "";
+        try { licenseHost = new URL(licenseUrlRaw).hostname.toLowerCase(); } catch { /* no reusable licence URL */ }
+        const licenseUrl = ["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)
+          ? licenseUrlRaw : "";
+        if (!allowedCommonsLicense(licenseName) || !licenseUrl) {
+          rejectedResults += 1;
+          continue;
+        }
+
+        const description = commonsText(metadata.ImageDescription?.value);
+        const creator = commonsText(metadata.Artist?.value).slice(0, 400);
+        const credit = commonsText(metadata.Credit?.value).slice(0, 500);
+        const matchText = [fileTitle, description, creator, credit].join(" ");
+        if (isWrongChorbaVariant(recipeId, matchText)) {
+          rejectedResults += 1;
+          continue;
+        }
+
+        const previewUrl = buildWikimediaThumbnailUrl(imageUrl) || thumbnailUrl;
+        if (!previewUrl) {
+          rejectedResults += 1;
+          continue;
+        }
+        const relevance = scoreRecipeImageCandidate(profile, fileTitle, [description, creator, credit].join(" "), recipeId);
+        const item = {
+          id: fileTitle,
+          provider: "wikimedia_commons",
+          file_title: fileTitle,
+          image_url: previewUrl,
+          thumbnail_url: thumbnailUrl,
+          original_url: imageUrl,
+          source_url: sourceUrl,
+          title: fileTitle.replace(/^File:/i, "").replace(/_/g, " ").slice(0, 240),
+          description,
+          creator,
+          credit,
+          license_name: licenseName,
+          license_url: licenseUrl,
+          width: info.width ?? null,
+          height: info.height ?? null,
+          relevance_score: relevance.score
+        };
+        const key = fileTitle.toLocaleLowerCase();
+        const rank = relevance.score * 1000000 + Math.min(999999, (info.width ?? 0) * (info.height ?? 0));
+        const existing = byTitle.get(key);
+        if (!existing || rank > existing.rank) byTitle.set(key, { item, rank });
+      }
+    }
+
+    const items = [...byTitle.values()]
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, 10)
+      .map(entry => entry.item);
+
+    return adminJsonResponse({
+      provider: "wikimedia_commons",
+      query: searchQueries[0],
+      queries_used: responses.map(result => result.query),
+      search_errors: searchErrors,
+      page,
+      has_more: hasMore,
+      result_count: rawResults,
+      raw_results: rawResults,
+      rejected_results: rejectedResults,
+      count: items.length,
+      items,
+      rights_note: "Only CC0, public-domain, CC BY and CC BY-SA items with a Commons file page and machine-readable licence metadata are shown. Open the file page and verify the details before use."
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Wikimedia Commons search failed.";
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
+async function handleSetWikimediaCommonsRecipeImage(request: Request, env: Env): Promise<Response> {
+  if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
+  if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
+
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return adminJsonResponse({ error: "Invalid JSON body." }, 400); }
+
+  const recipeId = typeof body.recipe_id === "string" ? body.recipe_id.trim() : "";
+  const fileTitle = typeof body.file_title === "string" ? body.file_title.trim().slice(0, 255) : "";
+  if (!/^[a-z0-9_-]{1,100}$/i.test(recipeId)) return adminJsonResponse({ error: "Invalid recipe ID." }, 400);
+  if (!/^File:.{1,240}$/i.test(fileTitle) || /[\r\n]/.test(fileTitle)) {
+    return adminJsonResponse({ error: "Invalid Wikimedia Commons file title." }, 400);
+  }
+
+  try {
+    const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
+    endpoint.searchParams.set("action", "query");
+    endpoint.searchParams.set("titles", fileTitle);
+    endpoint.searchParams.set("prop", "imageinfo");
+    endpoint.searchParams.set("iiprop", "url|mime|size|extmetadata");
+    endpoint.searchParams.set("iiurlwidth", "600");
+    endpoint.searchParams.set("iiextmetadatafilter", "LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription");
+    endpoint.searchParams.set("iiextmetadatalanguage", "en");
+    endpoint.searchParams.set("format", "json");
+    endpoint.searchParams.set("formatversion", "2");
+
+    const response = await fetch(endpoint.toString(), {
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": "NtayboRecipeImageGallery/1.0 (https://github.com/chedi9/ntaybo)"
+      },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) return adminJsonResponse({ error: "Wikimedia Commons could not verify this file (HTTP " + response.status + ")." }, 502);
+
+    const data = await response.json() as {
+      query?: { pages?: Array<{ title?: string; missing?: boolean; imageinfo?: CommonsImageInfo[] }> };
+    };
+    const page = data.query?.pages?.[0];
+    const info = page?.imageinfo?.[0];
+    const sourceUrl = info?.descriptionurl;
+    const imageUrl = info?.url;
+    if (!page || page.missing || page.title?.toLocaleLowerCase() !== fileTitle.toLocaleLowerCase() ||
+        !info || !safeCommonsImageUrl(imageUrl) || !sourceUrl ||
+        !sourceUrl.startsWith("https://commons.wikimedia.org/wiki/File:") ||
+        !["image/jpeg", "image/png", "image/webp"].includes(info.mime ?? "") ||
+        (info.size ?? 0) > 20 * 1024 * 1024 || (info.width ?? 0) < 320 || (info.height ?? 0) < 240) {
+      return adminJsonResponse({ error: "This file is no longer available or does not meet the image quality checks." }, 422);
+    }
+
+    const metadata = info.extmetadata ?? {};
+    const licenseName = commonsText(metadata.LicenseShortName?.value);
+    const licenseUrl = commonsText(metadata.LicenseUrl?.value);
+    let licenseHost = "";
+    try { licenseHost = new URL(licenseUrl).hostname.toLowerCase(); } catch { /* invalid licence URL */ }
+    if (!allowedCommonsLicense(licenseName) ||
+        !["creativecommons.org", "www.creativecommons.org", "commons.wikimedia.org"].includes(licenseHost)) {
+      return adminJsonResponse({ error: "The Commons file does not have a supported reusable licence with a valid licence URL." }, 422);
+    }
+
+    const creator = commonsText(metadata.Artist?.value).slice(0, 400);
+    const sourceCredit = commonsText(metadata.Credit?.value).slice(0, 500);
+    const attribution = [
+      licenseName,
+      creator ? "Creator: " + creator : "Creator not specified on the file page",
+      sourceCredit ? "Credit: " + sourceCredit : "",
+      licenseUrl
+    ].filter(Boolean).join(" | ").slice(0, 1800);
+
+    const existing = await env.DB.prepare("SELECT image_reference FROM recipes WHERE id = ?")
+      .bind(recipeId).first<{ image_reference: string | null }>();
+    if (!existing) return adminJsonResponse({ error: "Recipe not found." }, 404);
+    if (existing.image_reference && existing.image_reference.trim() && body.replace_existing !== true) {
+      return adminJsonResponse({ error: "This recipe already has an image. Confirm replacement before continuing." }, 409);
+    }
+
+    const updated = await env.DB.prepare(
+      "UPDATE recipes SET image_reference = ?, image_source = ?, image_license = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING id"
+    ).bind(imageUrl, sourceUrl, attribution, recipeId).first<{ id: string }>();
+    if (!updated) return adminJsonResponse({ error: "The recipe image could not be updated." }, 500);
+
+    return adminJsonResponse({
+      saved: true,
+      recipe_id: updated.id,
+      image_reference: imageUrl,
+      image_source: sourceUrl,
+      image_license: attribution,
+      provider: "wikimedia_commons",
+      downloaded: false
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 240) : "Wikimedia Commons image verification failed.";
+    return adminJsonResponse({ error: message }, 502);
+  }
+}
+
 async function handleSetOpenverseRecipeImage(request: Request, env: Env): Promise<Response> {
   if (!(await isValidAdminSession(request, env.ADMIN_SESSION_SECRET!))) return adminJsonResponse({ error: "Administrator authentication required." }, 401);
   if (!isSameOriginRequest(request)) return adminJsonResponse({ error: "Forbidden." }, 403);
@@ -1683,6 +1938,9 @@ async function handleAdminAuth(request: Request, env: Env): Promise<Response> {
   if (currentMatch && request.method === "GET") return handleCurrentImageCandidate(currentMatch[1], request, env);
   const decisionMatch = path.match(/^\/api\/v1\/admin\/image-review\/([a-z0-9_-]{1,100})\/candidates\/(\d{1,12})\/decision$/i);
   if (decisionMatch && request.method === "POST") return handleImageCandidateDecision(decisionMatch[1], decisionMatch[2], request, env);
+  const commonsCandidatesMatch = path.match(/^\/api\/v1\/admin\/wikimedia-commons\/candidates\/([a-z0-9_-]{1,100})$/i);
+  if (commonsCandidatesMatch && request.method === "GET") return handleWikimediaCommonsCandidates(commonsCandidatesMatch[1], request, env);
+  if (path === "/api/v1/admin/wikimedia-commons/live-image" && request.method === "POST") return handleSetWikimediaCommonsRecipeImage(request, env);
   const openverseCandidatesMatch = path.match(/^\/api\/v1\/admin\/openverse\/candidates\/([a-z0-9_-]{1,100})$/i);
   if (openverseCandidatesMatch && request.method === "GET") return handleOpenverseLiveCandidates(openverseCandidatesMatch[1], request, env);
   if (path === "/api/v1/admin/openverse/live-image" && request.method === "POST") return handleSetOpenverseRecipeImage(request, env);
