@@ -65,8 +65,7 @@ def locate_units(batch: Any) -> tuple[list[dict[str, Any]], str | None]:
     )
 
 
-def build_compact_request(prompt_path: Path, batch: Any) -> tuple[str, int]:
-    prompt = prompt_path.read_text(encoding="utf-8").strip()
+def build_compact_request(batch: Any) -> tuple[str, int]:
     units, _wrapper_key = locate_units(batch)
     compact_rows: list[list[str]] = []
 
@@ -96,8 +95,6 @@ def build_compact_request(prompt_path: Path, batch: Any) -> tuple[str, int]:
         "preserve every amount and unit. For steps, preserve the complete action "
         "and sequence.\n"
     )
-    if prompt:
-        request += "\nAdditional Ntaybo rules:\n" + prompt + "\n"
     request += "\nRows:\n" + compact_json
     return request, len(units)
 
@@ -197,10 +194,9 @@ def main() -> int:
     cwd = Path.cwd()
     workdir = (cwd / args.workdir).resolve()
     loop_script = (cwd / args.loop_script).resolve()
-    prompt_path = workdir / "PROMPT.txt"
     current_batch = workdir / "current_batch.json"
 
-    for required in (loop_script, prompt_path, current_batch):
+    for required in (loop_script, current_batch):
         if not required.is_file():
             print(f"ERROR: Required file not found: {required}")
             return 2
@@ -219,7 +215,7 @@ def main() -> int:
                 break
 
             old_hash = hashlib.sha256(raw_batch.encode("utf-8")).hexdigest()
-            request, unit_count = build_compact_request(prompt_path, batch_value)
+            request, unit_count = build_compact_request(batch_value)
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             print(f"ERROR: {exc}")
             return 2
