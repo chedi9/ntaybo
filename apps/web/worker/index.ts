@@ -1242,7 +1242,13 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
         // Openverse's /thumb/ proxy can return HTTP 424 for some providers
         // (notably certain Wikimedia source widths). Use the provider's direct
         // media URL for the browser preview; keep thumbnail only as metadata.
-        const thumbnailUrl = safeExternalHttpsUrl(item.thumbnail);
+        const rawThumbnailUrl = safeExternalHttpsUrl(item.thumbnail);
+        // Do not pass Openverse's own /thumb/ relay to the browser: it can
+        // return 424 JSON/HTML which Chromium correctly blocks as an image.
+        const thumbnailUrl = rawThumbnailUrl && !(
+          new URL(rawThumbnailUrl).hostname === "api.openverse.org" &&
+          /\/thumb\/?$/.test(new URL(rawThumbnailUrl).pathname)
+        ) ? rawThumbnailUrl : null;
         const originalUrl = safeExternalHttpsUrl(item.url);
         // Openverse's thumbnail relay can fail with 424 for Wikimedia media.
         // Build a native Wikimedia thumbnail URL from the verified original
