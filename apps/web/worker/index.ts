@@ -513,7 +513,9 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
     rec_tajine_tunisien_test: "Tunisian tajine potato tuna"
   };
   const clean = (value: unknown): string => typeof value === "string" ? value.trim() : "";
-  const alias = aliases[recipeId] || inferTunisianRecipePhotoAlias(profile, recipeId)?.english || ""
+  const matchedAlias = inferTunisianRecipePhotoAlias(profile, recipeId);
+  const alias = aliases[recipeId] || matchedAlias?.english || "";
+  const frenchAlias = matchedAlias?.french || "";
   const ingredientTerms = profile.ingredients.slice(0, 4)
     .map(x => clean(x?.fr) || clean(x?.ar) || clean(x?.canonical))
     .filter(Boolean).join(" ");
@@ -521,9 +523,10 @@ function recipeImageSearchTerms(profile: RecipeImageSearchProfile, recipeId: str
     [clean(profile.titleFr), clean(profile.cuisine)].filter(Boolean).join(" "),
     clean(profile.titleAr),
     alias,
-    [alias || clean(profile.titleFr), ingredientTerms].filter(Boolean).join(" ")
+    [alias || clean(profile.titleFr), ingredientTerms].filter(Boolean).join(" "),
+    frenchAlias
   ];
-  return [...new Set(terms.map(clean).filter(x => x.length >= 3))].slice(0, 4);
+  return [...new Set(terms.map(clean).filter(x => x.length >= 3))].slice(0, 5);
 }
 
 function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: string, description: string, recipeId: string): { score: number; reasons: string[] } {
@@ -540,7 +543,9 @@ function scoreRecipeImageCandidate(profile: RecipeImageSearchProfile, title: str
   const tokens = (value: string) => normalizeText(value).split(" ").filter(x => x.length > 2 && !["the","and","with","aux","des","les","une","tunisian"].includes(x));
   const hayTokens = new Set(tokens(haystack));
   const titleTokens = new Set([...tokens(profile.titleFr), ...tokens(profile.titleAr)]);
-  const aliasTokens = new Set(tokens(aliases[recipeId] || inferTunisianRecipePhotoAlias(profile, recipeId)?.english || ""));
+  const matchedAlias = inferTunisianRecipePhotoAlias(profile, recipeId);
+  const aliasText = [aliases[recipeId] || matchedAlias?.english || "", matchedAlias?.french || ""].join(" ");
+  const aliasTokens = new Set(tokens(aliasText));
   const titleHits = [...titleTokens].filter(x => hayTokens.has(x)).length;
   const aliasHits = [...aliasTokens].filter(x => hayTokens.has(x)).length;
   score += Math.min(titleHits, 5) * 5 + Math.min(aliasHits, 5) * 5;
@@ -1162,9 +1167,9 @@ async function handleOpenverseLiveCandidates(recipeId: string, request: Request,
     // valid matches, so also search the simple title and ingredient-rich variant.
     const searchQueries = [...new Set([
       terms[2],
+      terms[4],
       terms[0],
       terms[3],
-      profile.titleFr,
       profile.titleAr
     ].filter((term): term is string => typeof term === "string" && term.trim().length >= 3))]
       .map(term => term.trim().slice(0, 160)).slice(0, 5);
